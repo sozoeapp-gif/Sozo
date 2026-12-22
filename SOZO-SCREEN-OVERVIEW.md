@@ -1,0 +1,206 @@
+# Sozo screen overview
+
+[Open the gallery](gallery/index.html) · [Screen map](gallery/index.html#map) · [Guided walkthrough](gallery/index.html#flow) · [Decision rules](SOZO-APP-LOGIC.md)
+
+Welcome and Google sign-in lead both mobile galleries. Use **Screen map** to jump by name or screen ID. The 131 distinct app previews comprise 23 shared and sign-in screens, 32 customer screens, 40 driver screens and 36 admin screens. Shared IDs appear in more than one role. The role switcher, screen map, scenario controls and history belong to the review environment.
+
+## Home and navigation
+
+| Role | Home screen | Always available on main screens |
+|---|---|---|
+| Customer | [C01](gallery/index.html#role=customer&id=C01&focus=1) starts a route or requests quotes. [Active delivery](gallery/index.html#role=customer&id=C01&states=C01&focus=1) puts the trip first. | Home, Orders, Account |
+| Driver | [D11](gallery/index.html#role=driver&id=D11&focus=1) shows availability, the selected vehicle and shortcuts. [Online](gallery/index.html#role=driver&id=D11&states=D11&focus=1) replaces the vehicle summary with a pending request. | Work, Listings, Jobs, Earnings, Account |
+| Admin | [A01](gallery/index.html#role=admin&id=A01&focus=1) starts with alerts and review queues. | Operations and alerts in compact layouts |
+
+Use the floating bar to move between main destinations. Tasks such as confirming pickup, checking documents or recording payment use a back button and a separate action area. These previews show representative records at different moments. Choosing a screen does not submit data.
+
+## Handoffs to review
+
+| Step | Customer | Driver | Admin |
+|---|---|---|---|
+| Eligibility | See approved carriers in C08 | D01–D10 registration and corrections | A07–A11 review |
+| Find a match | C08–C12 choose a listing or post a load | D12–D21 publish a route, D22–D24 quote on loads | A12–A16 moderation and routes |
+| Agreement | C13–C17 compare and confirm | D25–D29 respond and receive assignment | A17–A19 booking control |
+| Custody | C18–C21 verify, track and receive | D30–D35 verify both stops or report a problem | A20–A22 monitor exceptions |
+| Payment | C22–C26 report payment and receive a receipt | D36–D39 confirm collection and check earnings | A23–A26 reconcile discrepancies |
+| Recovery | C28–C32 manage orders or report a discrepancy | D35 report a trip issue, D40 renew vehicle documents | A35–A36 resolve cases |
+
+## Clickable inventory
+
+### Customer
+
+**Welcome and sign-in**
+
+[S01 Welcome](gallery/index.html#role=customer&id=S01&focus=1) · [S02 Google sign-in](gallery/index.html#role=customer&id=S02&focus=1) · [S03 Account selection](gallery/index.html#role=customer&id=S03&focus=1) · [S05 Confirm profile](gallery/index.html#role=customer&id=S05&focus=1)
+
+**Customer home and tabs**
+
+[C01 Customer home](gallery/index.html#role=customer&id=C01&focus=1) · [C27 Orders](gallery/index.html#role=customer&id=C27&focus=1) · [S14 Account](gallery/index.html#role=customer&id=S14&focus=1)
+
+**Pickup and delivery**
+
+[C02 Pickup search](gallery/index.html#role=customer&id=C02&focus=1) · [C03 Confirm pickup](gallery/index.html#role=customer&id=C03&focus=1) · [C04 Destination and receiver](gallery/index.html#role=customer&id=C04&focus=1)
+
+**Load and timing**
+
+[C05 Load details](gallery/index.html#role=customer&id=C05&focus=1) · [C06 Vehicle and help](gallery/index.html#role=customer&id=C06&focus=1) · [C07 Pickup time](gallery/index.html#role=customer&id=C07&focus=1)
+
+**Find a carrier**
+
+[C08 Carrier results](gallery/index.html#role=customer&id=C08&focus=1) · [C09 Search filters](gallery/index.html#role=customer&id=C09&focus=1) · [C10 Listing detail](gallery/index.html#role=customer&id=C10&focus=1)
+
+**Post a load**
+
+[C11 Post a load](gallery/index.html#role=customer&id=C11&focus=1) · [C12 Review request](gallery/index.html#role=customer&id=C12&focus=1) · [C13 Waiting for response](gallery/index.html#role=customer&id=C13&focus=1)
+
+**Compare and book**
+
+[C14 Compare quotes](gallery/index.html#role=customer&id=C14&focus=1) · [C15 Quote detail](gallery/index.html#role=customer&id=C15&focus=1) · [C16 Final confirmation](gallery/index.html#role=customer&id=C16&focus=1) · [C17 Driver assigned](gallery/index.html#role=customer&id=C17&focus=1)
+
+**Track the delivery**
+
+[C18 Pickup handover](gallery/index.html#role=customer&id=C18&focus=1) · [C19 Active tracking](gallery/index.html#role=customer&id=C19&focus=1) · [C20 Delivery instructions](gallery/index.html#role=customer&id=C20&focus=1) · [C21 Delivery complete](gallery/index.html#role=customer&id=C21&focus=1)
+
+**Payment and receipt**
+
+[C22 Choose payment](gallery/index.html#role=customer&id=C22&focus=1) · [C23 Confirm payment](gallery/index.html#role=customer&id=C23&focus=1) · [C24 Payment status](gallery/index.html#role=customer&id=C24&focus=1) · [C25 Receipt](gallery/index.html#role=customer&id=C25&focus=1)
+
+**After delivery**
+
+[C26 Rate delivery](gallery/index.html#role=customer&id=C26&focus=1) · [C31 Repeat booking](gallery/index.html#role=customer&id=C31&focus=1) · [C32 Payment issue](gallery/index.html#role=customer&id=C32&focus=1)
+
+**Manage an order**
+
+[C28 Order detail](gallery/index.html#role=customer&id=C28&focus=1) · [C29 Edit request](gallery/index.html#role=customer&id=C29&focus=1) · [C30 Cancel request](gallery/index.html#role=customer&id=C30&focus=1)
+
+**Notifications and settings**
+
+[S12 Notifications](gallery/index.html#role=customer&id=S12&focus=1) · [S13 Notification detail](gallery/index.html#role=customer&id=S13&focus=1) · [S15 Edit profile](gallery/index.html#role=customer&id=S15&focus=1) · [S16 Settings](gallery/index.html#role=customer&id=S16&focus=1)
+
+**Privacy and security**
+
+[S17 Notification preferences](gallery/index.html#role=customer&id=S17&focus=1) · [S18 Location and privacy](gallery/index.html#role=customer&id=S18&focus=1) · [S19 Security and sessions](gallery/index.html#role=customer&id=S19&focus=1) · [S20 Sign out](gallery/index.html#role=customer&id=S20&focus=1)
+
+**Help and support**
+
+[S21 Help](gallery/index.html#role=customer&id=S21&focus=1) · [S22 Report issue](gallery/index.html#role=customer&id=S22&focus=1) · [S23 Issue status](gallery/index.html#role=customer&id=S23&focus=1)
+
+**Sign-in recovery**
+
+[S04 Sign-in return](gallery/index.html#role=customer&id=S04&focus=1) · [S06 Account help](gallery/index.html#role=customer&id=S06&focus=1) · [S07 Provider recovery](gallery/index.html#role=customer&id=S07&focus=1) · [S10 Access restricted](gallery/index.html#role=customer&id=S10&focus=1) · [S11 Session expired](gallery/index.html#role=customer&id=S11&focus=1)
+
+### Driver
+
+**Welcome and sign-in**
+
+[S01 Welcome](gallery/index.html#role=driver&id=S01&focus=1) · [S02 Google sign-in](gallery/index.html#role=driver&id=S02&focus=1) · [S03 Account selection](gallery/index.html#role=driver&id=S03&focus=1) · [S05 Confirm profile](gallery/index.html#role=driver&id=S05&focus=1)
+
+**Driver home and tabs**
+
+[D11 Work dashboard](gallery/index.html#role=driver&id=D11&focus=1) · [D16 Listings](gallery/index.html#role=driver&id=D16&focus=1) · [D28 Jobs](gallery/index.html#role=driver&id=D28&focus=1) · [D38 Earnings](gallery/index.html#role=driver&id=D38&focus=1) · [S14 Account](gallery/index.html#role=driver&id=S14&focus=1)
+
+**Driver setup**
+
+[D01 Driver registration](gallery/index.html#role=driver&id=D01&focus=1) · [D02 Driver details](gallery/index.html#role=driver&id=D02&focus=1) · [D03 Vehicle details](gallery/index.html#role=driver&id=D03&focus=1) · [D04 Document checklist](gallery/index.html#role=driver&id=D04&focus=1)
+
+**Submit documents**
+
+[D05 Add document](gallery/index.html#role=driver&id=D05&focus=1) · [D06 Preview document](gallery/index.html#role=driver&id=D06&focus=1) · [D07 Review application](gallery/index.html#role=driver&id=D07&focus=1)
+
+**Application review**
+
+[D08 Pending approval](gallery/index.html#role=driver&id=D08&focus=1) · [D09 Corrections](gallery/index.html#role=driver&id=D09&focus=1) · [D10 Application decision](gallery/index.html#role=driver&id=D10&focus=1) · [D40 Vehicle renewals](gallery/index.html#role=driver&id=D40&focus=1)
+
+**Routes and hours**
+
+[D12 Routes](gallery/index.html#role=driver&id=D12&focus=1) · [D13 Route editor](gallery/index.html#role=driver&id=D13&focus=1) · [D14 Route preview](gallery/index.html#role=driver&id=D14&focus=1) · [D15 Availability](gallery/index.html#role=driver&id=D15&focus=1)
+
+**Publish a listing**
+
+[D17 Choose route and vehicle](gallery/index.html#role=driver&id=D17&focus=1) · [D18 Listing terms](gallery/index.html#role=driver&id=D18&focus=1) · [D19 Publish review](gallery/index.html#role=driver&id=D19&focus=1)
+
+**Manage requests**
+
+[D20 Listing and requests](gallery/index.html#role=driver&id=D20&focus=1) · [D21 Listing controls](gallery/index.html#role=driver&id=D21&focus=1) · [D26 Incoming request](gallery/index.html#role=driver&id=D26&focus=1) · [D27 Respond to request](gallery/index.html#role=driver&id=D27&focus=1)
+
+**Find work and quote**
+
+[D22 Find jobs](gallery/index.html#role=driver&id=D22&focus=1) · [D23 Load detail](gallery/index.html#role=driver&id=D23&focus=1) · [D24 Quote editor](gallery/index.html#role=driver&id=D24&focus=1) · [D25 Offer status](gallery/index.html#role=driver&id=D25&focus=1)
+
+**Pickup**
+
+[D29 Assigned job](gallery/index.html#role=driver&id=D29&focus=1) · [D30 Arrive at pickup](gallery/index.html#role=driver&id=D30&focus=1) · [D31 Pickup verification](gallery/index.html#role=driver&id=D31&focus=1)
+
+**Delivery**
+
+[D32 In transit](gallery/index.html#role=driver&id=D32&focus=1) · [D33 Verify delivery](gallery/index.html#role=driver&id=D33&focus=1) · [D34 Delivery outcome](gallery/index.html#role=driver&id=D34&focus=1) · [D35 Trip exception](gallery/index.html#role=driver&id=D35&focus=1)
+
+**Cash and receipts**
+
+[D36 Record collection](gallery/index.html#role=driver&id=D36&focus=1) · [D37 Payment outcome](gallery/index.html#role=driver&id=D37&focus=1) · [D39 Transaction](gallery/index.html#role=driver&id=D39&focus=1)
+
+**Notifications and settings**
+
+[S12 Notifications](gallery/index.html#role=driver&id=S12&focus=1) · [S13 Notification detail](gallery/index.html#role=driver&id=S13&focus=1) · [S15 Edit profile](gallery/index.html#role=driver&id=S15&focus=1) · [S16 Settings](gallery/index.html#role=driver&id=S16&focus=1)
+
+**Privacy and security**
+
+[S17 Notification preferences](gallery/index.html#role=driver&id=S17&focus=1) · [S18 Location and privacy](gallery/index.html#role=driver&id=S18&focus=1) · [S19 Security and sessions](gallery/index.html#role=driver&id=S19&focus=1) · [S20 Sign out](gallery/index.html#role=driver&id=S20&focus=1)
+
+**Help and support**
+
+[S21 Help](gallery/index.html#role=driver&id=S21&focus=1) · [S22 Report issue](gallery/index.html#role=driver&id=S22&focus=1) · [S23 Issue status](gallery/index.html#role=driver&id=S23&focus=1)
+
+**Sign-in recovery**
+
+[S04 Sign-in return](gallery/index.html#role=driver&id=S04&focus=1) · [S06 Account help](gallery/index.html#role=driver&id=S06&focus=1) · [S07 Provider recovery](gallery/index.html#role=driver&id=S07&focus=1) · [S10 Access restricted](gallery/index.html#role=driver&id=S10&focus=1) · [S11 Session expired](gallery/index.html#role=driver&id=S11&focus=1)
+
+### Admin
+
+**Admin access**
+
+[S08 Admin sign-in](gallery/index.html#role=admin&id=S08&focus=1) · [S09 Staff verification](gallery/index.html#role=admin&id=S09&focus=1) · [S10 Access restricted](gallery/index.html#role=admin&id=S10&focus=1) · [S11 Session expired](gallery/index.html#role=admin&id=S11&focus=1)
+
+**Operations**
+
+[A01 Operations dashboard](gallery/index.html#role=admin&id=A01&focus=1) · [A02 Alerts](gallery/index.html#role=admin&id=A02&focus=1) · [A07 Verification queue](gallery/index.html#role=admin&id=A07&focus=1) · [A17 Booking queue](gallery/index.html#role=admin&id=A17&focus=1)
+
+**Customers and drivers**
+
+[A03 Customers](gallery/index.html#role=admin&id=A03&focus=1) · [A04 Customer record](gallery/index.html#role=admin&id=A04&focus=1) · [A05 Drivers](gallery/index.html#role=admin&id=A05&focus=1) · [A06 Driver record](gallery/index.html#role=admin&id=A06&focus=1)
+
+**Driver verification**
+
+[A08 Application review](gallery/index.html#role=admin&id=A08&focus=1) · [A09 File review](gallery/index.html#role=admin&id=A09&focus=1) · [A10 Driver decision](gallery/index.html#role=admin&id=A10&focus=1) · [A11 Review history](gallery/index.html#role=admin&id=A11&focus=1)
+
+**Listings**
+
+[A12 Listings and requests](gallery/index.html#role=admin&id=A12&focus=1) · [A13 Listing review](gallery/index.html#role=admin&id=A13&focus=1) · [A14 Moderation](gallery/index.html#role=admin&id=A14&focus=1)
+
+**Routes and dispatch**
+
+[A15 Routes](gallery/index.html#role=admin&id=A15&focus=1) · [A16 Route detail](gallery/index.html#role=admin&id=A16&focus=1) · [A18 Booking control](gallery/index.html#role=admin&id=A18&focus=1) · [A19 Reassignment](gallery/index.html#role=admin&id=A19&focus=1)
+
+**Live trips**
+
+[A20 Live trips](gallery/index.html#role=admin&id=A20&focus=1) · [A21 Trip events](gallery/index.html#role=admin&id=A21&focus=1) · [A22 Exception resolution](gallery/index.html#role=admin&id=A22&focus=1)
+
+**Payments**
+
+[A23 Payment ledger](gallery/index.html#role=admin&id=A23&focus=1) · [A24 Payment record](gallery/index.html#role=admin&id=A24&focus=1) · [A25 Reconcile](gallery/index.html#role=admin&id=A25&focus=1) · [A26 Earnings summary](gallery/index.html#role=admin&id=A26&focus=1)
+
+**Platform settings**
+
+[A27 Configuration](gallery/index.html#role=admin&id=A27&focus=1) · [A28 Vehicles and units](gallery/index.html#role=admin&id=A28&focus=1) · [A29 Document requirements](gallery/index.html#role=admin&id=A29&focus=1) · [A30 Booking rules](gallery/index.html#role=admin&id=A30&focus=1)
+
+**Access and audit**
+
+[A31 Payment methods](gallery/index.html#role=admin&id=A31&focus=1) · [A32 Notification templates](gallery/index.html#role=admin&id=A32&focus=1) · [A33 Role permissions](gallery/index.html#role=admin&id=A33&focus=1) · [A34 Audit log](gallery/index.html#role=admin&id=A34&focus=1)
+
+**Support**
+
+[A35 Issues](gallery/index.html#role=admin&id=A35&focus=1) · [A36 Issue resolution](gallery/index.html#role=admin&id=A36&focus=1)
+
+## What works in the walkthrough
+
+The local walkthrough saves a sample booking and driver review in one browser. It supports role switching, sample document correction, assignment, a fixed counteroffer, pickup and delivery codes, simulated tracking, payment reports and a receipt. The schedule, full carrier comparison, most admin tools and detailed settings are visual references. Maps, identity, notifications and payments use demonstration data. A real sign-in, upload, payment or live trip does not occur.

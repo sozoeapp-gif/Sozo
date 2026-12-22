@@ -1,0 +1,73 @@
+.app .scroller.stack:has(.accountTotal){gap:12px}
+@container(max-height:810px){
+.app .home,.app .setup{gap:13px}.app .photo{height:24cqh}.app .accountTotal{padding:12px}.app .tripRow{padding-block:10px}.app .scroller.stack:has(.accountTotal){gap:10px}}
+#launch,.lab button.primary{background:var(--ink);color:white}
+#launch:hover,.lab button.primary:hover{background:#173553}
+@media(max-width:940px){#launch span{display:none}}
+@media(max-width:355px){.bar .brand{display:none}}
+body.testing>:is(.bar,main,#mobile){display:none}
+.lab{max-width:890px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,460px) 1fr;gap:26px 48px}
+.lab[hidden]{display:none}
+.lab header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.lab button{min-height:44px;justify-content:center}
+.lab .panel{background:white;border-radius:26px;padding:24px;box-shadow:0 8px 36px #10294709;min-width:0;overflow-wrap:anywhere}
+.lab .panel>*{margin:0 0 16px}
+.lab h1{font-size:32px;line-height:1.08;letter-spacing:-1.4px}
+.lab h2{font-size:18px;letter-spacing:-.5px}
+.lab .panel p,.lab aside{color:var(--muted)}
+.lab .ticket{display:flex;background:var(--mist);padding:16px;align-items:center;gap:12px;border-radius:18px}
+.lab .ticket svg{width:86px;height:60px;flex:none}
+.lab .ticket b{display:block;font-size:17px}
+.lab label,.lab .line{display:block;font-size:14px;font-weight:600}
+.lab input,.lab select{border:1px solid #ccd2da;border-radius:12px;background:white;width:100%;padding:13px;display:block;margin:6px 0 14px;font-size:16px;cursor:auto}
+.lab .line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:11px 0}
+.lab .line b{text-align:right;max-width:68%}
+.lab .panel button{width:100%;border-radius:14px;font-size:16px;min-height:50px;margin:8px auto 0;background:var(--mist)}
+.lab .panel button.primary{background:var(--ink)}
+.lab .panel button.next{background:var(--gold)}
+.lab .badge{display:inline-block;font-size:13px;font-weight:650;background:var(--honey);padding:6px 12px;border-radius:10px}
+.lab .group{background:#dfe4e9;padding:3px;border-radius:13px;gap:0}
+.lab [aria-pressed=true]{background:white;box-shadow:0 1px 5px #1112}
+.lab [role=alert]{color:#9d3012;font-weight:600}
+.lab aside ol{padding-left:21px}
+.lab li{padding:7px}
+.lab li:first-child,.lab aside h2{color:var(--ink);font-weight:650}
+.lab .code{font-size:34px;letter-spacing:9px;text-align:center;padding:16px;background:var(--honey);border-radius:12px}
+.journey{max-width:max(340px,calc(var(--w) * var(--demo-fit)));margin:auto}
+.journey header{height:56px;display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.journey .preview{margin:auto;width:calc(var(--w) * var(--demo-fit));height:calc(var(--h) * var(--demo-fit));border-radius:24px;overflow:hidden;box-shadow:0 12px 44px #11263816}
+.journey .demoPhone{width:var(--w);height:var(--h);transform-origin:top left;transform:scale(var(--demo-fit));container-type:size}
+.journey button{justify-content:center;min-height:44px;white-space:normal}
+.journey .return{gap:3px;padding:8px;font-size:14px;color:inherit}
+.journey .app button:not(.return):not([data-nav]){width:100%;min-height:54px;font-size:16px}
+.journey .row{text-align:left}
+.journey .row .grow{flex:1}
+.journey .secondary{background:var(--mist)}
+.journey .app button:hover{filter:brightness(.93)}
+.journey .app .google{background:white}
+.journey .app button:disabled{opacity:.42;cursor:default}
+.journey .app .scroller>*{flex-shrink:0}
+.journey .app .scroller,.journey .sheet{overflow-wrap:anywhere}
+.journey .app h1:focus,.lab h1:focus{outline:none}
+.journey .foot{gap:8px}
+.journey .maptools{visibility:hidden}
+.journey .sheet>*{flex-shrink:0}
+.journey .stages{display:flex;justify-content:space-between}
+.journey .stages span{display:grid;justify-items:center;gap:4px;font-size:13px}
+.journey .stages span:last-child{color:var(--muted)}
+.lab .panel button{white-space:normal}
+.lab .panel .line{gap:8px}
+.lab .panel .line b{min-width:0}
+@media(max-width:760px){
+.journey{max-width:none}
+.journey .preview,.journey .demoPhone{border-radius:0;height:100dvh;width:100%;transform:none}
+.journey .app{--safe:env(safe-area-inset-bottom)}
+}
+@media(max-width:720px){
+.lab{display:block;padding:0 0 env(safe-area-inset-bottom)}
+.lab header{padding:8px 4px;gap:0}
+.lab header button{padding:8px;font-size:13px}
+.lab .panel{border-radius:22px;padding:20px}
+.lab aside{padding:4px 24px 20px}
+.lab h1{font-size:29px}
+}

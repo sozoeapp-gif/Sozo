@@ -1,0 +1,26 @@
+// Rebuild the portable file after changing the gallery or its art. Requires sharp.
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const sharp = require('sharp');
+const root = path.resolve(__dirname, '..');
+async function build() {
+  let html = await fs.readFile(path.join(__dirname, 'gallery.template.html'), 'utf8');
+  for (const [token, name] of [['NIGHT', 'night'], ['DAY', 'day'], ['DRIVER', 'driver']]) {
+    const file = path.join(root, 'design', 'art', name + '.png');
+    const encoded = await sharp(file).webp({quality:91}).toBuffer();
+    html = html.replace('__' + token + '__', 'data:image/webp;base64,' + encoded.toString('base64'));
+  }
+  const source = name => fs.readFile(path.join(__dirname,name),'utf8');
+  const styles = (await Promise.all(['flow.css','screens.css','assets.css'].map(source))).join('\n');
+  const library = (await Promise.all(['inventory.js','screens.js','admin.js'].map(source))).join('\n');
+  html = html.replace('/* SCREEN_LIBRARY */', () => library);
+  const sheet = await source('assets.js');
+  html = html.replace('/* ASSET_SHEET */', () => sheet);
+  const actions = (await Promise.all(['journey.js','flow.js'].map(name =>
+    fs.readFile(path.join(__dirname, name), 'utf8')))).join('\n');
+  html = html.replace('</style>', () => styles + '</style>')
+             .replace('</html>', () => '<script>' + actions + '</script></html>');
+  await fs.mkdir(path.join(root, 'gallery'), {recursive:true});
+  await fs.writeFile(path.join(root, 'gallery', 'index.html'), html);
+}
+build().catch(error => {console.error(error); process.exitCode = 1;});

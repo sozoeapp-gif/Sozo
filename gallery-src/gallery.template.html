@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sozo · Screen gallery</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#101112;--green:#173553;--muted:#50565b;--mist:#f2f3f4;--line:#dfe3e4;--mint:#e6effa;--gold:#ffca52;--back:#eff1f3;--night:url("__NIGHT__");--day:url("__DAY__")}
+body{margin:0;background:var(--back);font:15px/1.45 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button,select{font-size:14px;font-weight:600;border-radius:10px;padding:9px 13px;white-space:nowrap}
+button:hover,select:hover{background:#e5e9eb}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+i{font-style:normal}
+svg.icon{width:24px;height:24px;flex:none;vertical-align:middle}
+.bar,.flex,.pair,.group,.actions,.heading,.tagline,.brand,.controls,button{display:flex;align-items:center;gap:10px}
+.pair,.heading,.bar,.tagline{justify-content:space-between}
+.bar{position:sticky;top:0;z-index:4;background:white;border-bottom:1px solid var(--line);padding:13px 3.3vw;flex-wrap:wrap}
+.brand{font-weight:500;color:var(--muted);gap:14px}
+.logo{font-size:27px;line-height:1.15;letter-spacing:-1.55px;font-weight:800;color:var(--ink)}
+.brand span{border-left:1px solid #d8dadd;padding-left:14px}
+.group{background:var(--mist);border-radius:12px;padding:3px;gap:2px}
+.group [aria-pressed=true]{background:white;box-shadow:0 1px 4px #12192022}
+#roles [aria-pressed=true]{background:var(--ink);color:white}
+.controls select,#jump,.outline{border:1px solid #d5dadc;background:white}
+.controls .icon,.tagline .icon,.heading .icon{width:18px;height:18px}
+#jump:hover,.outline:hover{background:#f4f5f6}
+main{width:min(100%,1650px);margin:auto;padding:0 3.3vw 60px}
+section{padding-top:28px;scroll-margin-top:100px}
+h2,h3,p{margin:0}
+h2{font-size:24px;line-height:1.25;letter-spacing:-.8px}
+.heading{margin-bottom:14px}
+.heading small,.tagline small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.heading small{margin-left:12px}
+.track{display:flex;overflow:auto;gap:clamp(18px,2.5vw,42px);scroll-snap-type:x proximity;padding:6px 5px 16px;margin:0 -5px;scrollbar-width:none}
+article{scroll-snap-align:start;flex:none;width:var(--dw)}
+.tile{position:relative;width:var(--dw);height:var(--dh);overflow:hidden;border-radius:calc(32px * var(--scale));box-shadow:0 0 0 1px #141f2314,0 3px 6px #141f2309,0 7px 14px #141f2308;background:#fff}
+.device{position:absolute;top:0;left:0;width:var(--w);height:var(--h);transform:scale(var(--scale));transform-origin:0 0;container-type:size}
+.tile{cursor:zoom-in}.track{position:relative}
+.tagline{margin-top:13px;font-size:14px;gap:4px}
+.tagline strong{font-weight:650}
+.tagline small{font-variant-numeric:tabular-nums;margin-right:8px}
+.tagline button,.heading button,.circle{padding:8px;background:white;border:1px solid var(--line)}
+.tagline button:hover,.heading button:hover{color:var(--green);border-color:var(--green)}
+.caption{font-size:13px;line-height:1.5;color:var(--muted);margin:4px 0 9px}
+.variant{padding:6px 10px;font-size:13px;background:white;border:1px solid #d6dbdc}
+.variant[aria-pressed=true]{background:var(--green);color:white}
+.cross{font-size:13px;padding:6px 0;color:var(--green)}
+dialog{padding:0;border:0;border-radius:20px;color:inherit;width:min(94vw,480px);box-shadow:0 10px 60px #0003}
+dialog::backdrop{background:#15232866}
+#picker{padding:20px;max-height:85dvh}
+#search{margin:14px 0;padding:14px;width:100%;background:var(--mist);border-radius:12px;font-size:16px;cursor:text}
+#matches{overflow:auto;max-height:53dvh}
+#matches button{width:100%;text-align:left;white-space:normal}
+#matches span{color:var(--muted);font-size:12px;min-width:36px}
+#viewer{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;background:var(--back);overflow:auto}
+#viewer[open]{display:flex;align-items:center;flex-direction:column}
+#stage{margin:auto;position:relative;flex:none;overflow:hidden;border-radius:26px;box-shadow:0 3px 18px #16212914;width:calc(var(--w) * var(--fit,1));height:calc(var(--h) * var(--fit,1))}
+#stage .device{transform:scale(var(--fit,1))}
+#review{flex:none;padding:10px}
+@media(min-width:761px){
+ /* Each action keeps its column even on screens without a destination or variant. */
+ #review{display:grid;width:min(100%,1240px);grid-template-columns:minmax(0,1.12fr) 44px minmax(0,1.18fr) 44px minmax(0,1fr) minmax(0,.8fr) 130px;grid-template-rows:44px;gap:10px}
+ #review>*{min-width:0}
+ #review #focusDevice{width:100%;max-width:none;text-overflow:ellipsis}
+ #review button{height:44px;padding:0 8px;justify-content:center;white-space:normal;line-height:1.2;text-align:center}
+ #review [data-do=prev],#review [data-do=next]{background:white;border:1px solid #d5dadc}
+ #review [data-do=prev]:hover,#review [data-do=next]:hover{background:#e3e8ee}
+ #review [hidden]{display:flex;visibility:hidden}
+ #focusTitle{text-align:center;line-height:1.2;text-wrap:balance}
+}
+@media(min-width:761px) and (max-width:1040px){
+ #review{grid-template-columns:minmax(0,1.1fr) 44px minmax(0,1.18fr) 44px minmax(0,1.05fr) minmax(0,.87fr) 44px;gap:6px;padding-inline:6px}
+ #review #closeFocus{font-size:0;gap:0}
+ #review #focusDevice,#review .variant,#review .toPage{font-size:12px;padding-inline:5px}
+ #focusTitle{font-size:14px}
+}
+#mobile{display:none}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:1050px){.brand span,.optional{display:none}.bar,.controls{gap:6px}.bar{padding:10px 16px}.bar button,.bar select{padding:8px 10px}}
+@media(max-width:760px){
+#scale,#preset,.heading,.brand span,#jump span{display:none}
+.bar{flex-wrap:nowrap;padding:8px 10px;position:static}
+.brand .logo{font-size:22px}.bar button{font-size:13px;padding:9px}.bar .icon{width:18px;height:18px}
+#mobile{display:flex;justify-content:space-between;gap:4px;padding:8px 10px;background:var(--back)}
+#mobile select{max-width:48%;padding:8px;font-size:13px}
+#mobile button{padding:6px 9px}#mobile span{font-size:13px}
+main{padding:0 0 12px}
+section{display:none;padding:0}section.current{display:block}
+.track{padding:0;display:block;margin:0;overflow:visible}
+article{display:none}article.current{display:block;width:100%}
+.tile{width:100%;height:100svh;border-radius:0;box-shadow:none;min-height:360px}
+.tile .device,#stage .device{width:100%;height:100%;transform:none}
+.tile{cursor:auto}
+.tagline,.caption,.variant,.cross{margin-left:16px;margin-right:16px}
+#stage{width:100%;height:100dvh;border-radius:0}
+#review{position:absolute;right:0;top:46%;padding:0;z-index:5}
+#review>*:not(#closeFocus){display:none}
+#closeFocus{font-size:0;gap:0;background:#222b;color:white;padding:10px 4px;border-radius:10px 0 0 10px}
+#closeFocus svg{width:18px}
+}
+/* App frames use their own width, including when scaled in the gallery. */
+.app{--g:20px;--safe:0px;display:flex;flex-direction:column;height:100%;width:100%;background:white;overflow:hidden;position:relative;font-size:16px;line-height:1.48;isolation:isolate}
+.app>*{flex:none}
+.app h1{font-size:30px;letter-spacing:-1.15px;line-height:1.2;margin:0;font-weight:720}
+.app h3{font-size:18px;line-height:1.35;letter-spacing:-.45px}
+.app small,.sub{display:block;color:var(--muted);font-size:14px;line-height:1.45}
+.app b{font-weight:620}
+.app .logo{font-size:26px}
+.app .route .rule{display:none}
+.app .sheet{max-width:100%}.app .stack>.pill{align-self:flex-start}.app .terms{padding-bottom:12px}
+.app .route:has(.rule){gap:26px;padding-block:5px}.route:has(.rule):before{top:17px;bottom:17px}
+@media(min-width:761px){main{max-width:calc(var(--dw) * 4 + 16vw)}
+section:not(.over) .heading .actions{visibility:hidden}}
+@media(max-width:760px){.app{--safe:0px}#mobile button{min-height:40px}#mobile{gap:1px;padding:5px}#mobile select{max-width:43%}}
+@container(max-height:490px){.app.login .detail:before{height:222px}.app.login .sheet{margin-top:134px;min-height:calc(100cqh - 190px)}}
+.scroller{overflow:auto;flex:1 1 auto;min-height:0;scrollbar-width:thin}
+.pad{padding:20px var(--g)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.stack>*{flex-shrink:0}
+.head{height:62px;padding:0 var(--g)}
+.head .icon{width:25px;height:25px}
+.action{background:var(--ink);color:white;font-weight:650;display:flex;justify-content:center;align-items:center;min-height:54px;border-radius:14px;position:relative;text-align:center;line-height:1.25;padding:12px}
+.action .icon{position:absolute;right:16px}
+.action.light{background:white;color:var(--ink)}
+.action.disabled{color:#54595b;background:#e3e6e6}
+.foot{padding:12px var(--g) calc(16px + var(--safe));background:white}
+.field,.row,.panel{border-radius:14px;background:var(--mist);padding:14px}
+.field,.row{min-height:52px;display:flex;align-items:center;gap:12px}
+.row{min-height:60px}.row>.icon:first-child,.green{color:var(--green)}
+.row .label,.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.rule{height:1px;background:var(--line)}
+.panel>.row{padding:12px 0;border-radius:0;background:none}
+.panel>.row+.row{border-top:1px solid #d4d9dc}
+.panel.compact{padding:2px 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--mint);color:#005348;font-size:13px;line-height:1.3;padding:5px 9px;border-radius:20px;font-weight:600}
+.pill.amber{background:#ffedbe;color:#724508}
+.pill.neutral{background:#e1e5e7;color:#464c50}
+.photo{background:var(--day) 50% 54% /cover;height:clamp(120px,23cqh,220px)}
+.welcome{background:linear-gradient(transparent 55%,#06130dce 100%),var(--night) center /cover;color:white}
+.welcome.day{background:linear-gradient(#fff4,transparent 50%,#fbeacf 75%),var(--day) center 44% /auto 47% no-repeat,#f5debb;color:var(--ink)}.app .welcome.day .logo,.app.welcome.day .logo{color:var(--ink)}.welcome.day .action{background:var(--ink);color:white}
+.welcome .logo,.login .logo{color:white;font-size:36px;letter-spacing:-2px}
+.welcome .pad{padding-block:38px calc(38px + var(--safe))}
+.welcome h1{font-size:34px;margin-bottom:22px}
+.login{background:#052032}
+.login .detail{position:relative}
+.login .detail:before{content:'';height:calc(57cqh + 32px);background:var(--night) center 32% /cover;position:absolute;inset:0 0 auto;pointer-events:none}
+.login .head,.login .sheet{position:relative}
+.login .detail{background:#052032}
+.login .head{padding-top:10px;color:white;text-shadow:0 1px 5px #001823}
+.login .sheet{margin-top:max(130px,calc(57cqh - 62px));min-height:43cqh;padding-top:34px}
+.sheet{background:white;border-radius:26px 26px 0 0;padding:18px var(--g) calc(22px + var(--safe))}
+.google{min-height:54px;border:1px solid #84888a;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;margin:10px 0}
+.google b{font:bold 23px Arial;background:conic-gradient(#e94235 0 20%,#4285f4 20% 42%,#34a853 42% 67%,#fbbc05 67% 77%,#e94235 77%);color:transparent;background-clip:text}
+.terms{font-size:13px;text-align:center;color:var(--muted);line-height:1.6}
+[data-map]{position:relative;min-height:190px;flex:1}
+.map{position:absolute;inset:0;width:100%;height:100%}
+.maptools{position:relative;padding:18px}
+.maptools .circle{border:0;border-radius:50%;box-shadow:0 2px 10px #10111222;padding:12px}
+.app.mapview .sheet{position:relative;margin-top:-24px}
+.detail{overflow:auto;scrollbar-width:thin;min-height:0;display:flex;flex:1;flex-direction:column}
+.detail>*{flex-shrink:0}
+.detail>[data-map]{flex:1 0 200px;max-height:150cqw}.tracking .detail>[data-map]{min-height:91cqw;max-height:137cqw}
+.route{position:relative;display:grid;gap:14px;padding-left:25px}
+.route:before{content:"";position:absolute;left:5px;top:12px;bottom:12px;width:1px;background:#798184}
+.route b{position:relative}
+.route b:before{content:"";position:absolute;left:-25px;width:11px;height:11px;top:6px;background:var(--green);border-radius:50%}
+.route b:last-child:before{border-radius:2px;background:white;border:2px solid #333;width:8px;height:8px}
+.options{background:var(--mist);padding:4px;display:flex;border-radius:12px;gap:4px;align-items:center}
+.options b{flex:1;text-align:center;font-size:14px;padding:8px;border-radius:9px}
+.options b:first-child{background:var(--green);color:white}
+.car{width:32%;max-width:116px;flex:none}
+.selected,.choice{border:1px solid #d8dcdc;border-radius:16px;padding:14px 12px}
+.selected{border:2px solid var(--ink);padding:13px 11px}
+.price{font-size:21px;font-weight:700}
+.radio{border:2px solid #6b7377;border-radius:50%;width:20px;height:20px;flex:none}
+.selected .radio{border-color:var(--green);box-shadow:inset 0 0 0 3px white;background:var(--green)}
+.illustration{width:170px;max-width:55%;height:clamp(85px,15cqh,146px);align-self:center}
+.metrics>*{flex:1}
+.number{font-size:34px;letter-spacing:-1.2px;font-weight:700}
+.progress{height:7px;border-radius:5px;background:linear-gradient(90deg,var(--green) var(--pct),#dfe3e4 var(--pct))}
+.stages{display:flex;position:relative;justify-content:space-between}
+.stages:before{content:"";position:absolute;top:16px;left:13%;right:13%;height:3px;background:linear-gradient(90deg,var(--green) 50%,#dfe3e4 50%)}
+.stages span{z-index:1;display:grid;justify-items:center;font-size:13px;gap:6px}
+.stages .icon{border-radius:50%;background:var(--green);padding:6px;color:white;width:34px;height:34px}
+.stages span:last-child .icon{background:#e4e7e8;color:var(--muted)}
+.amt{font-size:24px;font-weight:700}
+@container(max-width:359px){.app{--g:16px}.app h1{font-size:27px}.row,.field{gap:8px;padding:11px}.pill{font-size:12px;padding:4px 7px}.app .car{width:27%}.app .tab{font-size:12px}.app .price{font-size:18px}}
+@container(max-height:690px){.app .stack{gap:12px}.app .photo{height:119px}.app .head{height:56px}.login .head{padding-top:6px}.login .sheet{margin-top:calc(44cqh - 56px);min-height:56cqh;padding-top:22px}.login .detail:before{height:calc(44cqh + 30px)}}
+@media(max-width:760px){#stage .app{--safe:env(safe-area-inset-bottom);padding-top:env(safe-area-inset-top)}}
+
+/* Daylight palette. Saffron marks an action or selection; blue ink carries type. */
+:root{--ink:#111923;--mist:#f3f4f6;--muted:#505966;--gold:#ffbf24;--honey:#fff0c3;--accent:#173553;--driver:url("__DRIVER__")}
+.app{font-family:"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.logo,.app .logo{font-size:30px;letter-spacing:-1.65px;font-weight:800}
+.brand .logo{font-size:26px}
+.app h1{font-size:clamp(28px,8.7cqw,36px);font-weight:750;letter-spacing:-1.3px;line-height:1.15}
+.app h3{font-size:19px;letter-spacing:-.45px}
+.app .action{font-size:17px;letter-spacing:-.15px;font-weight:650;border-radius:13px}
+.app .action:not(.disabled):not(.light){background:#10141b}
+.welcome .logo{font-size:44px;letter-spacing:-2.4px}
+.welcome .action{font-size:20px}
+.welcome h1{font-size:clamp(31px,9cqw,42px)}
+.welcome.day{background:linear-gradient(#fff4,transparent 50%,#fbeacf 75%),var(--day) center 44% /auto 52% no-repeat,#f5debb}
+.login .head{height:76px;padding-top:14px}
+.login .detail:before{height:max(226px,calc(100cqh - 284px));background-position:center 29%}
+.login .sheet{margin-top:max(120px,calc(100cqh - 392px));min-height:316px;gap:14px}
+.login .sheet .terms{margin-top:auto}
+.app .google{font-size:17px}
+.login .logo{font-size:31px}
+.app .photo{height:clamp(135px,28cqh,65cqw);background-position:center 55%}
+.app .photo.driver{background-image:var(--driver)}
+.app .home,.app .setup{gap:19px;padding-top:24px}
+.home h1,.pay h1{font-size:clamp(35px,10cqw,44px)}
+.home .route{gap:10px;padding-block:0}
+.home .route .rule{display:block}
+.home .route b{min-height:39px;display:flex;align-items:center;font-size:18px}
+.home .route b:before{top:14px}
+.home .route:before{top:20px;bottom:20px}
+.home .row{font-size:17px}
+.home .row:last-child{background:#fff3d3}
+.row>.icon:first-child{color:var(--accent)}
+.route b:first-child:before{background:var(--gold);box-shadow:0 0 0 1.5px #493705}
+.options b:first-child,.variant[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.options b{min-height:42px;display:grid;place-items:center;font-size:15px}
+.options{min-width:166px}
+.selected .radio{box-shadow:inset 0 0 0 3px white;background:var(--ink)}
+.pill{background:#e5edf8;color:#213d5c}
+.pill.amber,.notice,.pricebar{background:var(--honey);color:#382700}
+.pill{font-size:13px;font-weight:650}
+.pricebar,.notice{border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-weight:600}
+.pricebar{justify-content:space-between}
+.prices .pair{border-bottom:1px solid var(--line);padding:9px 0}
+.prices .pair:last-child{border-bottom:0}
+.app .summary{gap:12px;padding-top:12px}
+.summary .panel{padding:13px 16px}
+.summary .price{font-size:19px}
+.app .terms-row{display:flex;align-items:center;gap:10px}
+.summary .pricebar .price{font-size:25px}
+.car{width:34%;max-width:132px}
+.offer{gap:12px;min-height:139px}
+.offer .car{width:37%}
+.offer .radio{align-self:flex-start}
+.offer .price{display:inline-block;background:var(--honey);padding:1px 11px;border-radius:7px;margin-top:7px}
+.app .stepper{justify-content:space-between;font-size:24px;font-weight:700;padding:6px}
+.stepper i{width:44px;height:44px;border-radius:10px;background:white;display:grid;place-items:center}
+.stepper i:last-child{background:var(--gold)}
+.metrics .field{display:grid;gap:0;padding:10px 12px;font-size:20px;font-weight:650}
+.app .loadForm{gap:12px;padding-top:12px}
+.loadForm .illustration{height:clamp(80px,17cqh,148px)}
+.app .loadForm h1{font-size:clamp(26px,7.65cqw,34px)}
+.loadForm .sub{margin-bottom:5px;font-weight:600}
+.app .docArt{width:70%;max-width:240px;height:clamp(110px,21cqh,185px);align-self:center}
+.app .sheet h1{font-size:clamp(28px,8.4cqw,36px)}
+.app .sheet{gap:14px}
+.app .inlineLink{font-size:15px;color:var(--accent);font-weight:650;display:flex;align-items:center;gap:7px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.stages span:nth-child(2) .icon,.call{background:var(--gold);color:var(--ink)}
+.call{border-radius:12px;padding:10px}
+.accountTotal{display:flex;align-items:center;justify-content:space-between;padding:17px 18px}
+.accountTotal .icon{width:42px;height:42px;padding:9px;background:#dfe8f5;color:var(--accent);border-radius:50%}
+.accountTotal.due .icon{background:var(--honey);color:#644009}
+.accountTotal .number{font-size:36px}
+.tripRow{gap:10px;display:flex;align-items:center;background:var(--mist);border-radius:14px;padding:13px 12px}
+.tripRow .car{width:20%}
+.tripRow .price{font-size:17px}
+.tripRow>div:last-child{text-align:right}
+.app .pay .choice,.app .pay .selected{background:var(--mist);border-color:transparent;min-height:74px;font-size:20px}
+.app .pay .selected{border-color:var(--ink)}
+.app .pay{gap:23px}
+.app .callout{padding:13px 15px;background:#edf3fa;border-radius:12px}
+.app .active-note{background:var(--honey);padding:12px;border-radius:13px}
+.tile:focus-within{outline:2px solid var(--accent)}
+button,select{touch-action:manipulation}
+@container(max-width:359px){
+ .app .offer{gap:7px;padding:10px 8px;min-height:120px}
+ .offer .car{width:30%}
+ .app .row .label{font-size:15px}
+ .app .pill{padding:5px 7px;font-size:12px}
+ .app .tripRow{padding:10px;gap:7px}
+ .app .metrics .field{padding:8px}
+ .app .action{padding-inline:8px}
+ .app .row{flex-wrap:wrap}
+ .app .row>.label{flex-basis:38%}
+ .app .row>.icon:last-child{width:18px}
+}
+@container(max-height:760px){
+ .app .photo{height:clamp(118px,24cqh,200px)}
+ .app .home,.app .setup{gap:14px;padding-top:16px}
+ .app .loadForm .illustration{height:94px}
+ .app .head{height:56px}
+ .app .offer{min-height:112px}
+ .app .summary{gap:10px}
+ .login .sheet{margin-top:max(120px,calc(100cqh - 348px));min-height:292px;padding-top:24px}
+ .login .detail:before{height:max(210px,calc(100cqh - 260px))}
+ .app .scroller.pad{padding-top:12px}
+ .app .docArt{height:115px}
+ .app .accountTotal{padding:12px}
+}
+@media(max-width:760px){
+ .bar button{min-height:42px}.brand .logo{font-size:21px}.bar{padding:6px 8px;gap:3px}
+ .bar #roles button{padding-inline:10px}.bar #jump{width:42px;justify-content:center}
+ #mobile{padding:3px 8px;max-width:100vw}
+ #mobile button{min-height:44px;min-width:44px;justify-content:center}
+ #mobile select{max-width:38%;text-overflow:ellipsis}
+ .tile{height:100dvh;min-height:330px}
+ .tagline button,.variant,.cross{min-height:44px}
+ .caption{margin-top:0}
+ #review{top:max(6px,env(safe-area-inset-top));right:8px}
+ #closeFocus{width:44px;height:44px;justify-content:center;border-radius:50%;background:#101923e6}
+ #stage .app .head{padding-right:61px}
+ #stage .maptools{padding-right:65px}
+ #stage .app .welcome{padding-top:env(safe-area-inset-top)}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<header class="bar">
+<div class="brand"><b class="logo">Sozo</b><span>Screen gallery</span></div>
+<div id="roles" class="group"><button data-role="customer">Customer</button><button data-role="driver">Driver</button><button data-role="admin">Admin</button><button id="assetsLink" aria-label="Assets" title="Assets"></button></div>
+<div class="controls"><button id="launch" aria-label="Try flow" onclick="location.hash='flow'"><svg class="icon" viewBox="0 0 20 20" fill="currentColor"><path d="M5 2L18 10L5 18Z"/></svg><span>Try flow</span></button><button id="jump" aria-label="Find a screen"></button>
+<select id="preset" aria-label="Phone model and CSS dimensions">
+<optgroup label="Android · CSS px">
+<option value="redmi13" data-w="393" data-h="895">Redmi 13 5G · ≈393 × 895</option>
+<option value="redmi12" data-w="393" data-h="895">Redmi 12 5G · ≈393 × 895</option>
+<option value="pixel9xl" data-w="448" data-h="997">Pixel 9 Pro XL · 448 × 997</option>
+<option value="pixel9" data-w="412" data-h="924">Pixel 9 · 412 × 924</option>
+<option value="pixel7" data-w="412" data-h="915">Pixel 7 · 412 × 915</option>
+<option value="s20ultra" data-w="412" data-h="915">Galaxy S20 Ultra · 412 × 915</option>
+</optgroup>
+<optgroup label="iPhone · CSS px">
+<option value="iphone16max" data-w="440" data-h="956">iPhone 16 Pro Max · 440 × 956</option>
+<option value="iphone16plus" data-w="430" data-h="932">iPhone 16 Plus · 430 × 932</option>
+<option value="iphone16pro" data-w="402" data-h="874">iPhone 16 Pro · 402 × 874</option>
+<option value="iphone13pro" data-w="390" data-h="844">iPhone 13 Pro · 390 × 844</option>
+</optgroup>
+<optgroup label="Compact checks · CSS px">
+<option value="small" data-w="360" data-h="800">Small · 360 × 800</option>
+<option value="compact" data-w="320" data-h="568">Compact · 320 × 568</option>
+</optgroup>
+</select>
+<div class="group" id="scale"><button data-scale="1">100%</button><button data-scale="0.72">Fit more</button></div></div>
+</header>
+<div id="mobile"></div><main></main>
+<div id="library" hidden></div>
+<dialog id="assetDialog" aria-labelledby="assetName">
+<div class="pair"><h2 id="assetName"></h2><button id="closeAsset" aria-label="Close artwork"></button></div>
+<div id="assetArt"></div>
+<div class="pair"><span id="assetInfo"></span><a id="assetDownload" download>Download</a></div>
+</dialog>
+<dialog id="picker" aria-label="Screen index"><div class="pair"><h2>Screen map</h2><button id="cancel">Close</button></div><input id="search" autocomplete="off" type="search" placeholder="Search by name or ID" aria-label="Search by name or ID"><div id="mapRoles" class="group"></div><div id="matches"></div></dialog>
+<dialog id="viewer" aria-label="Focused preview"><div id="review" class="flex"></div><div id="stage"></div></dialog>
+<script>
+const $=s=>document.querySelector(s)
+const paths={
+back:'M20 12H4m7-7-7 7 7 7',right:'m9 5 7 7-7 7',left:'m15 5-7 7 7 7',arrow:'M4 12h16m-7-7 7 7-7 7',close:'M5 5l14 14M5 19 19 5',
+zoom:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-2 6 6 6',
+box:'m12 2 10 5v10l-10 5-10-5V7Zm0 20V12L2 7m10 5 10-5M7 4.5l10 5v4',
+user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a8 6 0 0 1 16 0v2Z',
+bell:'M5 10a7 7 0 1 1 14 0v4l2 4H3l2-4Zm5 11q2 2 4 0',
+time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
+plus:'M12 5v14M5 12h14',minus:'M5 12h14',add:'M12 7v10M7 12h10M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z',
+truck:'M2 17V5h12v12H8M14 9h4l4 5v3h-1m-5 0h-2M8 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+list:'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2',jobs:'M3 7h18v14H3ZM8 7V3h8v4M3 12q9 4 18 0M12 12v4',
+earn:'M3 20V10h4v10Zm7 0V4h4v16Zm7 0v-7h4v7Z',ok:'m4 12 5 5 11-11',
+pin:'M19 9q0 5-7 13Q5 14 5 9a7 7 0 1 1 14 0Zm-5 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+aim:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM12 1v5m0 12v5M1 12h5m12 0h5M12 12h.1',
+doc:'M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6m-6 5h6',card:'M2 5h20v14H2ZM2 10h20M6 15h4',
+cash:'M2 5h20v14H2Zm13 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM5 12h.2m13.6 0h.2',
+phone:'M4 2h4l2 6-3 2q2 5 7 7l2-3 6 2v4q0 2-3 2Q4 19 2 5q0-3 2-3Z',
+filter:'M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8Zm5 10h4v4h-4Z',route:'M6 17h10a4 4 0 0 0 0-8H8a2 2 0 0 1 0-4h8M6 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM21 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z'}
+paths.library='M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z'
+const icon=n=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'
+
+const tag=(t,c='')=>'<span class="pill '+c+'">'+t+'</span>',price=t=>'<b class="price">₹'+t+'</b>',small=t=>'<small>'+t+'</small>',div=(c,t)=>'<div class="'+c+'">'+t+'</div>',title=t=>'<h1>'+t+'</h1>',h=t=>'<h3>'+t+'</h3>',pair=(l,r)=>div('pair',l+r),rule=div('rule',''),cta=(t,c='')=>div('action '+c,t),field=t=>div('field',t)
+const row=(i,t,r=icon('right'))=>div('row',icon(i)+div('label',t)+r)
+const logo='<b class="logo">Sozo</b>',head=(right=icon('bell'))=>div('head pair',logo+right),route=div('route','<b>Mill Lane</b><b>Lake Road</b>'),routeLine='Mill Lane → Lake Road'
+const app=(content,classes='')=>div('app '+classes,content)
+const content=t=>div('scroller pad stack',t)
+const page=(name,body,button='',muted=false,cls='')=>app(div('head flex',icon('back'))+div('scroller pad stack '+cls,(name?title(name):'')+body)+(button?div('foot',cta(button,muted?'disabled':'')):''))
+const svg=(vb,t,cl='illustration')=>'<svg aria-hidden="true" class="'+cl+'" viewBox="0 0 '+vb+'">'+t+'</svg>'
+function van(pick=false){
+ const wheel=x=>'<g transform="translate('+x+' 63)"><circle r="13.5" fill="#17212b"/><circle r="8" fill="#758392"/><circle r="6.5" fill="#e8eced"/><circle r="3.5" fill="#606e77"/><path d="M-9-5q9-11 18 0" stroke="#414952" stroke-width="1.7" fill="none"/></g>'
+ const cab='<path fill="#ffbf24" d="M96 61V20Q96 10 107 10H124Q134 10 140 22L150 40Q158 44 158 60Z"/><path d="M102 19q0-3 5-3h18q6 0 10 8l8 15h-41Z" fill="#162a3a"/><path d="M105 20h17l8 15h-25Z" fill="#62818e"/><path d="M106 20h11l-11 10Z" fill="#afd6db"/><path d="M133 20l12 19-9-3-9-17Z" fill="#92b3c1"/><path d="M101 23q0-8 6-8h15l12 25-11 18h-22Z" stroke="#b67406" fill="none"/><rect x="105" y="43" width="9" height="3" rx="1.5" fill="#694523"/>'
+ const bed='<path fill="#ffba1b" d="M6 53V14q0-9 11-9h66q9 0 9 10v38Z"/><rect x="11" y="10" width="76" height="36" rx="3" fill="#ffda6d"/><path d="M17 14v28m10-28v28m10-28v28m10-28v28m10-28v28m10-28v28m10-28v28" stroke="#f7ba24" stroke-width="4"/><rect x="4" y="47" width="90" height="6" rx="2" fill="#df8c08"/>'
+ const pickup='<path d="M6 34V23Q6 15 14 15H59Q67 15 67 23V34Z" fill="#36495c"/><path d="M4 34h68l5-16q1-4 6-4h24q7 0 12 7l15 15 18 5q6 2 6 12v9H5Z" fill="#ffbc18"/><path d="M81 20h13v14H78Zm17 0h11q4 0 18 14H98Z" fill="#263e50"/><path d="M11 40h54m17 0h6m14 0h6" stroke="#a96d04" stroke-width="3"/><path d="M70 38v15m26-34v35m31-16-9 14" stroke="#bb7f1b"/>'
+ return svg('166 83','<ellipse cx="82" cy="75" rx="80" ry="5.4" fill="#11192318"/><rect x="8" y="47" width="146" height="19" rx="4" fill="#202731"/>'+(pick?pickup:bed+cab)+'<path d="M9 57h149v6H9Z" fill="#e6900e"/><path d="M16 62a16 16 0 0 1 32 0m67 0a16 16 0 0 1 32 0" fill="#111923"/><rect x="147" y="46" width="10" height="6" rx="2" fill="#fff7c7"/><rect x="4" y="53" width="5" height="6" rx="1" fill="#bd381f"/><rect x="146" y="58" width="15" height="7" rx="2" fill="#283441"/>'+wheel(32)+wheel(131),'car')
+}
+function art(file=false){
+ const boxes=[[57,0],[26,17],[88,17],[26,54],[88,54],[57,71]].map(([x,y])=>'<g transform="translate('+x+' '+y+')" stroke="#734419" stroke-width="1.4" stroke-linejoin="round"><path d="M0 15 30 0l30 15v32L30 62 0 47Z" fill="#dfa767"/><path fill="#ffdaad" d="M0 15 30 0l30 15-30 15Z"/><path fill="#bc7d42" d="M30 30 60 15v32L30 62Z"/><path fill="#ffcc45" stroke="none" d="M11 9 19 5l30 15v11l-8 4V24Z"/><path d="M7 38l4-3 4 6m-4-6v10" fill="none"/></g>').join('')
+ if(!file)return svg('175 140',boxes)
+ return svg('258 145','<path fill="#e4eaef" d="m2 113 46-64 21 19 16-18 36 68m48-23 29-38 58 56Z"/><path d="M23 84l-16 26h10l-15 17h45l-14-17h7ZM227 63l-17 32h9l-20 31h55l-18-31h8Z" fill="#396067"/><path fill="#df8206" d="M48 127V46q0-9 9-9h50l12 13h72v77Z"/><g transform="rotate(6 136 60)"><rect x="82" y="9" width="103" height="101" rx="8" fill="#f9fafb" stroke="#162e40" stroke-width="3"/><path d="M98 60h69m-69 10h44M115 48V25h29v23Zm29-16h9l8 9v7h-17Z" stroke="#233e52" stroke-width="3" fill="none"/><circle cx="122" cy="48" r="4"/><circle cx="154" cy="48" r="4"/></g><path fill="#ffca35" d="M42 77h160q5 0 4 6l-9 45q-1 6-7 6H57q-7 0-8-6Z"/>','docArt')
+}
+const mapTruck='<rect x="-13" y="-23" width="26" height="46" rx="6" fill="#fff" stroke="#132131" stroke-width="1.5"/><rect x="-11" y="-21" width="22" height="42" rx="4" fill="#ffbf24"/><path d="M-9-17H9v8H-9Z" fill="#263847"/><path d="M-8-5H8v23H-8Z" fill="#ffe4a9" stroke="#805210"/><path d="M-8 6H8M0-5v23" stroke="#99652a"/>'
+function map(mode){
+ const live=mode==='track'||mode==='stale',work=mode==='work'
+ const marker='<g transform="translate(193 186) rotate(26)">'+mapTruck+'</g>'
+ let blocks=''
+ for(let i=0;i<12;i++)for(let j=0;j<13;j++){
+  let x=i*43-63,y=j*43-76
+  blocks+='<g transform="translate('+x+' '+y+')"><rect width="37" height="37" fill="'+((i*7+j)%17===0?'#cbe4bb':'#e9e9e7')+'" rx="4"/><path d="M4 5h16v8H4Zm20 2h9v23h-9ZM4 21h13v10H4Z" fill="#6b77850f"/></g>'
+ }
+ const water='M356 -160Q267 -16 306 90Q343 179 279 235Q200 322 170 560'
+ const path='M79 256 175 222 216 141 278 118'
+ return '<div data-map><svg class="map" viewBox="0 0 390 390" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-90" y="-150" width="670" height="720" fill="#fafafa"/><g transform="rotate(-19 195 195)">'+blocks+'</g><rect x="73" y="83" width="80" height="52" rx="9" fill="#cce7b6" transform="rotate(-19 113 109)"/><path fill="#add7ed" d="'+water+'H600V-160Z"/><path d="'+water+'" stroke="#cee5be" stroke-width="15" fill="none"/><path d="'+water+'" transform="translate(-17)" stroke="#fff" stroke-width="14" fill="none"/><path d="'+water+'" transform="translate(-17)" stroke="#ffdc83" stroke-width="8" fill="none"/><path d="M-100 318 175 222 216 141 296 111 M142 286 216 141 185 40 M210 20 235 99 278 118" stroke="white" stroke-width="12" stroke-linejoin="round" fill="none"/><g fill="#38434e" font-size="12" font-weight="600" stroke="white" stroke-width="3.5" paint-order="stroke"><text x="83" y="112" fill="#335438">Hill Park</text><text transform="translate(96 238) rotate(-19)">Mill Lane</text><text transform="translate(253 246) rotate(-48)">Lake Road</text><text x="274" y="304" letter-spacing="3" fill="#426d86" font-size="11" stroke="none">LAKE</text></g>'+
+ (live?'<path d="'+path+'" fill="none" stroke="#173553" stroke-width="6" stroke-linejoin="round"/><circle cx="79" cy="256" r="8" fill="#ffbf24" stroke="#152636" stroke-width="3"/><rect x="269" y="109" width="18" height="18" rx="4" fill="#142638" stroke="white" stroke-width="3"/>'+(mode==='track'?marker:''):work?marker:'<path d="M187 198C186 196 171 183 171 173A16 16 0 1 1 203 173Q203 182 187 198Z" fill="#10141b"/><circle cx="187" cy="173" r="6" fill="#ffbf24"/>')+'</svg>'+div('maptools pair',(work?'':div('circle',icon('back')))+div('circle',icon('aim')))+'</div>'
+}
+const sheet=t=>div('sheet stack',t)
+const timeline=div('stages',['Picked up','In transit','Delivered'].map((x,i)=>'<span>'+icon(['ok','truck','box'][i])+x+'</span>').join(''))
+const choice=(t,selected=false)=>div((selected?'selected':'choice')+' flex offer',t+div('radio',''))
+const job='6 boxes · 90 kg',truck='Mini truck · DEMO 17'
+const rates=pair('Vehicle',price('450'))+pair('Loading',price('150'))+pair('Unloading',price('100'))
+const review=(i,n,v,c='')=>row(i,'<b>'+n+'</b>',tag(v,c)+icon('right'))
+function render(id,v){
+const preview=screenView(id,v,role)
+if(preview)return preview
+switch(id){
+case 'S01':return app(div('pad stack scroller',logo+div('grow','')+div('',title(role==='driver'?'Drive with Sozo':v?'Move your goods':'Send a load')+jump('S02','Get started'+icon('arrow'),'action light'))),'welcome'+(v?' day':''))
+case 'S02':return app(div('detail',div('head flex',jump('back',icon('back'),'backBtn','Back')+logo)+div('sheet stack',title('Welcome to Sozo')+'<p>Sign in or create an account.</p>'+jump('S03','<b>G</b> Continue with Google','google')+div('terms','By continuing, you agree to our<br><u>Terms of Service</u> and <u>Privacy Policy</u>'))),'login')
+case 'C03':return app(div('detail',map('pin')+sheet(title('Confirm pickup')+row('pin','Mill Lane')+row('doc','Blue gate')+cta('Use this pickup'))),'mapview')
+case 'C05':return page('What are you moving?',art()+row('box','Boxes')+div('',small('Quantity')+div('field stepper','<i>'+icon('minus')+'</i>6<i>'+icon('plus')+'</i>'))+div('',small('Total weight')+field(v?'Unknown':'90 kg'))+div('',small('Largest box (cm)')+div('metrics flex',['Length','Width','Height'].map((l,i)=>field(small(l)+[60,40,35][i])).join('')))+div('flex',v?icon('ok')+'Weight needs review':div('radio','')+'I’m not sure'),v?'Request a size check':'Continue',false,'loadForm')
+case 'C08':return page('Choose a carrier',div('panel compact',row('route',routeLine,'')+row('box',job,''))+pair(div('options','<b>List</b><b>Map</b>'),div('flex',icon('filter')+'Filters'))+(v?div('stack',art()+h('No matching carriers')+small('Try another pickup time or post your load.')+div('green','Clear filters')):[false,true].map(p=>choice(van(p)+div('grow',h(p?'Pickup':'Mini truck')+small(p?'18 min · Covered':'8 min · Covered')+small('1 helper at each end')+price(p?'920':'700')),!p)).join('')+div('flex green',icon('add')+'Post a load')),v?'Post a load':'View details')
+case 'C16':return page(v?'Quote updated':'Confirm booking',div('panel',route)+div('flex selected',van()+div('grow',h('Mini truck')+small('Imran · 8 min to pickup')))+div('terms-row',icon('box')+job+' · Covered')+div('prices',rates+(v?pair('Waiting',price('50')):''))+div('panel',div('terms-row',icon('user')+'1 helper at each end')+small('Loading at pickup and unloading at drop-off'))+pair('Sender pays · Cash','<u>Terms</u>')+(v?small('Previous total ₹700 · Extra waiting needs approval'):'')+div('pricebar',h('Total')+price(v?'750':'700')),v?'Accept ₹750 and confirm':'Confirm booking',false,'summary')
+case 'C19':return app(div('detail',map(v?'stale':'track')+sheet(title(v?'Location paused':'On the way')+row('time',v?'Last update at 10:42':'12 min remaining',v?tag('Stale','amber'):small('Updated 10:42'))+timeline+row('user',h('Imran')+small(truck),div('call',icon('phone')))+div('green','Get help'))),'mapview tracking')
+case 'C22':return page('Pay ₹700',div('flex selected',div('grow',h('J017')+small(routeLine))+van())+h('Payment method')+choice(icon('cash')+div('grow','Cash'),true)+choice(icon('card')+div('grow','UPI'))+div('notice',icon('user')+'Pay the driver directly')+small('Confirm the payment after you’ve paid Imran.'),'Continue',false,'pay')
+case 'D01':return app(head('')+div('scroller',div('photo driver','')+div('pad stack setup',title('Driver setup')+small('Complete these steps to start taking jobs.')+review('user','Personal details','Complete')+review('truck','Vehicle','Complete')+review('doc','Documents','In progress','amber')+review('list','Review','Locked','neutral')))+div('foot',cta('Continue setup')))
+case 'D04':return page('',art(true)+title('Your documents')+small('Add clear photos of all four items.')+pair(div('grow','<div class="progress" style="--pct:25%"></div>'),small('1 of 4'))+review('card','Driving licence','Uploaded')+review('doc','Vehicle registration','Needs attention','amber')+review('list','Insurance','Missing','neutral')+review('truck','Vehicle photo','Missing','neutral'),'Continue when complete',true,'docs')
+case 'D08':return page('Application in review',art(true)+tag('Under review','amber')+h('Documents submitted')+small('We’ll notify you when the review is complete.')+row('doc','View application')+row('user','Get help'))
+case 'D09':return page('One file needs a fix',art(true)+h('Vehicle registration')+'<p>The plate number is blurred. Upload a clearer photo.</p>'+row('doc','Replace file')+small('Your other three documents are approved.'),'Resubmit',true)
+case 'D10':return page('You’re approved',div('photo driver','')+tag('Verified')+h('Welcome, Imran')+row('truck',truck,'')+small('You can go online when you’re ready to take jobs.'),'Open Work')
+case 'D22':return app(dockHead()+content(title('Find jobs')+row('filter','All routes')+[0,1].map(i=>div('panel stack',pair(h(i?'North Gate → Depot':routeLine),icon('right'))+small(i?'4 boxes · 55 kg':'6 boxes · 90 kg')+(i?'No helpers needed':'1 helper at each end')+small(i?'Today · 13:30':'Pickup now · Covered body')+(i?'':cta('View load')))).join(''))+tabs(true,'Work'))
+case 'D24':return page('Your quote',div('panel',route)+small(job+' · 1 helper at each end')+['Vehicle','Loading','Unloading','Arrival'].map((x,i)=>pair(x,field(['₹450','₹150','₹100','8 min'][i]))).join('')+rule+pair(h('Total'),price('700'))+small('Valid for 10 min · 15 min free waiting'),'Send quote')
+case 'D31':return page('Check the load',div('panel',h('Mill Lane · Blue gate')+small('J017 · '+job))+h('Before pickup')+row('ok','Load matches','')+small('1 helper at each end')+h('Pickup code')+field('Enter code')+small('Ask the sender for the code at handover.')+div('green','Report mismatch'),'Confirm pickup',true)
+case 'D38':return app(dockHead()+content(title('Earnings')+div('options','<b>Today</b><b>Week</b>')+div('totals',div('','<b>Confirmed</b>'+div('number','₹'+(v?'0':'1,450')))+div('','<b>Outstanding</b>'+div('number','₹'+(v?'0':'700'))))+h('Today’s trips')+(v?art()+h('No receipts yet')+small('Your collections will appear here.'):[['J017',routeLine,'700'],['J016','Depot → Old Town','850'],['J015','North Gate → Mill Lane','600']].map(([n,r,a],i)=>div('tripRow',van()+div('grow',h(n)+small(r))+div('',price(a)+'<br>'+tag(i?'Paid':'Pending',i?'':'amber')))).join('')))+tabs(true,'Earnings'))
+}}
+
+const records={
+S01:['Welcome','First visit · Choose the artwork.','Day artwork'],S02:['Google sign-in','One entry for new and returning users.'],C01:['Customer home','Start with a route or post a load.','Active booking'],
+C03:['Confirm pickup','Check the landmark below the pin.'],C05:['Load details','Record the largest individual carton.','Unknown weight'],C08:['Choose a carrier','Compare arrival, vehicle and handling.','No matches'],
+C16:['Confirm booking','Approve the total before assignment.','Revised price','D24'],C19:['Tracking','Show the last confirmed delivery update.','Stale location','D31'],C22:['Payment','Pay the driver directly.','','D38'],C27:['Orders','Resume the current booking.'],
+D01:['Driver setup','Continue the registration checklist.'],D04:['Document checklist','Upload each required file separately.'],D08:['Application pending','New work stays locked during review.'],
+D09:['Corrections','Replace only the flagged document.'],D10:['Approved','Work opens in the offline state.'],
+D11:['Work dashboard','Availability is a driver choice.','Online'],D22:['Find jobs','See the load before quoting.'],D24:['Quote editor','Price the vehicle and both helpers.','','C16'],
+D31:['Pickup verification','The sender holds the pickup code.','','C19'],D38:['Earnings','Pending receipts stay out of earnings.','No receipts','C22']}
+/* SCREEN_LIBRARY */
+const root=document.documentElement,main=$('main'),viewer=$('#viewer'),picker=$('#picker'),phone=matchMedia('(max-width:760px)')
+const ids=r=>sections[r].flatMap(([,list])=>list.split(' '))
+const button=(attr,t)=>'<button '+attr+'>'+t+'</button>'
+const ctl=(a,t,label)=>button('data-do="'+a+'" aria-label="'+label+'" title="'+label+'"',t)
+const frame=id=>'<div class="device">'+render(id,states[id])+'</div>'
+let role,active,scale,states={},preset,groupIndex=0
+const devices=$('#preset')
+function readDevice(key){
+ // Numeric hashes came from the original four-size menu.
+ const legacy={'0':'compact','1':'small','2':'redmi13','3':'iphone16plus'}
+ if(!key){try{key=localStorage.getItem('sozo.device')}catch{}}
+ const name=Object.hasOwn(legacy,key)?legacy[key]:key
+ return [...devices.options].some(o=>o.value===name)?name:'redmi13'
+}
+function fitPhone(){
+ const {w,h}=devices.selectedOptions[0].dataset
+ const available=viewer.clientHeight-$('#review').offsetHeight-10
+ if(viewer.open)viewer.style.setProperty('--fit',Math.min(1,Math.max(1,available)/h,viewer.clientWidth/w))
+ root.style.setProperty('--demo-fit',Math.min(1,Math.max(1,innerHeight-68)/h,innerWidth/w))
+}
+new ResizeObserver(fitPhone).observe($('#review'))
+window.addEventListener('resize',fitPhone)
+function changePhone(key){
+ preset=readDevice(key)
+ try{localStorage.setItem('sozo.device',preset)}catch{}
+ size();save()
+}
+function read(){
+const params=new URLSearchParams(location.hash.slice(1))
+role=['customer','driver','admin'].includes(params.get('role'))?params.get('role'):owner(params.get('id'))
+active=ids(role).includes(params.get('id'))?params.get('id'):ids(role)[0]
+scale=params.get('scale')==='0.72'?.72:1
+preset=readDevice(params.get('size'))
+states=Object.fromEntries((params.get('states')||'').split(',').filter(k=>records[k]?.[2]).map(k=>[k,true]))
+}
+function save(focus=viewer.open,push=false){
+const params=new URLSearchParams({role,id:active,size:preset,scale,states:Object.keys(records).filter(k=>states[k]).join(',')})
+if(focus)params.set('focus','1')
+history[push?'pushState':'replaceState']({focus,push:push||focus&&history.state?.push},'','#'+params)
+}
+function fitArrows(){
+ document.querySelectorAll('.track').forEach(t=>{
+  let over=t.scrollWidth>t.clientWidth+1
+  t.closest('section').classList.toggle('over',over)
+  t.previousElementSibling.querySelectorAll('button').forEach((b,i)=>{
+   b.disabled=!over||(i?t.scrollLeft>=t.scrollWidth-t.clientWidth-2:t.scrollLeft<2)
+   b.style.opacity=b.disabled?.42:1
+  })
+ })
+}
+window.addEventListener('resize',fitArrows)
+main.addEventListener('scroll',fitArrows,true)
+function size(){
+ requestAnimationFrame(fitArrows)
+devices.value=preset
+const {w,h}=devices.selectedOptions[0].dataset
+devices.title=devices.selectedOptions[0].text+' CSS px'+(preset.startsWith('redmi')?' · 1080 × 2460 display at an estimated 2.75× pixel ratio':'')
+fitPhone()
+for(let [k,v] of Object.entries({w:w+'px',h:h+'px',scale,dw:w*scale+'px',dh:h*scale+'px'}))root.style.setProperty('--'+k,v)
+document.querySelectorAll('[data-scale]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.scale)===scale))
+}
+function card(id){
+const [name,note,v,link]=records[id]
+const to=destination(id,role)
+const follow=to&&records[to]?button('class="nextFrame" data-link="'+to+'"',records[to][0]+icon('arrow')):''
+return '<article id="frame-'+id+'" data-id="'+id+'"><div class="tile">'+frame(id)+'</div>'+div('tagline','<strong><small>'+id+'</small>'+name+'</strong>'+ctl('open',icon('zoom'),'Focus '+id+' '+name))+(note?div('caption',note):'')+follow+(v?button('class="variant" data-do="variant" aria-pressed="'+!!states[id]+'"',states[id]?'✓ '+v:v):'')+(link?button('class="cross" data-link="'+link+'"','View '+link+' · '+records[link][0]+' ↗'):'')+'</article>'
+}
+const prev=ctl('prev',icon('left'),'Previous screen'),next=ctl('next',icon('right'),'Next screen')
+function draw(){
+size()
+document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===role))
+main.innerHTML=sections[role].map(([name,list],index)=>{
+let frames=list.split(' ')
+return '<section>'+div('heading','<h2>'+name+'<small>'+frames.length+' screens</small></h2>'+div('actions',ctl('scrollLeft',icon('left'),'Scroll '+name+' left')+ctl('scrollRight',icon('right'),'Scroll '+name+' right')))+div('track',frames.map(card).join(''))+'</section>'}).join('')
+mobileNav()
+}
+function mobileNav(){
+let list=ids(role),pos=list.indexOf(active)
+groupIndex=sections[role].findIndex(([,s])=>s.includes(active))
+$('#mobile').innerHTML='<select aria-label="Section" id="section">'+sections[role].map(([name],i)=>'<option '+(i===groupIndex?'selected':'')+'>'+name+'</option>').join('')+'</select>'+prev+'<span>'+(pos+1)+' / '+list.length+'</span>'+next+ctl('open',icon('zoom'),'Focus current screen')
+document.querySelectorAll('main article,main section').forEach(e=>e.classList.toggle('current',e.dataset.id===active||!!e.querySelector('#frame-'+active)))
+}
+function inspect(id){
+ if(viewer.open||phone.matches){select(id);return}
+ select(id,false);enter(id)
+}
+function select(id,scroll=true){
+if(!ids(role).includes(id)){role=owner(id);active=id;draw()}
+active=id;mobileNav()
+if(viewer.open)show()
+else if(scroll){
+let a=$('#frame-'+id)
+if(phone.matches)window.scrollTo(0,0)
+else{a.parentNode.scrollLeft=a.offsetLeft; a.closest('section').scrollIntoView({block:'start'})}
+}
+save()
+}
+const focusBar=$('#review')
+const focusDevice=devices.cloneNode(true)
+focusDevice.id='focusDevice'
+focusDevice.onchange=()=>{changePhone(focusDevice.value);focusDevice.title=devices.title}
+focusBar.innerHTML=prev+'<b id="focusTitle" aria-live="polite"></b>'+next+
+ button('class="toPage"','<span></span>'+icon('arrow'))+
+ button('data-do="variant" class="variant"','')+
+ button('id="closeFocus" class="outline" data-do="exit" aria-label="Exit focus" title="Exit focus"',icon('close')+'Exit focus')
+focusBar.prepend(focusDevice)
+function show(){
+ const to=destination(active,role),variant=records[active][2]
+ const jumpButton=focusBar.querySelector('.toPage'),option=focusBar.querySelector('.variant')
+ const title=$('#focusTitle')
+ title.textContent=active+' · '+records[active][0]
+ title.title=title.textContent
+ focusDevice.value=preset
+ focusDevice.title=devices.title
+ jumpButton.hidden=!to
+ jumpButton.dataset.link=to||''
+ jumpButton.querySelector('span').textContent=to?records[to][0]:''
+ option.hidden=!variant
+ option.textContent=variant||''
+ option.setAttribute('aria-pressed',String(!!states[active]))
+ $('#stage').innerHTML=frame(active)
+ if(!viewer.open){
+  viewer.showModal()
+  $('#closeFocus').focus({preventScroll:true})
+ }else if(!focusBar.contains(document.activeElement)||document.activeElement.hidden){
+  $('#closeFocus').focus({preventScroll:true})
+ }
+ fitPhone()
+}
+function enter(id){
+if(viewer.open)return
+active=id;save(false);save(true,true);show()
+}
+let exitTo='',exitRole='',exitStates={},exitPreset
+function exit(){
+if(history.state?.push){exitTo=active;exitRole=role;exitStates={...states};exitPreset=preset;history.back()}
+else{viewer.close();select(active)}
+}
+function move(step){
+let list=ids(role),i=list.indexOf(active)
+select(list[(i+step+list.length)%list.length])
+}
+function toggle(id){
+active=id;states[id]=!states[id]
+$('#frame-'+id).outerHTML=card(id);mobileNav();save()
+if(viewer.open)show()
+else $('#frame-'+id+' .variant')?.focus({preventScroll:true})
+}
+let mapRole='customer'
+function results(){
+ const query=$('#search').value.trim().toLowerCase()
+ const visible=query?[mapRole,...Object.keys(sections).filter(r=>r!==mapRole)]:[mapRole]
+ $('#mapRoles').hidden=!!query
+ $('#mapRoles').innerHTML=Object.keys(sections).map(r=>button('data-map-role="'+r+'" aria-pressed="'+(r===mapRole)+'"',roleName(r))).join('')
+ const seen=new Set()
+ $('#matches').innerHTML=visible.map(r=>sections[r].map(([name,list])=>{
+ const hits=list.split(' ').filter(id=>!seen.has(id)&&(id+' '+records[id][0]+' '+name).toLowerCase().includes(query))
+ if(!hits.length)return ''
+ return '<div class="mapGroup"><h3>'+(query?roleName(r)+' · ':'')+name+'</h3>'+hits.map(id=>{
+ seen.add(id)
+ return button('data-map-to="'+r+'" data-link="'+id+'" '+(id===active?'aria-current="page"':''),'<span>'+id+'</span>'+records[id][0])
+ }).join('')+'</div>'
+ }).join('')).join('')||'<p>No screens found. Try a name or screen ID.</p>'
+ $('#matches').scrollTop=0
+}
+$('#jump').innerHTML=icon('list')+'<span>Screen map</span>'
+$('#jump').setAttribute('aria-label','Screen map')
+$('#jump').onclick=()=>{mapRole=role;picker.showModal();$('#search').value='';results();if(phone.matches)$('#cancel').focus();else $('#search').focus()}
+$('#mapRoles').onclick=e=>{if(e.target.dataset.mapRole){mapRole=e.target.dataset.mapRole;results()}}
+$('#cancel').onclick=()=>picker.close()
+picker.onclose=()=>{if(location.hash==='#map')save()}
+$('#search').oninput=results
+devices.onchange=()=>changePhone(devices.value)
+document.addEventListener('change',e=>{if(e.target.id==='section')select(sections[role][e.target.selectedIndex][1].split(' ')[0])})
+document.addEventListener('click',e=>{
+if(e.target.closest('.journey,.lab'))return
+let b=e.target.closest('button'),a=e.target.closest('article'),id=a?.dataset.id||active
+if(!b){
+ const target=e.target.closest('.device')
+ if(target){
+  const destination=previewLink(id,role,e.target)
+  if(destination){inspect(destination);return}
+ }
+ if(e.target.closest('.tile')&&!phone.matches&&a)enter(a.dataset.id);return}
+let d=b.dataset
+if(d.role){setLibrary(false);role=d.role;active=ids(role)[0];draw();save();window.scrollTo(0,0)}
+if(d.scale){scale=Number(d.scale);size();save()}
+if(d.mapTo&&role!==d.mapTo){role=d.mapTo;active=d.link;draw()}
+if(d.link){if(picker.open)picker.close();inspect(d.link)}
+if(d.screen){
+ if(d.screen==='toggle'){toggle(id);return}
+ if(d.screen==='back'){inspect(previousScreen(id,role));return}
+ if(records[d.screen])inspect(d.screen)
+}
+if(d.do==='open')enter(id)
+if(d.do==='exit')exit()
+if(d.do==='prev'||d.do==='next')move(d.do==='prev'?-1:1)
+if(d.do==='variant')toggle(id)
+if(d.do?.startsWith('scroll')){
+const track=b.closest('section').querySelector('.track'),dist=(track.children[1]?.offsetLeft||track.clientWidth)-track.children[0].offsetLeft
+track.scrollBy({left:dist*(d.do==='scrollLeft'?-1:1)})
+}
+})
+document.addEventListener('keydown',e=>{
+if(location.hash==='#flow'||location.hash==='#assets')return
+if(picker.open){if(e.key==='Enter'&&e.target.id==='search'){e.preventDefault();$('#matches button')?.click()}return}
+if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return
+if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+e.preventDefault()
+if(!viewer.open&&e.target.closest('article'))active=e.target.closest('article').dataset.id
+move(e.key==='ArrowLeft'?-1:1)
+if(!viewer.open&&!phone.matches)$('#frame-'+active+' [data-do=open]').focus({preventScroll:true})
+}
+})
+let finger
+main.addEventListener('touchstart',e=>{finger=e.touches[0]},{passive:true})
+main.addEventListener('touchend',e=>{
+ if(!finger||!phone.matches)return
+ const end=e.changedTouches[0],dx=end.clientX-finger.clientX,dy=end.clientY-finger.clientY
+ if(Math.abs(dx)>72&&Math.abs(dx)>Math.abs(dy)*2&&finger.clientX>24&&finger.clientX<innerWidth-24)move(dx<0?1:-1)
+ finger=null
+},{passive:true})
+viewer.oncancel=e=>{e.preventDefault();exit()}
+function restore(){
+if(picker.open)picker.close()
+if(viewer.open)viewer.close()
+setLibrary(location.hash==='#assets')
+if(location.hash==='#assets'){if(!preset){read();size()}return}
+if(location.hash==='#flow'){if(!preset){read();size()}return}
+read();if(exitTo){active=exitTo;role=exitRole;states=exitStates;preset=exitPreset;exitTo=""}draw()
+if(location.hash==='#map'){$('#jump').click();return}
+if(new URLSearchParams(location.hash.slice(1)).get('focus'))show()
+else if(location.hash)select(active)
+}
+window.onpopstate=restore
+phone.onchange=()=>{if(location.hash!=='#flow'&&location.hash!=='#assets')select(active)}
+/* ASSET_SHEET */
+restore()
+</script></html>

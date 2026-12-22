@@ -1,0 +1,58 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as pw:
+    b=pw.chromium.launch()
+    for w,h in [(390,844),(320,568),(1440,900)]:
+        p=b.new_page(viewport=dict(width=w,height=h),is_mobile=w<500,has_touch=w<500)
+        errors=[]
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        p.set_default_timeout(2400)
+        p.goto((Path.cwd()/'gallery/index.html').as_uri()+'#flow')
+        def button(name):
+            return p.locator('.journey:visible,.lab:visible').get_by_role('button',name=name,exact=True)
+        def tap(*names):
+            for name in names:
+                try:
+                    button(name).click()
+                    assert not errors,errors
+                    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                except Exception:
+                    print(name,errors,p.locator('body').inner_text(),flush=True)
+                    raise
+        def shot(label):
+            if w==390:p.screenshot(path='design/review/'+label+'.png')
+        tap('Get started','G Continue with Google','Customer','Pickup location')
+        p.fill('#demo-from','Market Lane')
+        tap('Driver','Switch role','Customer','Pickup location')
+        assert p.input_value('#demo-from')=='Market Lane'
+        tap('Review booking','Request truck','Continue as Driver','Continue setup')
+        assert button('Submit for review').is_disabled()
+        shot('documents')
+        tap('Driving licence Add','Vehicle registration Add','Insurance Add','Vehicle photo Add','Submit for review')
+        assert button('Accept at ₹700').count()==0
+        tap('Review as admin')
+        shot('approval')
+        tap('Request clearer registration','Continue as Driver','Replace file')
+        assert p.get_by_text('Retained',exact=True).count()==3
+        tap('Vehicle registration Add','Resubmit','Review as admin','Approve driver','Continue as Driver','Open Work','Go online')
+        shot('online')
+        tap('New job request ₹700','Accept at ₹700','‹ Home')
+        assert button('Go offline').count()==0
+        tap('Current job ₹700','Arrived at pickup','Load does not fit','Resume after resolution')
+        assert p.locator('#demo-code').is_visible()
+        tap('Customer','‹ Home','Orders','View booking','Show pickup code')
+        assert p.locator('.code').inner_text()=='3184'
+        tap('Continue as Driver')
+        p.fill('#demo-code','3184')
+        tap('Verify and start trip','Customer','Track delivery','Simulate signal loss','Restore signal')
+        shot('tracking')
+        tap('Back to trip','Continue as Driver','Arrived at delivery')
+        p.fill('#demo-code','6259')
+        tap('Verify delivery','Continue as Customer','I paid ₹700 in cash','Continue as Driver','‹ Home','Earnings')
+        assert '₹0' in p.locator('.number').inner_text()
+        tap('View payment','Confirm ₹700 received','‹ Home','Earnings')
+        assert '₹700' in p.locator('.number').inner_text()
+        tap('View payment','New booking','Driver','‹ Home')
+        assert button('Go offline').is_visible()
+        print(w,'passed',flush=True)
+        p.close()

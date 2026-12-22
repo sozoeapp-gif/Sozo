@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1020" viewBox="0 0 1320 1020" font-family="Inter, Segoe UI, Arial, sans-serif"><title>Carriage • Visual direction 01</title><desc>Original palette, route diagram, typography, vehicle selection, events and operations table. Static studies for design review.</desc>
+<defs><clipPath id="map"><rect x="48" y="210" width="580" height="336" rx="24"/></clipPath></defs><rect x="0" y="0" width="1320" height="1020" rx="0" fill="#F7F9F7" stroke="none"/>
+<text x="48" y="55" font-size="14" font-weight="700" fill="#006B5C">C A R R I A G E     /     V I S U A L   S T U D I E S</text>
+<text x="48" y="125" font-size="45" font-weight="650" fill="#142521">A clear route, at a glance.</text>
+<rect x="674" y="44" width="92" height="64" rx="12" fill="#142521" stroke="none"/>
+<text x="675" y="131" font-size="14" font-weight="600" fill="#142521">#142521</text>
+<rect x="776" y="44" width="92" height="64" rx="12" fill="#006B5C" stroke="none"/>
+<text x="777" y="131" font-size="14" font-weight="600" fill="#142521">#006B5C</text>
+<rect x="878" y="44" width="92" height="64" rx="12" fill="#D3F0E4" stroke="none"/>
+<text x="879" y="131" font-size="14" font-weight="600" fill="#142521">#D3F0E4</text>
+<rect x="980" y="44" width="92" height="64" rx="12" fill="#EDF3F0" stroke="none"/>
+<text x="981" y="131" font-size="14" font-weight="600" fill="#142521">#EDF3F0</text>
+<rect x="1082" y="44" width="92" height="64" rx="12" fill="#FFCA77" stroke="none"/>
+<text x="1083" y="131" font-size="14" font-weight="600" fill="#142521">#FFCA77</text>
+<rect x="1184" y="44" width="92" height="64" rx="12" fill="#AF352B" stroke="none"/>
+<text x="1185" y="131" font-size="14" font-weight="600" fill="#142521">#AF352B</text>
+<text x="48" y="188" font-size="18" font-weight="600" fill="#142521">01    /    Route and handover</text>
+<text x="674" y="188" font-size="18" font-weight="600" fill="#142521">02    /    Vehicle comparison</text>
+<g clip-path="url(#map)"><rect x="48" y="210" width="580" height="336" rx="0" fill="#E5EBE7" stroke="none"/>
+<path d="M80 190 Q310 300 220 418 T370 590" fill="none" stroke="#C7E3EC" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 182 L670 285 L535 350 Z" fill="none" stroke="#C7DFCC" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-80 560 l180 -380" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8 560 l180 -380" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M96 560 l180 -380" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M184 560 l180 -380" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 560 l180 -380" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M360 560 l180 -380" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M448 560 l180 -380" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M536 560 l180 -380" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 125 l630 170" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 210 l630 170" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 295 l630 170" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 380 l630 170" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 465 l630 170" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M145 415 L210 279 L413 334 L453 248 L550 274" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M145 415 L210 279 L413 334 L453 248 L550 274" fill="none" stroke="#006B5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="145" cy="415" r="12" fill="#006B5C"/>
+<circle cx="145" cy="415" r="5" fill="#FFFFFF"/>
+<rect x="539" y="263" width="22" height="22" rx="5" fill="#142521" stroke="none"/>
+<rect x="546" y="270" width="8" height="8" rx="1" fill="#FFFFFF" stroke="none"/>
+<circle cx="323" cy="310" r="15" fill="#FFFFFF"/>
+<circle cx="323" cy="310" r="10" fill="#006B5C"/>
+<text x="87" y="251" font-size="12" font-weight="700" fill="#526661">PICKUP</text>
+<text x="453" y="312" font-size="12" font-weight="700" fill="#526661">DROP</text>
+</g><rect x="70" y="450" width="536" height="76" rx="18" fill="#FFFFFF" stroke="none"/>
+<text x="90" y="482" font-size="21" font-weight="650" fill="#142521">On the way to drop-off</text>
+<text x="90" y="507" font-size="15" font-weight="400" fill="#526661">Last update  10:42</text>
+<text x="492" y="495" font-size="23" font-weight="650" fill="#006B5C">12 min</text>
+<rect x="674" y="210" width="598" height="336" rx="16" fill="#FFFFFF" stroke="none"/>
+<text x="700" y="255" font-size="28" font-weight="650" fill="#142521">Choose a carrier</text>
+<text x="700" y="283" font-size="16" font-weight="400" fill="#526661">6 boxes   ·   90 kg   ·   Covered vehicle</text>
+<rect x="698" y="306" width="550" height="92" rx="16" fill="#EDF3F0" stroke="#006B5C"/>
+<path d="M720 359 v-30 h40 v30 h-40 m40 -26 h13 l10 13 v13 h-23" fill="none" stroke="#142521" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="731" cy="361" r="7" fill="#142521"/>
+<circle cx="731" cy="361" r="3" fill="#FFFFFF"/>
+<circle cx="770" cy="361" r="7" fill="#142521"/>
+<circle cx="770" cy="361" r="3" fill="#FFFFFF"/>
+<text x="806" y="345" font-size="19" font-weight="600" fill="#142521">Mini truck</text>
+<text x="806" y="371" font-size="15" font-weight="400" fill="#526661">Fits your load  ·  8 min</text>
+<text x="1115" y="360" font-size="21" font-weight="650" fill="#142521">₹700</text>
+<circle cx="1216" cy="352" r="11" fill="#006B5C"/>
+<circle cx="1216" cy="352" r="4" fill="#FFFFFF"/>
+<rect x="698" y="410" width="550" height="92" rx="16" fill="#FFFFFF" stroke="#D3DEDA"/>
+<path d="M720 463 v-30 h40 v30 h-40 m40 -26 h13 l10 13 v13 h-23" fill="none" stroke="#142521" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="731" cy="465" r="7" fill="#142521"/>
+<circle cx="731" cy="465" r="3" fill="#FFFFFF"/>
+<circle cx="770" cy="465" r="7" fill="#142521"/>
+<circle cx="770" cy="465" r="3" fill="#FFFFFF"/>
+<text x="806" y="449" font-size="19" font-weight="600" fill="#142521">Pickup truck</text>
+<text x="806" y="475" font-size="15" font-weight="400" fill="#526661">More space  ·  18 min</text>
+<text x="1115" y="464" font-size="21" font-weight="650" fill="#142521">₹920</text>
+<circle cx="1216" cy="456" r="11" fill="#526661"/>
+<circle cx="1216" cy="456" r="9" fill="#FFFFFF"/>
+<text x="48" y="603" font-size="18" font-weight="600" fill="#142521">03    /    Action, feedback and recovery</text>
+<text x="674" y="603" font-size="18" font-weight="600" fill="#142521">04    /    Operations and review</text>
+<rect x="48" y="628" width="580" height="320" rx="16" fill="#FFFFFF" stroke="none"/>
+<text x="74" y="675" font-size="26" font-weight="650" fill="#142521">Vehicle documents</text>
+<text x="74" y="709" font-size="16" font-weight="500" fill="#006B5C">2 of 3 approved</text>
+<rect x="74" y="727" width="526" height="6" rx="3" fill="#EDF3F0" stroke="none"/>
+<rect x="74" y="727" width="350" height="6" rx="3" fill="#006B5C" stroke="none"/>
+<text x="74" y="783" font-size="19" font-weight="600" fill="#142521">Registration certificate</text>
+<text x="74" y="813" font-size="16" font-weight="400" fill="#AF352B">The plate number is blurred. Upload a clearer image.</text>
+<rect x="74" y="853" width="526" height="56" rx="15" fill="#006B5C" stroke="none"/>
+<text x="266" y="888" font-size="18" font-weight="600" fill="#FFFFFF">Replace file</text>
+<rect x="674" y="628" width="598" height="320" rx="16" fill="#142521" stroke="none"/>
+<text x="700" y="677" font-size="26" font-weight="600" fill="#FFFFFF">Active trips</text>
+<text x="1128" y="675" font-size="15" font-weight="500" fill="#D3F0E4">3 records</text>
+<text x="700" y="722" font-size="12" font-weight="600" fill="#AFCDC4">JOB</text>
+<text x="794" y="722" font-size="12" font-weight="600" fill="#AFCDC4">CARRIER</text>
+<text x="969" y="722" font-size="12" font-weight="600" fill="#AFCDC4">STATUS</text>
+<text x="1150" y="722" font-size="12" font-weight="600" fill="#AFCDC4">UPDATED</text>
+<path d="M700 740 h542" fill="none" stroke="#3A504A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="700" y="772" font-size="16" font-weight="600" fill="#FFFFFF">J017</text>
+<text x="794" y="772" font-size="16" font-weight="400" fill="#FFFFFF">Mini truck</text>
+<circle cx="975" cy="767" r="5" fill="#D3F0E4"/>
+<text x="991" y="772" font-size="16" font-weight="500" fill="#D3F0E4">In transit</text>
+<text x="1150" y="772" font-size="16" font-weight="400" fill="#FFFFFF">10:42</text>
+<path d="M700 806 h542" fill="none" stroke="#3A504A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="700" y="838" font-size="16" font-weight="600" fill="#FFFFFF">J018</text>
+<text x="794" y="838" font-size="16" font-weight="400" fill="#FFFFFF">Cargo auto</text>
+<circle cx="975" cy="833" r="5" fill="#FFCA77"/>
+<text x="991" y="838" font-size="16" font-weight="500" fill="#FFCA77">Review</text>
+<text x="1150" y="838" font-size="16" font-weight="400" fill="#FFFFFF">10:39</text>
+<path d="M700 872 h542" fill="none" stroke="#3A504A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="700" y="904" font-size="16" font-weight="600" fill="#FFFFFF">J019</text>
+<text x="794" y="904" font-size="16" font-weight="400" fill="#FFFFFF">Pickup truck</text>
+<circle cx="975" cy="899" r="5" fill="#D3F0E4"/>
+<text x="991" y="904" font-size="16" font-weight="500" fill="#D3F0E4">At pickup</text>
+<text x="1150" y="904" font-size="16" font-weight="400" fill="#FFFFFF">10:34</text>
+<text x="48" y="989" font-size="14" font-weight="500" fill="#526661">Original studies   /   Fictional routes, prices and records</text>
+<text x="1050" y="989" font-size="14" font-weight="500" fill="#526661">01     •     Visual direction</text>
+</svg>

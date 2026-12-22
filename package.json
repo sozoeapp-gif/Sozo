@@ -1,0 +1,11 @@
+{
+  "name": "sozo-gallery",
+  "private": true,
+  "scripts": {
+    "build": "node gallery-src/build.cjs",
+    "preview": "node gallery-src/preview.cjs"
+  },
+  "devDependencies": {
+    "sharp": "0.34.5"
+  }
+}
