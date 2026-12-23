@@ -1,10 +1,14 @@
+function nextDemoBooking({guided,application,online,docs,revision,published,pickupRecent}={}){
+ return {step:'draft',from:'Mill Lane',to:'Lake Road',weight:90,fee:700,log:['New booking'],tries:0,
+  guided,application,online,docs,revision,published,pickupRecent}
+}
 ;(()=>{
 const root=document.createElement('div')
 root.className='lab'
 root.hidden=true
 document.body.append(root)
 const key='sozo.demo.1'
-const fresh=()=>({step:'draft',from:'Mill Lane',to:'Lake Road',weight:90,fee:700,log:['New booking'],tries:0})
+const fresh=nextDemoBooking
 let s=fresh(), role='Customer', reveal=false, reset=false, memory=false
 try{const data=JSON.parse(localStorage.getItem(key));if(data&&Array.isArray(data.log))s=data}catch{memory=true}
 const clean=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -12,9 +16,15 @@ function persist(){try{localStorage.setItem(key,JSON.stringify(s))}catch{memory=
 let actions={}
 let screen=s.guided?'roles':s.step==='draft'?'welcome':'booking'
 function visit(next,r=role){
+ if(next==='newBooking'){
+  s=nextDemoBooking(s);persist();next=s.guided?'home':'booking';r='Customer'
+ }
  role=r;screen=next;reveal=reset=false;renderFlow()
 }
 function renderFlow(){
+ if(screen==='booking'&&s.guided&&s.mode&&role==='Customer'&&s.step==='offer'&&!reset){
+  screen=s.mode==='open'?'quotes':'confirmCarrier'
+ }
  if(screen!=='booking'){
   root.className='journey'
   showJourney(root,s,role,visit,persist,clean,screen)
@@ -28,7 +38,7 @@ function renderFlow(){
   actions[++n]=handler
   return '<button type="button" class="'+style+'" data-action="'+n+'">'+name+'</button>'
  }
- const switchTo=r=>visit(s.guided&&r==='Driver'&&(!s.online||s.application!=='approved')?'driver':'booking',r)
+ const switchTo=r=>visit(s.guided&&r==='Driver'&&primary==='mini'&&(!s.online||s.application!=='approved')?'driver':'booking',r)
  const line=(a,b)=>'<div class="line">'+a+'<b>'+clean(b)+'</b></div>'
  const input=(id,label,value='',extra='')=>'<label>'+label+'<input id="demo-'+id+'" value="'+clean(value)+'" '+extra+'></label>'
  const val=id=>root.querySelector('#demo-'+id).value.trim()
@@ -38,12 +48,13 @@ function renderFlow(){
   s.step=step;s.log.unshift(role+' · '+event);reveal=reset=false;persist();renderFlow()
  }
  const c=role==='Customer', stage=s.step
+ const {carrier,primary,matches,loading,unloading,total:estimate,cargo,time}=requestDetails(s)
  let title='',hint='',body='',buttons='',who='',phase='Booking'
  function act(label,step,event=label,style=buttons?'':'primary'){
   buttons+=button(label,()=>go(step,event),style)
  }
  const cancel=()=>act('Cancel booking','cancel','Requested cancellation','')
- const total=()=>line('Transport','₹'+(s.fee-250))+line('Loading','₹150')+line('Unloading','₹100')+line('Cash total','₹'+s.fee)
+ const total=()=>line('Transport','₹'+(s.fee-loading-unloading))+line('Loading','₹'+loading)+line('Unloading','₹'+unloading)+line('Cash total','₹'+s.fee)
  if(reset){
   title='Start over?';hint='This clears the booking, history and driver setup on this browser.'
   buttons=button('Clear demo',()=>{const guided=s.guided;s=fresh();persist();visit(guided?'welcome':'booking','Customer')},'primary')+button('Keep booking',()=>switchTo(role))
@@ -64,6 +75,22 @@ function renderFlow(){
   title='Check your request';who='Customer';hint='The driver can accept or suggest a new price.'
   if(c){body=total();act('Request truck','request','Sent request');act('Edit details','draft')}break
  case 'request':
+  if(s.mode){
+   const open=s.mode==='open'
+   const amount=estimate(primary)
+   title=open?(c?'Waiting for quotes':'Open load'):(c?'Request sent':'New job request')
+   who='Driver'
+   hint=open?'Drivers can quote for this load. You choose the final offer.':'The customer confirms the final price before assignment.'
+   body=open?line('Loading',loading?'1 helper':'No help')+line('Unloading',unloading?'1 helper':'No help'):total()
+   if(c)cancel()
+   else{
+    const respond=fee=>{s.fee=fee;go('offer',carrier.name+' quoted ₹'+fee+(open?matches.slice(1).map(id=>' · '+demoCarriers[id].name+' also quoted ₹'+estimate(id)).join(''):''))}
+    buttons=button((open?'Send quote · ₹':'Accept at ₹')+amount,()=>respond(amount),'primary')
+    buttons+=button('Offer ₹'+(amount+50)+' for extra distance',()=>respond(amount+50))
+    act('Decline request','closed','Declined job')
+   }
+   break
+  }
   title=c?'Request sent':'New job request';who='Driver';hint='Six boxes, with loading and unloading included.'
   body=total()
   if(c)cancel()
@@ -73,6 +100,10 @@ function renderFlow(){
    act('Decline request','closed','Declined job')
   }break
  case 'offer':
+  if(s.mode){
+   title='Waiting for customer';who='Customer';hint='The customer must confirm before you head to pickup.'
+   body=total();break
+  }
   title='Revised offer';who='Customer';hint='Extra distance adds ₹50 to transport. The original estimate was ₹700.'
   body=line('Proposed total','₹750')
   if(c){buttons=button('Accept ₹750',()=>{s.fee=750;go('booked','Accepted ₹750')},'primary');act('Decline offer','closed','Declined revised price')}break
@@ -136,20 +167,27 @@ function renderFlow(){
  }
  if(who&&who!==role)buttons=button('Continue as '+who,()=>switchTo(who),'next')+buttons
  if(stage==='moving'&&s.guided&&c&&!reset)buttons=button('Track delivery',()=>visit('tracking'),'primary')+button('Continue as Driver',()=>switchTo('Driver'),'next')
- if(['closed','done'].includes(stage)&&!reset)buttons=button('New booking',()=>{
-  const {guided,application,online,docs,revision,published}=s
-  s={...fresh(),guided,application,online,docs,revision,published};persist();visit('booking','Customer')
- },'primary')
+ if(['closed','done'].includes(stage)&&!reset)buttons=button('New booking',()=>visit('newBooking'),'primary')
  const tabs=['Customer','Driver'].map(r=>button(r,()=>switchTo(r)).replace('<button','<button aria-pressed="'+(role===r)+'"')).join('')
- const route=stage==='draft'||reset?'':line('Pickup',s.from)+line('Delivery',s.to)
+ const handling=s.mode?line('Body',listingBody(s,primary))+line('Access',accessText(s))+
+  (s.accessNote?line('Note',s.accessNote):'')+line('Stacking',s.stackable?'Allowed':'Do not stack'):''
+ const route=stage==='draft'||reset?'':line('Pickup',s.from)+line('Delivery',s.to)+(s.mode?line('Pickup time',time)+handling:'')
+ const vehicle=s.mode?(s.carrier?carrier.name+' · '+carrier.vehicle:'Open load'):'Covered truck'
  root.innerHTML='<header>'+(s.guided?button('‹ Home',()=>visit(c?'home':'driver')):button('‹ Gallery',()=>{location.hash=''}))+'<div class="group">'+tabs+'</div>'+button('Reset',()=>{reset=true;renderFlow()})+'</header>'+
  '<div class="panel"><div class="badge">Demo · '+phase+'</div><h1 tabindex="-1">'+title+'</h1><p>'+hint+'</p>'+
- (reset?'':'<div class="ticket">'+van()+'<div><b>Covered truck</b>'+(stage==='draft'?'Up to 750 kg':clean(s.weight)+' kg · 6 boxes')+'</div></div>')+
+ (reset?'':'<div class="ticket">'+vehicleArt(carrier.type)+'<div><b>'+vehicle+'</b>'+(stage==='draft'?'Up to 750 kg':clean(cargo))+'</div></div>')+
  '<div>'+route+'</div>'+body+'<div role="alert"></div>'+buttons+'</div><aside><h2>Booking history</h2><p>Sample data · '+(memory?'Session only':'Saved in this browser')+'</p><ol>'+s.log.map(x=>'<li>'+clean(x)+'</li>').join('')+'</ol></aside>'
  window.scrollTo(0,0)
  root.querySelector('h1').focus({preventScroll:true})
 }
 root.addEventListener('input',e=>{
+ const key=e.target.dataset.draft
+ if(key&&s.step==='draft'){
+  if(key==='from'){s.pickupDraft=null;s.pickupPoint=null}
+  if(key==='to'&&s.delivery)s.delivery={...s.delivery,to:e.target.value,landmark:dropOffPlace(e.target.value)?.note||''}
+  s[key==='kg'?'weight':key]=e.target.type==='checkbox'?e.target.checked:e.target.value
+  persist();return
+ }
  const field={'demo-from':'from','demo-to':'to','demo-kg':'weight'}[e.target.id]
  if(field&&s.step==='draft'){s[field]=e.target.value;persist()}
 })

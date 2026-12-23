@@ -389,17 +389,18 @@ function art(file=false){
 }
 const mapTruck='<rect x="-13" y="-23" width="26" height="46" rx="6" fill="#fff" stroke="#132131" stroke-width="1.5"/><rect x="-11" y="-21" width="22" height="42" rx="4" fill="#ffbf24"/><path d="M-9-17H9v8H-9Z" fill="#263847"/><path d="M-8-5H8v23H-8Z" fill="#ffe4a9" stroke="#805210"/><path d="M-8 6H8M0-5v23" stroke="#99652a"/>'
 function map(mode){
- const live=mode==='track'||mode==='stale',work=mode==='work'
+ const live=mode==='track'||mode==='stale'||mode==='route'||mode==='carriers',work=mode==='work'
  const marker='<g transform="translate(193 186) rotate(26)">'+mapTruck+'</g>'
  let blocks=''
- for(let i=0;i<12;i++)for(let j=0;j<13;j++){
+ const margin=mode==='pin'||mode==='carriers'?4:0
+ for(let i=-margin;i<12+margin;i++)for(let j=-margin;j<13+margin;j++){
   let x=i*43-63,y=j*43-76
   blocks+='<g transform="translate('+x+' '+y+')"><rect width="37" height="37" fill="'+((i*7+j)%17===0?'#cbe4bb':'#e9e9e7')+'" rx="4"/><path d="M4 5h16v8H4Zm20 2h9v23h-9ZM4 21h13v10H4Z" fill="#6b77850f"/></g>'
  }
  const water='M356 -160Q267 -16 306 90Q343 179 279 235Q200 322 170 560'
  const path='M79 256 175 222 216 141 278 118'
  return '<div data-map><svg class="map" viewBox="0 0 390 390" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-90" y="-150" width="670" height="720" fill="#fafafa"/><g transform="rotate(-19 195 195)">'+blocks+'</g><rect x="73" y="83" width="80" height="52" rx="9" fill="#cce7b6" transform="rotate(-19 113 109)"/><path fill="#add7ed" d="'+water+'H600V-160Z"/><path d="'+water+'" stroke="#cee5be" stroke-width="15" fill="none"/><path d="'+water+'" transform="translate(-17)" stroke="#fff" stroke-width="14" fill="none"/><path d="'+water+'" transform="translate(-17)" stroke="#ffdc83" stroke-width="8" fill="none"/><path d="M-100 318 175 222 216 141 296 111 M142 286 216 141 185 40 M210 20 235 99 278 118" stroke="white" stroke-width="12" stroke-linejoin="round" fill="none"/><g fill="#38434e" font-size="12" font-weight="600" stroke="white" stroke-width="3.5" paint-order="stroke"><text x="83" y="112" fill="#335438">Hill Park</text><text transform="translate(96 238) rotate(-19)">Mill Lane</text><text transform="translate(253 246) rotate(-48)">Lake Road</text><text x="274" y="304" letter-spacing="3" fill="#426d86" font-size="11" stroke="none">LAKE</text></g>'+
- (live?'<path d="'+path+'" fill="none" stroke="#173553" stroke-width="6" stroke-linejoin="round"/><circle cx="79" cy="256" r="8" fill="#ffbf24" stroke="#152636" stroke-width="3"/><rect x="269" y="109" width="18" height="18" rx="4" fill="#142638" stroke="white" stroke-width="3"/>'+(mode==='track'?marker:''):work?marker:'<path d="M187 198C186 196 171 183 171 173A16 16 0 1 1 203 173Q203 182 187 198Z" fill="#10141b"/><circle cx="187" cy="173" r="6" fill="#ffbf24"/>')+'</svg>'+div('maptools pair',(work?'':div('circle',icon('back')))+div('circle',icon('aim')))+'</div>'
+ (live?'<path d="'+path+'" fill="none" stroke="#173553" stroke-width="6" stroke-linejoin="round"/><circle cx="79" cy="256" r="8" fill="#ffbf24" stroke="#152636" stroke-width="3"/><rect x="269" y="109" width="18" height="18" rx="4" fill="#142638" stroke="white" stroke-width="3"/>'+(mode==='track'?marker:''):work?marker:'<g class="pickupPin"><path d="M187 198C186 196 171 183 171 173A16 16 0 1 1 203 173Q203 182 187 198Z" fill="#10141b"/><circle cx="187" cy="173" r="6" fill="#ffbf24"/></g>')+'</svg>'+div('maptools pair',(work?'':div('circle',icon('back')))+div('circle',icon('aim')))+'</div>'
 }
 const sheet=t=>div('sheet stack',t)
 const timeline=div('stages',['Picked up','In transit','Delivered'].map((x,i)=>'<span>'+icon(['ok','truck','box'][i])+x+'</span>').join(''))
@@ -413,9 +414,6 @@ if(preview)return preview
 switch(id){
 case 'S01':return app(div('pad stack scroller',logo+div('grow','')+div('',title(role==='driver'?'Drive with Sozo':v?'Move your goods':'Send a load')+jump('S02','Get started'+icon('arrow'),'action light'))),'welcome'+(v?' day':''))
 case 'S02':return app(div('detail',div('head flex',jump('back',icon('back'),'backBtn','Back')+logo)+div('sheet stack',title('Welcome to Sozo')+'<p>Sign in or create an account.</p>'+jump('S03','<b>G</b> Continue with Google','google')+div('terms','By continuing, you agree to our<br><u>Terms of Service</u> and <u>Privacy Policy</u>'))),'login')
-case 'C03':return app(div('detail',map('pin')+sheet(title('Confirm pickup')+row('pin','Mill Lane')+row('doc','Blue gate')+cta('Use this pickup'))),'mapview')
-case 'C05':return page('What are you moving?',art()+row('box','Boxes')+div('',small('Quantity')+div('field stepper','<i>'+icon('minus')+'</i>6<i>'+icon('plus')+'</i>'))+div('',small('Total weight')+field(v?'Unknown':'90 kg'))+div('',small('Largest box (cm)')+div('metrics flex',['Length','Width','Height'].map((l,i)=>field(small(l)+[60,40,35][i])).join('')))+div('flex',v?icon('ok')+'Weight needs review':div('radio','')+'I’m not sure'),v?'Request a size check':'Continue',false,'loadForm')
-case 'C08':return page('Choose a carrier',div('panel compact',row('route',routeLine,'')+row('box',job,''))+pair(div('options','<b>List</b><b>Map</b>'),div('flex',icon('filter')+'Filters'))+(v?div('stack',art()+h('No matching carriers')+small('Try another pickup time or post your load.')+div('green','Clear filters')):[false,true].map(p=>choice(van(p)+div('grow',h(p?'Pickup':'Mini truck')+small(p?'18 min · Covered':'8 min · Covered')+small('1 helper at each end')+price(p?'920':'700')),!p)).join('')+div('flex green',icon('add')+'Post a load')),v?'Post a load':'View details')
 case 'C16':return page(v?'Quote updated':'Confirm booking',div('panel',route)+div('flex selected',van()+div('grow',h('Mini truck')+small('Imran · 8 min to pickup')))+div('terms-row',icon('box')+job+' · Covered')+div('prices',rates+(v?pair('Waiting',price('50')):''))+div('panel',div('terms-row',icon('user')+'1 helper at each end')+small('Loading at pickup and unloading at drop-off'))+pair('Sender pays · Cash','<u>Terms</u>')+(v?small('Previous total ₹700 · Extra waiting needs approval'):'')+div('pricebar',h('Total')+price(v?'750':'700')),v?'Accept ₹750 and confirm':'Confirm booking',false,'summary')
 case 'C19':return app(div('detail',map(v?'stale':'track')+sheet(title(v?'Location paused':'On the way')+row('time',v?'Last update at 10:42':'12 min remaining',v?tag('Stale','amber'):small('Updated 10:42'))+timeline+row('user',h('Imran')+small(truck),div('call',icon('phone')))+div('green','Get help'))),'mapview tracking')
 case 'C22':return page('Pay ₹700',div('flex selected',div('grow',h('J017')+small(routeLine))+van())+h('Payment method')+choice(icon('cash')+div('grow','Cash'),true)+choice(icon('card')+div('grow','UPI'))+div('notice',icon('user')+'Pay the driver directly')+small('Confirm the payment after you’ve paid Imran.'),'Continue',false,'pay')
@@ -431,6 +429,7 @@ case 'D38':return app(dockHead()+content(title('Earnings')+div('options','<b>Tod
 }}
 
 const records={
+C10:['Listing detail','Check the route, vehicle and estimated price.','Listing closed'],
 S01:['Welcome','First visit · Choose the artwork.','Day artwork'],S02:['Google sign-in','One entry for new and returning users.'],C01:['Customer home','Start with a route or post a load.','Active booking'],
 C03:['Confirm pickup','Check the landmark below the pin.'],C05:['Load details','Record the largest individual carton.','Unknown weight'],C08:['Choose a carrier','Compare arrival, vehicle and handling.','No matches'],
 C16:['Confirm booking','Approve the total before assignment.','Revised price','D24'],C19:['Tracking','Show the last confirmed delivery update.','Stale location','D31'],C22:['Payment','Pay the driver directly.','','D38'],C27:['Orders','Resume the current booking.'],
@@ -473,6 +472,7 @@ active=ids(role).includes(params.get('id'))?params.get('id'):ids(role)[0]
 scale=params.get('scale')==='0.72'?.72:1
 preset=readDevice(params.get('size'))
 states=Object.fromEntries((params.get('states')||'').split(',').filter(k=>records[k]?.[2]).map(k=>[k,true]))
+closedListingId=states.C10?galleryListing():null
 }
 function save(focus=viewer.open,push=false){
 const params=new URLSearchParams({role,id:active,size:preset,scale,states:Object.keys(records).filter(k=>states[k]).join(',')})
@@ -513,6 +513,7 @@ document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed
 main.innerHTML=sections[role].map(([name,list],index)=>{
 let frames=list.split(' ')
 return '<section>'+div('heading','<h2>'+name+'<small>'+frames.length+' screens</small></h2>'+div('actions',ctl('scrollLeft',icon('left'),'Scroll '+name+' left')+ctl('scrollRight',icon('right'),'Scroll '+name+' right')))+div('track',frames.map(card).join(''))+'</section>'}).join('')
+connectBookingGallery(main)
 mobileNav()
 }
 function mobileNav(){
@@ -521,13 +522,20 @@ groupIndex=sections[role].findIndex(([,s])=>s.includes(active))
 $('#mobile').innerHTML='<select aria-label="Section" id="section">'+sections[role].map(([name],i)=>'<option '+(i===groupIndex?'selected':'')+'>'+name+'</option>').join('')+'</select>'+prev+'<span>'+(pos+1)+' / '+list.length+'</span>'+next+ctl('open',icon('zoom'),'Focus current screen')
 document.querySelectorAll('main article,main section').forEach(e=>e.classList.toggle('current',e.dataset.id===active||!!e.querySelector('#frame-'+active)))
 }
-function inspect(id){
+function inspect(id,origin){
+ if(id==='C12'&&(origin==='C10'||origin==='C11')){
+  galleryRequestId=origin==='C10'&&!states.C10?galleryListing():null
+  if(origin==='C10'&&!galleryRequestId)return inspect('C08')
+  refreshCarrierCard('C12')
+ }
+ if(id==='C07')galleryTiming.origin=origin||'C06'
  if(viewer.open||phone.matches){select(id);return}
  select(id,false);enter(id)
 }
 function select(id,scroll=true){
 if(!ids(role).includes(id)){role=owner(id);active=id;draw()}
 active=id;mobileNav()
+if(!viewer.open&&phone.matches&&['C02','C03','C04','C05','C06','C07','C08','C09'].includes(id))connectBookingGallery($('#frame-'+id),true)
 if(viewer.open)show()
 else if(scroll){
 let a=$('#frame-'+id)
@@ -546,7 +554,7 @@ focusBar.innerHTML=prev+'<b id="focusTitle" aria-live="polite"></b>'+next+
  button('id="closeFocus" class="outline" data-do="exit" aria-label="Exit focus" title="Exit focus"',icon('close')+'Exit focus')
 focusBar.prepend(focusDevice)
 function show(){
- const to=destination(active,role),variant=records[active][2]
+ const to=active==='C07'?timingDestination():destination(active,role),variant=records[active][2]
  const jumpButton=focusBar.querySelector('.toPage'),option=focusBar.querySelector('.variant')
  const title=$('#focusTitle')
  title.textContent=active+' · '+records[active][0]
@@ -566,6 +574,7 @@ function show(){
  }else if(!focusBar.contains(document.activeElement)||document.activeElement.hidden){
   $('#closeFocus').focus({preventScroll:true})
  }
+ connectBookingGallery($('#stage'),true)
  fitPhone()
 }
 function enter(id){
@@ -582,8 +591,18 @@ let list=ids(role),i=list.indexOf(active)
 select(list[(i+step+list.length)%list.length])
 }
 function toggle(id){
+if(id==='C07'){
+ const scope=viewer.open?$('#stage'):$('#frame-C07')
+ const form=scope.querySelector('.timingScreen')
+ const later=form.elements.when.value!=='later'
+ form.querySelector('[value="'+(later?'later':'now')+'"]').click()
+ return
+}
 active=id;states[id]=!states[id]
+if(id==='C10')closedListingId=states.C10?galleryListing():null
 $('#frame-'+id).outerHTML=card(id);mobileNav();save()
+if(id==='C05'||id==='C08')connectBookingGallery($('#frame-'+id))
+if(id==='C08')syncListing()
 if(viewer.open)show()
 else $('#frame-'+id+' .variant')?.focus({preventScroll:true})
 }
@@ -626,12 +645,23 @@ if(!b){
 let d=b.dataset
 if(d.role){setLibrary(false);role=d.role;active=ids(role)[0];draw();save();window.scrollTo(0,0)}
 if(d.scale){scale=Number(d.scale);size();save()}
+if(b.matches('.toPage,.nextFrame')&&['C08','C09','C10','C11'].includes(id)){
+ const scope=viewer.open?$('#stage'):a
+ scope.querySelector(id==='C09'?'.filterActions .action':'.foot .action').click()
+ return
+}
+if(b.matches('.toPage,.nextFrame')&&['C02','C03','C04','C05','C06','C07'].includes(id)){
+ const scope=viewer.open?$('#stage'):a
+ const action={C02:'[data-pick="confirm"]',C03:'[data-pick="use"]',C04:'.deliveryScreen [type="submit"]',C05:'.loadScreen [type="submit"]',C06:'.vehicleScreen [type="submit"]',C07:'.timingScreen [type="submit"]'}
+ scope.querySelector(action[id]).click()
+ return
+}
 if(d.mapTo&&role!==d.mapTo){role=d.mapTo;active=d.link;draw()}
 if(d.link){if(picker.open)picker.close();inspect(d.link)}
 if(d.screen){
  if(d.screen==='toggle'){toggle(id);return}
  if(d.screen==='back'){inspect(previousScreen(id,role));return}
- if(records[d.screen])inspect(d.screen)
+ if(records[d.screen])inspect(d.screen,id)
 }
 if(d.do==='open')enter(id)
 if(d.do==='exit')exit()
@@ -645,7 +675,7 @@ track.scrollBy({left:dist*(d.do==='scrollLeft'?-1:1)})
 document.addEventListener('keydown',e=>{
 if(location.hash==='#flow'||location.hash==='#assets')return
 if(picker.open){if(e.key==='Enter'&&e.target.id==='search'){e.preventDefault();$('#matches button')?.click()}return}
-if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return
+if(e.target.matches('select,input,textarea')||e.altKey||e.ctrlKey||e.metaKey)return
 if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
 e.preventDefault()
 if(!viewer.open&&e.target.closest('article'))active=e.target.closest('article').dataset.id
@@ -654,7 +684,7 @@ if(!viewer.open&&!phone.matches)$('#frame-'+active+' [data-do=open]').focus({pre
 }
 })
 let finger
-main.addEventListener('touchstart',e=>{finger=e.touches[0]},{passive:true})
+main.addEventListener('touchstart',e=>{finger=e.target.closest('input,.pickupMap [data-map],.pickerShade')?null:e.touches[0]},{passive:true})
 main.addEventListener('touchend',e=>{
  if(!finger||!phone.matches)return
  const end=e.changedTouches[0],dx=end.clientX-finger.clientX,dy=end.clientY-finger.clientY

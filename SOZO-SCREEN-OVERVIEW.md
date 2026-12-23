@@ -18,6 +18,8 @@ Use the floating bar to move between main destinations. Tasks such as confirming
 
 | Step | Customer | Driver | Admin |
 |---|---|---|---|
+| Pickup and delivery | [C01–C04](#customer) choose stops, confirm the pin and identify the receiver | No driver assigned yet | No admin action |
+| Load and timing | C05 checks the load. C06 checks sample vehicle limits and records help and access. C07 sets immediate or scheduled pickup. | Vehicle fit and availability need confirmation | Size review and pickup windows are simulated locally |
 | Eligibility | See approved carriers in C08 | D01–D10 registration and corrections | A07–A11 review |
 | Find a match | C08–C12 choose a listing or post a load | D12–D21 publish a route, D22–D24 quote on loads | A12–A16 moderation and routes |
 | Agreement | C13–C17 compare and confirm | D25–D29 respond and receive assignment | A17–A19 booking control |
@@ -41,13 +43,39 @@ Use the floating bar to move between main destinations. Tasks such as confirming
 
 [C02 Pickup search](gallery/index.html#role=customer&id=C02&focus=1) · [C03 Confirm pickup](gallery/index.html#role=customer&id=C03&focus=1) · [C04 Destination and receiver](gallery/index.html#role=customer&id=C04&focus=1)
 
+In the gallery, search or enter a pickup, move the map under the pin and edit the landmark. Choose **Use this pickup**, then enter a different drop-off and select who will receive it. **Continue** opens the C05 preview. These choices stay separate from the guided booking.
+
+In [Try flow](gallery/index.html#flow), **Find a carrier** and **Post a load** share a draft. Select **Search** beside Pickup or **Receiver** beside Drop-off to edit either stop and return to the same request form.
+
 **Load and timing**
 
 [C05 Load details](gallery/index.html#role=customer&id=C05&focus=1) · [C06 Vehicle and help](gallery/index.html#role=customer&id=C06&focus=1) · [C07 Pickup time](gallery/index.html#role=customer&id=C07&focus=1)
 
+On C05, type a quantity or use the stepper. Enter the total weight and the dimensions of the largest box. Select **I’m not sure** or open [Unknown weight](gallery/index.html#role=customer&id=C05&states=C05&focus=1) to show the full-width dropdown below **Check**. Choose **Total weight**, **Box dimensions** or **Weight and dimensions**. **Enter measurements** restores the previous entries. Valid details open C06 in the gallery. In Try flow, use **Load details** to edit either request.
+
+When reviewing C05, check the spacing under Quantity, Total weight, Largest box and Check. Clicking a field should leave its edges clear. Tab to the dropdown to see a tinted background and an underlined label. Invalid measurements keep their error outline.
+
+**Selection panels** · Check, Vehicle, Loading, Unloading, Pickup access and Drop-off access open a panel at the bottom of the phone. Tap a row to apply it. Tap the dimmed area or the close button to keep the previous value. Round markers identify single choices. Rounded square checkboxes mark independent settings such as **I’m not sure** and **Boxes can be stacked**.
+
+On C06, open the vehicle row to choose a sample vehicle or **Help me choose**. Choose the body type and set help at each stop independently. Expand **Access** for floors, a lift, stairs, a narrow lane or a note. Allow stacking only when appropriate. **Choose pickup time** opens C07. In Try flow, **Vehicle and help** reopens these choices in either request form.
+
+On [C07 Pickup time](gallery/index.html#role=customer&id=C07&states=C07&focus=1), choose **Now** or **Later**. Pick a date and an available two-hour window. Check the India time summary, then choose **Find carriers** for C08. From C01, C11 or C29, **Save pickup time** returns to the page you opened it from. Back discards an unsaved change.
+
 **Find a carrier**
 
 [C08 Carrier results](gallery/index.html#role=customer&id=C08&focus=1) · [C09 Search filters](gallery/index.html#role=customer&id=C09&focus=1) · [C10 Listing detail](gallery/index.html#role=customer&id=C10&focus=1)
+
+In C08 **List**, each card shows the vehicle, driver and body or fit note. Below the divider, compare the arrival time and included help on the left with the estimated fare on the right. Extra helper and departure information appears below when those filters are active.
+
+In **Map**, the map fills the space below the tabs. Each matching driver has a name and fare marker. Taller maps also show the vehicle illustration. Tap a marker to see that driver's details on the map. Tap the map background or the close button to dismiss the information. The yellow marker stays selected. Return to List for the full set of cards and Post a load.
+
+For a static copy, open [Assets](gallery/index.html#assets) and choose **Maps → C08 Carrier map**. It shows all ten sample drivers at simulated positions. C09 filters apply only to the interactive results.
+
+C10 shows the driver’s first name, vehicle capacity, body, pickup time, load and separate helper fees. Mill Lane to Lake Road uses the sample map. Other routes show the entered stops. **Request booking** opens C12 for review before sending. Back returns to C10, then to the same C08 search. In the gallery, toggle **Listing closed** and use **Back to results** to try a different driver.
+
+On C08, select a vehicle in **List** or tap its price on **Map**. Switch views to check the selection. **View details** opens C10 in both the gallery and Try flow. **Filters** lets you narrow by vehicle and maximum total. From [No matches](gallery/index.html#role=customer&id=C08&states=C08&focus=1), clear filters or choose **Post a load** to continue with the same booking details.
+
+On C09, search by driver, vehicle or body type. Try **Zahid** or **open pickup** from the default C08 example. Choose a vehicle, require a covered body or an available extra helper, set a departure limit or enter a maximum price. **Show results** updates the C08 count, list and map. **Clear** resets the panel. Use the close button, tap the dimmed area or press Escape to discard changes.
 
 **Post a load**
 
@@ -203,4 +231,4 @@ Use the floating bar to move between main destinations. Tasks such as confirming
 
 ## What works in the walkthrough
 
-The local walkthrough saves a sample booking and driver review in one browser. It supports role switching, sample document correction, assignment, a fixed counteroffer, pickup and delivery codes, simulated tracking, payment reports and a receipt. The schedule, full carrier comparison, most admin tools and detailed settings are visual references. Maps, identity, notifications and payments use demonstration data. A real sign-in, upload, payment or live trip does not occur.
+The local walkthrough saves a sample booking and driver review in one browser. It supports role switching, sample document correction, two booking paths, sample pickup windows, carrier comparison and filters, a fixed counteroffer, customer confirmation, pickup and delivery codes, simulated tracking, payment reports and a receipt. Most admin tools and settings are visual references. Maps, identity, notifications and payments use demonstration data. A real sign-in, upload, payment or live trip does not occur.

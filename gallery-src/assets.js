@@ -1,6 +1,42 @@
 // One visual index of the actual artwork used by the standalone gallery.
 const library=$('#library'),assetDialog=$('#assetDialog')
-const assetGroups=[
+// Freeze the default C08 search for exports, independent of the visitor's filters.
+function assetSvg(markup){
+ const template=document.createElement('template')
+ template.innerHTML=markup
+ return template.content.querySelector('svg')
+}
+function priceMarker(id,sampleSearch){
+ const driver=demoCarriers[id],chosen=id===sampleSearch.selected
+ const vehicle=assetSvg(vehicleArt(driver.type))
+ const scale=44/vehicle.viewBox.baseVal.width
+ return `<g font-family="Arial, sans-serif" text-anchor="middle" fill="#111923">
+  <path d="M-21 -38H21Q35 -38 35 -24V24Q35 38 21 38H6L0 44L-6 38H-21Q-35 38 -35 24V-24Q-35 -38 -21 -38Z"
+   fill="${chosen?'#ffbf24':'white'}" stroke="${chosen?'#111923':'#dfe3e4'}"/>
+  <g transform="translate(-22 -32) scale(${scale})">${vehicle.innerHTML}</g>
+  <text y="6" font-size="13">${driver.name}</text>
+  <text y="26" font-size="16" font-weight="700">₹${sampleSearch.total(id)}</text></g>`
+}
+function carrierArtwork(sampleSearch){
+ const scene=assetSvg(map('carriers'))
+ // Portrait crop of the square street map, with pins positioned in screen percentages.
+ scene.setAttribute('viewBox','-68 -95 390 580')
+ scene.setAttribute('preserveAspectRatio','xMidYMid meet')
+ for(const id of sampleSearch.eligible){
+  const [x,y]=carrierPins[id]
+  scene.insertAdjacentHTML('beforeend',`<g transform="translate(${x*3.9-68} ${y*5.8-95})">${priceMarker(id,sampleSearch)}</g>`)
+ }
+ // Keep off-screen streets outside the portrait frame in wide preview tiles.
+ scene.removeAttribute('class')
+ scene.setAttribute('width','390')
+ scene.setAttribute('height','580')
+ scene.setAttribute('overflow','hidden')
+ return svg('390 580',scene.outerHTML)
+}
+const pictures=new Map()
+function loadLibrary(){
+ const sampleSearch=carrierResults(loadValues(),{})
+ const assetGroups=[
  ['Scenery',[
   ['night','Lakeside at night','Welcome and sign-in'],
   ['day','Mountain delivery','Customer home'],
@@ -8,21 +44,22 @@ const assetGroups=[
  ]],
  ['Illustrations',[
   ['truck','Mini truck',van()],['pickup','Pickup',van(true)],
+  ['cargo-auto','Cargo auto',vehicleArt('auto')],
+  ['carrier-pin','Carrier price',svg('74 86','<g transform="translate(37 40)">'+priceMarker('pickup',sampleSearch)+'</g>')],
+  ['carrier-selected','Selected carrier',svg('74 86','<g transform="translate(37 40)">'+priceMarker(sampleSearch.selected,sampleSearch)+'</g>')],
   ['boxes','Six cartons',art()],['documents','Document folder',art(true)],
   ['vehicle-marker','Vehicle marker',svg('36 56','<g transform="translate(18 28)">'+mapTruck+'</g>')]
  ]],
- ['Maps',[['pin','Pickup pin'],['work','Driver location'],['track','Live route'],['stale','Last known route']].map(([mode,label])=>{
-  const template=document.createElement('template')
-  template.innerHTML=map(mode)
-  return ['map-'+mode,label,template.content.querySelector('svg.map').outerHTML]
- })],
+ ['Maps',[
+  ['map-carriers','C08 Carrier map',carrierArtwork(sampleSearch)],
+  ...[['pin','Pickup pin'],['work','Driver location'],['track','Live route'],['stale','C07 & C10 route / Last known route']]
+   .map(([mode,label])=>['map-'+mode,label,assetSvg(map(mode)).outerHTML])
+ ]],
  ['Icons',Object.keys(paths).map(name=>{
    const label=({aim:'Locate',ok:'Check',earn:'Earnings',doc:'Document',gear:'Settings',user:'Account',library:'Assets',bell:'Notifications',pin:'Location',zoom:'Expand',list:'Listings'})[name]||name[0].toUpperCase()+name.slice(1)
    return ['icon-'+name,label,icon(name)]
  }).sort((a,b)=>a[1].localeCompare(b[1]))]
 ]
-const pictures=new Map()
-function loadLibrary(){
  const indexes=assetGroups.map(([heading,items],index)=>{
   const tiles=items.map(([key,name,source])=>{
    const scene=index===0

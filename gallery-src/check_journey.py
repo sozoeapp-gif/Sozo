@@ -22,10 +22,11 @@ with sync_playwright() as pw:
         def shot(label):
             if w==390:p.screenshot(path='design/review/'+label+'.png')
         tap('Get started','G Continue with Google','Customer','Pickup location')
-        p.fill('#demo-from','Market Lane')
-        tap('Driver','Switch role','Customer','Pickup location')
+        p.get_by_role('searchbox',name='Search pickup').fill('Market Lane')
+        tap('Switch role','Driver','Switch role','Customer','Pickup location')
+        tap('Confirm on map','Use this pickup','Continue','Continue','Choose pickup time','Find carriers','Back')
         assert p.input_value('#demo-from')=='Market Lane'
-        tap('Review booking','Request truck','Continue as Driver','Continue setup')
+        tap('See carriers','View details','Request booking','Send request to Imran','Continue as Driver','Continue setup')
         assert button('Submit for review').is_disabled()
         shot('documents')
         tap('Driving licence Add','Vehicle registration Add','Insurance Add','Vehicle photo Add','Submit for review')
@@ -36,7 +37,7 @@ with sync_playwright() as pw:
         assert p.get_by_text('Retained',exact=True).count()==3
         tap('Vehicle registration Add','Resubmit','Review as admin','Approve driver','Continue as Driver','Open Work','Go online')
         shot('online')
-        tap('New job request ₹700','Accept at ₹700','‹ Home')
+        tap('New job request ₹700','Accept at ₹700','Continue as Customer','Confirm booking · ₹700','Continue as Driver','‹ Home')
         assert button('Go offline').count()==0
         tap('Current job ₹700','Arrived at pickup','Load does not fit','Resume after resolution')
         assert p.locator('#demo-code').is_visible()
@@ -52,7 +53,7 @@ with sync_playwright() as pw:
         assert '₹0' in p.locator('.number').inner_text()
         tap('View payment','Confirm ₹700 received','‹ Home','Earnings')
         assert '₹700' in p.locator('.number').inner_text()
-        tap('View payment','New booking','Driver','‹ Home')
+        tap('View payment','New booking','Switch role','Driver')
         assert button('Go offline').is_visible()
         print(w,'passed',flush=True)
         p.close()

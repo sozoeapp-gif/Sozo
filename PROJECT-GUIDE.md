@@ -1,6 +1,6 @@
 # Sozo · Project guide
 
-Updated 22 December 2026. See [Sozo context and progress](SOZO.md) for the current milestone. Earlier planning documents use the name Carriage.
+Updated 23 December 2026. Start each session with [Sozo context and progress](SOZO.md#progress) and the [handoff checklist](#maintenance-and-handoff). Earlier planning documents use the name Carriage.
 
 ## Open the project
 
@@ -53,11 +53,14 @@ Refresh the browser after each build. There is no automatic build watcher. Direc
 |---|---|
 | [gallery.template.html](gallery-src/gallery.template.html) | Gallery shell, phone presets, focus mode, common styles, base screens, SVG icons, maps and illustrations |
 | [inventory.js](gallery-src/inventory.js) | Screen IDs, role groupings, alternate states, next screens and cross-role links |
-| [screens.js](gallery-src/screens.js) and [screens.css](gallery-src/screens.css) | Shared component layouts, floating tabs, home screens, customer and driver previews |
+| [screens.js](gallery-src/screens.js) and [screens.css](gallery-src/screens.css) | Shared layouts, booking selection panels (`bookingPicker` and `bindPicker`), checkboxes, home screens, interactive pickup, map, receiver, load and vehicle forms (C02–C06), sample vehicle limits and fit estimates |
 | [admin.js](gallery-src/admin.js) | Compact admin screen previews |
-| [journey.js](gallery-src/journey.js) | Guided entry, role switcher, driver setup, sample review and work dashboards |
+| [journey.js](gallery-src/journey.js) | Guided entry, role switcher, stop, load and vehicle navigation, driver setup, sample review and work dashboards |
+| [timing.js](gallery-src/timing.js) | C07 shared pickup sheet, sample India time windows, validation and gallery return paths |
+| [carriers.js](gallery-src/carriers.js) | C08 listing search, map positions, C09 filter sheet, C10 listing details, C11 handoff and direct C12 preview. Keep the marker IDs aligned with the driver IDs in request.js. Vehicle class determines artwork and capacity. |
+| [request.js](gallery-src/request.js) | Customer draft, vehicle matching, handling fees, load and access summaries, pickup times, carrier selection, open requests and confirmation |
 | [flow.js](gallery-src/flow.js) and [flow.css](gallery-src/flow.css) | Booking transitions, local data, validation, exceptions, handover and payment demo |
-| [assets.js](gallery-src/assets.js) and [assets.css](gallery-src/assets.css) | Asset sheet, image preview, SVG and WebP downloads |
+| [assets.js](gallery-src/assets.js) and [assets.css](gallery-src/assets.css) | Asset previews and SVG and WebP downloads. The C08 portrait map uses the default search, fares and pin positions from [carriers.js](gallery-src/carriers.js). Check the SVG alongside C08 after changing the map crop or marker styling. |
 | [build.cjs](gallery-src/build.cjs) | Embeds the scripts, CSS and three artwork files into one portable HTML file |
 | [preview.cjs](gallery-src/preview.cjs) | Local server on port 5173 with optional Wi-Fi access |
 
@@ -99,6 +102,15 @@ git status --short --branch
 If a pull or push reports diverging histories, inspect `git log --oneline --graph --all -15` and reconcile the changes before trying again. GitHub receives commits when you push. Browser demo state stays on the device.
 
 ## Maintenance and handoff
+
+Update the relevant documentation in the same change as every Sozo UI, behavior, code or setup change. Keep Mubashir’s existing design unless a redesign is requested. Check the current working tree alongside the latest notes when resuming work.
+
+1. Update [Progress](SOZO.md#progress) with the date, affected screen IDs or files, what changed, what was actually checked and what remains open. Keep earlier verification results tied to their original revision.
+2. For UI or navigation changes, check the [screen overview](SOZO-SCREEN-OVERVIEW.md) and [implementation ledger and routes](SOZO-APP-LOGIC.md#11--implementation-ledger). Distinguish gallery behavior, Try flow behavior and planned features.
+3. Update the [walkthrough](gallery-src/README.md) when review steps, sample data or limitations change. Update this guide for changes to setup, source files or build steps. Update design or product specifications when an agreed requirement changes.
+4. Rebuild the portable gallery after source or artwork edits, check the affected links and compare the documentation with the resulting behavior. Leave historical research and earlier review captures intact.
+
+### Optional browser checks
 
 The two optional Python checks use Playwright and Chromium. Run these commands in a Python environment with pip available.
 

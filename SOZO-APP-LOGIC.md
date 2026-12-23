@@ -1,6 +1,7 @@
 # Sozo · Interaction and state specification
 
-**Working draft · 21 December 2026**  
+**Working draft · 21 December 2026** · Customer coverage updated 23 December 2026
+
 [HTML review](gallery/index.html) · [Image audit](design/review/index.html) · [Visual inventory](SOZO-SCREEN-PROMPTS.md) · [Technical plan](SOZO-TECHNICAL-PLAN.md)
 
 This document describes the intended working application. The current demo is an offline rehearsal with synthetic records. A rule in this document is not evidence that a live API, dispatch system, payment provider or location service exists. Use the implementation ledger at the end to separate current coverage from later phases.
@@ -266,7 +267,21 @@ The appendix indexes the full screen catalogue. Build the following branches as 
 
 Run node gallery-src/build.cjs to regenerate the standalone file. Run python gallery-src/check_flow.py for browser scenarios and python gallery-src/compare.py after for screenshots. Keep the before folder frozen. These require sharp and Python Playwright with Chromium.
 
-**Next implementation order**
+**Current prototype work** · C01–C10 share customer controls between the gallery and Try flow. The gallery keeps sample selections in memory. Try flow saves one local draft for direct requests and open loads. C11 is next for interaction review. See [current progress and checks](SOZO.md#progress).
+
+**C09 demo filters** · All selected conditions must match. Each search word must occur in the driver name, vehicle or body description. Case does not matter. Extra helper availability varies by listing and leaves the C06 helpers and price unchanged. The departure limits are 5, 10, 15, 30 and 60 minutes from now or the start of the C07 window. Arrival estimates are separate. Clear resets the panel only until Show results applies the changes.
+
+**C08 listing data** · Ten fictional drivers share three vehicle classes. Match each listing to the C05 load and any C06 vehicle and body choices before applying C09 filters. A driver selection identifies a specific listing. The open quote walkthrough still uses the original sample responders. See [sample vehicles and drivers](gallery-src/README.md#sample-vehicles).
+
+**C08 sample results** · Apply vehicle fit, vehicle preference and any price limit including helper fees. Sort immediate options by arrival then price. Scheduled options share one pickup window and sort by price. List and Map use one selection. Keep that selection when possible and otherwise select the first eligible result. Map markers are illustrative. Try flow opens C10 before the selected carrier review on C12.
+
+**C07 demo settings** · Now requests the earliest pickup. Later offers today and four more dates in India time with six two-hour windows from 08:00 to 20:00. Starts less than 30 minutes away are unavailable. Try flow saves the absolute start and checks it again before sending a request. Expired or old text-based selections need a new choice. These sample limits do not check vehicle availability or document validity.
+
+**C05–C06 selections** · Choosing a row in a bottom panel applies that value to the current form. Closing the panel keeps the previous value. Loading and unloading have separate choices, as do pickup and drop-off access. A change to the vehicle or handling settings refreshes the sample fit check.
+
+**Vehicle fit in the demo** · C06 checks total weight, upright height and both horizontal orientations of the largest box against [sample vehicle limits](gallery-src/README.md#sample-vehicles). A failed limit blocks continuation and offers a load edit. The quantity estimate assumes identical boxes in a regular grid and adds layers only when stacking is allowed. A low estimate prompts review because the other boxes may be smaller. The driver must confirm actual fit, access, body and help. The offline prototype has no live vehicle inventory.
+
+**Longer-term implementation order**
 
 1. Turn the demo into explicit typed state transitions with shared route and price components. Add draft saving, offer expiry and cancellation reasons. Gate on complete transition tests.
 2. Build Google sign-in and D01–10 with A07–11. Gate publishing on current approval. Test correction and re-review.
@@ -279,7 +294,7 @@ Run node gallery-src/build.cjs to regenerate the standalone file. Run python gal
 
 ## Appendix · Screen routes and coverage
 
-Gallery means a visual frame only. Navigation and decisions describe the intended app. P01–P04 are review tools, some available as controls in the gallery and walkthrough. The separate demo combines several steps. These routes index the prompt book. The state rules above take precedence.
+**Interactive** means the screen has working prototype controls in both the gallery and Try flow. **Gallery** marks a visual preview. Try flow may combine some of its functions into another form. Navigation and decisions describe the intended app. P01–P04 are review tools, some available as controls in the gallery and walkthrough. The state rules above take precedence.
 
 | ID | Screen | Coverage | Navigation and decision |
 |---|---|---|---|
@@ -310,18 +325,18 @@ Gallery means a visual frame only. Navigation and decisions describe the intende
 | S21 | Help | Gallery | Choose record and topic → S22. Allow account help before login. |
 | S22 | Report issue | Gallery | Validate description and attachment. Submit once → S23. |
 | S23 | Issue status | Gallery | Open related record or return to Help. Resolved version shows the outcome. |
-| C01 | Customer home | Gallery | Tap pickup → C02. Shortcut → C11. In active mode replace the art with the current job and Track delivery → C19. |
-| C02 | Pickup search | Gallery | Selection → C03. Denied location keeps typing available. |
-| C03 | Confirm pickup | Gallery | Pan changes the proposed point. Explicit confirmation → C04. Support manual address and permission denial. |
-| C04 | Destination and receiver | Gallery | Check distinct stops and recipient contact. Collect sender contact separately when required. Continue → C05. |
-| C05 | Load details | Gallery | Unknown size flags review. Positive values → C06. Preserve units and input. |
-| C06 | Vehicle and help | Gallery | Flag incompatible vehicles with a reason. Continue → C07. |
-| C07 | Pickup time | Gallery | Search → C08. Open request route returns to C11. Show timezone near the selected time. |
-| C08 | Carrier results | Gallery | Details → C10. Filter → C09. No match → C11. Map view synchronizes the selected row and marker. |
-| C09 | Search filters | Gallery | Apply → C08 with retained query. Dismiss restores prior filters. |
-| C10 | Listing detail | Gallery | Request → C12. Hide exact driver contact and plate until assignment. Closed listing → C08. |
+| C01 | Customer home | Interactive | Pickup → C02. Drop-off → C04. Find a carrier starts a direct request. Post a load opens the quote path. In active mode, Track delivery → C19. |
+| C02 | Pickup search | Interactive | Search sample streets and landmarks, enter an address, choose a recent place or simulate current location → C03. Manual entry remains available. Live GPS permission handling is pending. |
+| C03 | Confirm pickup | Interactive | Drag the map under the pin, edit the landmark and explicitly confirm. From Home → C04. Editing pickup in a guided request returns to that form. |
+| C04 | Destination and receiver | Interactive | Reject matching stops. Choose self-receipt or supply a name and mobile number. Continue → C05 in the gallery or the request form in Try flow. Live contact verification and separate sender contact when required remain pending. |
+| C05 | Load details | Interactive | Require a positive whole box count, positive largest-box dimensions in cm and a total weight above 0 kg up to 750 kg. Unknown weight or size pauses the demo for local review. Restore earlier values when editing resumes. Valid details → C06 from Home or back to the editing form. |
+| C06 | Vehicle and help | Interactive | Choose a vehicle or Help me choose. Check fit and record body, loading and unloading, access at both stops and stacking. Continue → C07. Save changes returns to the originating request. |
+| C07 | Pickup time | Interactive | Now or Later with an IST summary. Find carriers → C08. Editing from Home or a request returns to that page, including C11 for open loads. |
+| C08 | Carrier results | Interactive | List shows cards. Map shows the same filtered carriers as markers only. Tap a marker for the selected driver's information and View details → C10. Switching views retains the selection. Filters → C09. No match → clear filters or post the same load via C11. |
+| C09 | Search filters | Interactive | Search by driver, vehicle or body. Filter C08 by vehicle, covered body, extra helper, departure and maximum total. Show results applies changes. Dismissal keeps the previous search. |
+| C10 | Listing detail | Interactive | Show the selected vehicle, route, pickup, helpers and fare. Back → C08 keeps the search. Request booking → C12 for review. The gallery can simulate one closed listing. Live availability checks remain pending. |
 | C11 | Post a load | Gallery | Missing sections open C02–07 and return. Complete → C12. This path has no chosen driver. |
-| C12 | Review request | Gallery | Submit once → C13. No booking confirmation before both sides agree. |
+| C12 | Review request | Partial | Direct requests carry the C10 selection. Try flow can send a sample request. Gallery submission remains a preview. Planned submission goes once to C13. No booking confirmation before both sides agree. |
 | C13 | Waiting for response | Gallery | Open offers → C14. Direct acceptance → C16. Counter → C15. Timeout → revise or retry. |
 | C14 | Compare quotes | Gallery | Select → C15. Expired offers stay readable with acceptance disabled. |
 | C15 | Quote detail | Gallery | Proceed → C16. Decline → C14. Revision requires renewed review. |

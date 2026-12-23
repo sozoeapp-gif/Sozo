@@ -176,6 +176,8 @@ for(const [id,name] of Object.entries(names)){
 }
 const homeId=r=>r==='driver'?'D11':r==='admin'?'A01':'C01'
 function previousScreen(id,r){
+ if(id==='C12'&&galleryRequestId)return 'C10'
+ if(id==='C10')return 'C08'
  const overrides={S03:'S02',S05:'S03',S06:'S02',S10:r==='admin'?'S08':'S02',S11:r==='admin'?'S08':'S02',S12:homeId(r),S15:'S14',S16:'S14',S18:'S16',S19:'S16',S20:'S14',S21:'S14',C09:'C08',C10:'C08',C11:'C01',C27:'C01',C29:'C28',C30:'C28',C31:'C28',C32:'C24',D01:'S05',D07:'D04',D10:'D08',D15:'D12',D17:'D16',D22:'D11',D26:'D20',D29:'D28',D35:'D32',D36:'D34',D40:'S14',A07:'A01',A10:'A08',A11:'A08',A19:'A18',A25:'A24'}
  if(overrides[id])return overrides[id]
  const group=sections[r].find(([,s])=>s.split(' ').includes(id))?.[1].split(' ')||[]
@@ -183,6 +185,7 @@ function previousScreen(id,r){
  return prior||Object.keys(nextPage).find(key=>nextPage[key]===id&&key[0]===id[0])||homeId(r)
 }
 function destination(id,r){
+ if(id==='C10'&&(states.C10||!galleryListing()))return 'C08'
  if(id==='S03')return 'S05'
  if(id==='S05')return r==='driver'?'D01':'C01'
  if(id==='S13')return r==='driver'?'D26':'C28'
