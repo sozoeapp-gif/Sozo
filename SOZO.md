@@ -4,7 +4,7 @@ Sozo helps customers and drivers agree on vehicle fit, loading help at both ends
 
 **Current stage** · Offline prototype for design review. Open [the gallery](gallery/index.html) in a browser, or follow the [development guide](PROJECT-GUIDE.md) to run a local server.
 
-**Where we left off · 23 December 2026** · Customer screens C01–C10 are interactive. [C09 Search filters](gallery/index.html#role=customer&id=C09&focus=1) opens over C08. [C11 Post a load](gallery/index.html#role=customer&id=C11&focus=1) is next. See [completed work and checks](#progress) and [remaining work](#remaining-work).
+**Where we left off · 23 December 2026** · S02–S05 sample sign-in and D01–D07 driver setup work in the gallery and Try flow. Try flow now checks sample document dates before new work. D40 supports expiry and renewal, and A09 shows each date. See [completed work and checks](#progress) and [remaining work](#remaining-work).
 
 ## Review a booking
 
@@ -49,6 +49,21 @@ The gallery uses sample data and browser storage. Git synchronizes project files
 | 2026-12-23 | C08 Map fills the area below the tabs. Only List shows the carrier cards. Tap a marker for that driver's information and View details. | Rebuilt the gallery. Checked all ten markers at 320 × 568 and 393 × 895 in Chrome. Opened Farah’s ₹2,000 listing on C10 and returned to Map. Locations are simulated. |
 | 2026-12-23 | [Assets](gallery/index.html#assets) now includes the cargo auto, both C08 marker styles and a portrait map with ten sample drivers. C07 shares the last known route artwork. C09 filters affect interactive results only. | Rebuilt the gallery. Chrome showed 53 files and all ten markers in the 390 × 580 preview. Checked the SVG download link without saving a copy. The full booking paths still need a repeat check. |
 | 2026-12-23 | C10 Listing detail now sits between C08 and C12 in the gallery and Try flow. It shows the selected driver, route, pickup, load, helper fees and estimate. The gallery can close one sample listing. | Rebuilt the gallery. In Chrome at 393 × 895, closed Imran’s listing, returned to C08, chose Adil on Map, checked ₹920 on C10 and C12 and returned to C10. The full guided journey still needs a repeat check. |
+| 2026-12-23 | C11 now has five editable rows and an Add details action for incomplete loads. C12 shows open requests without a driver. C10 uses spare height for the map and a larger vehicle. | Rebuilt the gallery. In Chrome at 393 × 895, used Missing load, changed six boxes to seven on C05, returned to C11 and saw seven on C12. Checked Back and the C10 layout. Full guided paths remain to be retested. |
+| 2026-12-23 | C12 shares five editable rows across direct and open requests. Added the Edit details icon to Assets. C13 displays the submitted sample. | Rebuilt the gallery. In Chrome at 393 × 895, requested quotes and sent a simulated direct request after changing six boxes to seven. Verified Imran, ₹700, the C07 return and View request on return from C13. Full guided paths remain to be retested. |
+| 2026-12-23 | C13 shows elapsed time, the route and the existing carton artwork. Cancel request sits above View offers. C30 allows a reason and Keep request. Preserve original component heights on future screens. | Rebuilt the gallery. In Chrome at 393 × 895 checked C30 and Keep request, timeout and retry, timer progress, C14 for open offers and C16 for Imran at ₹700. Counteroffer, final cancellation and the full guided paths were not retested. |
+| 2026-12-23 | C13 Cancel request uses the original background in the gallery and Try flow. Its text color, size and position are unchanged. | Rebuilt the gallery and checked both styles. In Chrome, verified the plain background directly above View offers on C13. Try flow was not visually retested. |
+| 2026-12-23 | Added a thin 1 px outline to Cancel request in C13 and Try flow. Kept the plain background, label color, height and position. | Rebuilt the gallery. Checked the outline above View offers on C13 in Chrome. Try flow was not visually retested. |
+| 2026-12-23 | Phase 1 started. The guided demo and quick test now check proposed booking steps against a shared list. | Built the gallery and ran the Node booking checks for direct and open paths, cancellation, holds, locked codes and payment retries. Full browser and transition coverage remains open. |
+| 2026-12-23 | C14 compares eligible quotes using the request, helper fees and a ten-minute demo expiry. The selection carries to C15 and C16. | Chrome at 393 × 895 showed Imran at ₹700 and Adil at ₹920. Checked Adil through C16 and back, plus the disabled first offer. Node checks passed for pricing, vehicle fit, revisions and expiry. Guided browser retesting remains open. |
+| 2026-12-23 | C15–C17 share offer details, revised charges, expiry checks and the confirmed driver. | Chrome showed Adil’s ₹920 → ₹970 revision and C17 assignment. The automated checks rejected old, expired and declined offers. |
+| 2026-12-23 | Guided drafts reopen the customer editor. C30 records a confirmed reason. | Reloaded C04 in Chrome with North gate intact. Tested C03, C04, C06 and C07 recovery automatically. C13 → C30 → Keep returned to waiting. Confirming No longer needed showed that reason on C27. |
+| 2026-12-23 | Phase 1 offline booking checks passed. Rebuilt the gallery with existing artwork and original component heights. | Tested all 225 step pairs. In one Chrome tab, completed Imran’s revised ₹750 booking and Adil’s ₹920 open quote through pickup, delivery and separate cash confirmation. Both receipts showed ₹0 due. |
+| 2026-12-23 | Phase 2 · Guided driver approval, D40 insurance renewal, D16 publishing and A11 history. Reused the existing artwork. | Chrome showed three retained samples after an insurance correction. Approval required four checks. Work opened offline. Published and paused the sample listing. A11 showed the correction on submission 2 and approval on submission 3. Automated checks also covered rejection and both booking paths. |
+| 2026-12-23 | S02–S05 sample sign-in, retry, role-specific profiles and S20 sign-out in Try flow. | Chrome checked cancellation, error recovery, blank names, returning customer C01, approved driver D11 and gallery C01. Fixed S05 switching out of Try flow. Added a regression check for the active view. |
+| 2026-12-23 | D01–D03 now resume incomplete setup and validate the fictional driver and mini truck. | Chrome blocked an unconfirmed sample contact and 999 kg. DEMO 17 at 750 kg reached D04. |
+| 2026-12-23 | D04–D07 add sample selection, preview, replacement, retry and a separate review step. D08 shows the pending application. | Chrome blocked incomplete review, showed unsupported file and upload errors, retained the sample for Retry, then showed four documents and the correct dimensions on D07. Confirmed D08. Automated booking, sign-in, correction and rejection checks passed. |
+| 2026-12-23 | Phase 2 · D40 shows licence, registration and insurance dates. D11 and D16 pause new work on expiry. A09–A10 require valid samples before approval. | In the same Chrome tab, simulated expiry, reloaded, cancelled and resubmitted insurance, checked all four files, approved and tested availability. D40 showed insurance valid to 22 Dec 2027 and the original licence and registration dates. Automated checks covered the cutoff, scheduled pickup window and continuing a delivery. |
 
 ### Customer booking handoff
 
@@ -66,30 +81,41 @@ The gallery uses sample data and browser storage. Git synchronizes project files
 
 **Pickup time · C07** · From C06, choose Now or Later, then Find carriers to see C08 or the guided carrier list. Editing timing from Home or an existing request returns to that page. Try flow keeps one local pickup time when switching between direct and open requests.
 
+## Phase 2 handoff
+
+| Area | Verified in the prototype | Still open |
+| --- | --- | --- |
+| S02–S05, S20 | Account choice, retry, profile confirmation and returning sign-in | Google authentication and contact verification |
+| D01–D10, A07–A11 | Four sample files, correction, resubmission, approval, rejection and review history | Secure uploads, reviewer permissions and shared records |
+| D11, D16, D40 | Expiry blocks new work and renewal requires approval. Assigned work remains accessible. | Issuer verification and enforcement across devices |
+
+For a repeatable check, follow the [driver walkthrough](gallery-src/README.md#phase-2-checks). Use the same browser address throughout. The gallery and Try flow keep separate application data.
+
 ## Remaining work
 
-**Next up · [C11 Post a load](gallery/index.html#role=customer&id=C11&focus=1)** · Complete open load editing and pass the details to C12 without a selected driver.
+**Phase 1** · Item 1 of the [implementation ledger](SOZO-APP-LOGIC.md#11--implementation-ledger) passed the offline booking checks. Phase 2 now covers the offline sign-in and application walkthrough.
 
-### Customer screens after C10
+**Phase 2 remaining** · Live Google sign-in, verified contacts, secure uploads, staff authentication, real document verification and shared review data remain open. The demo uses a fixed mini truck, a masked contact and sample files. Driver application measurements appear on D07. They do not change customer listing data.
+
+### Customer screens after C14
 
 Some steps already work in the [guided demo](gallery-src/README.md#review-script). This table tracks the remaining work on the individual screens and their connections.
 
 | Screens | Work to finish or verify |
 | --- | --- |
-| [C11–C13 Request and response](gallery/index.html#role=customer&id=C11&focus=1) | Edit and review an open load or direct request. Show waiting, counteroffer and timeout outcomes. |
-| [C14–C17 Quotes and assignment](gallery/index.html#role=customer&id=C14&focus=1) | Compare offers, handle revised or expired terms and confirm the selected driver. |
+| [C15–C17 Quotes and assignment](gallery/index.html#role=customer&id=C15&focus=1) | Offer review and selection work. Live availability and reassignment remain outside this demo. |
 | [C18–C21 Pickup and delivery](gallery/index.html#role=customer&id=C18&focus=1) | Connect handover codes, tracking, stale location, receiver instructions and delivery exceptions. |
 | [C22–C26 Payment and feedback](gallery/index.html#role=customer&id=C22&focus=1) | Check customer payment reports against driver confirmation, then show the receipt and optional rating. |
-| [C27–C32 Orders and issues](gallery/index.html#role=customer&id=C27&focus=1) | Connect order history, editing, cancellation, repeat booking and payment disputes. |
+| [C27–C32 Orders and issues](gallery/index.html#role=customer&id=C27&focus=1) | Connect order history, editing, post-pickup support, repeat booking and payment disputes. |
 
 ### Other screens and checks
 
 | Area | Remaining work |
 | --- | --- |
-| [Driver D01–D40](SOZO-SCREEN-OVERVIEW.md#driver) | Review setup, document corrections, listings, offers, job handovers, exceptions and earnings against the customer journey. |
+| [Driver D01–D40](SOZO-SCREEN-OVERVIEW.md#driver) | Check listings, offers, job handovers, exceptions and earnings against the customer journey. |
 | [Admin A01–A36](SOZO-SCREEN-OVERVIEW.md#admin) | Review approvals, dispatch, trip issues, payment reconciliation, settings and support. |
 | [Shared S01–S23](SOZO-SCREEN-OVERVIEW.md#clickable-inventory) | Check sign-in, role changes, account, notifications, privacy, help and recovery across roles. |
-| Open checks | Repeat both guided paths through quote acceptance and payment after the C06–C10 changes. Check small phones with the keyboard open, invalid dimensions, draft recovery and screen-reader navigation. |
+| Open checks | Check small phones with the keyboard open, invalid dimensions and screen-reader navigation. |
 | Deferred | Keep the current scrolling behavior for now. Revisit long lists separately. |
 
 Live sign-in, dispatch, location, payments and shared data are later integration work. The [implementation ledger](SOZO-APP-LOGIC.md#11--implementation-ledger) covers the dependencies and decisions still open before a live pilot.

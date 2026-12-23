@@ -31,6 +31,8 @@ Use the floating bar to move between main destinations. Tasks such as confirming
 
 ### Customer
 
+S02 opens S03. Choose the sample account or cancel. S04 advances to S05 for a new profile. Confirm a name to open C01. For an error in Try flow, select **Simulate error** on S03, then **Retry**.
+
 **Welcome and sign-in**
 
 [S01 Welcome](gallery/index.html#role=customer&id=S01&focus=1) · [S02 Google sign-in](gallery/index.html#role=customer&id=S02&focus=1) · [S03 Account selection](gallery/index.html#role=customer&id=S03&focus=1) · [S05 Confirm profile](gallery/index.html#role=customer&id=S05&focus=1)
@@ -71,7 +73,7 @@ In **Map**, the map fills the space below the tabs. Each matching driver has a n
 
 For a static copy, open [Assets](gallery/index.html#assets) and choose **Maps → C08 Carrier map**. It shows all ten sample drivers at simulated positions. C09 filters apply only to the interactive results.
 
-C10 shows the driver’s first name, vehicle capacity, body, pickup time, load and separate helper fees. Mill Lane to Lake Road uses the sample map. Other routes show the entered stops. **Request booking** opens C12 for review before sending. Back returns to C10, then to the same C08 search. In the gallery, toggle **Listing closed** and use **Back to results** to try a different driver.
+On taller screens the C10 map expands to fill spare space. C10 shows the driver’s first name, vehicle capacity, body, pickup time, load and separate helper fees. Mill Lane to Lake Road uses the sample map. Other routes show the entered stops. **Request booking** opens C12 for review before sending. Back returns to C10, then to the same C08 search. In the gallery, toggle **Listing closed** and use **Back to results** to try a different driver.
 
 On C08, select a vehicle in **List** or tap its price on **Map**. Switch views to check the selection. **View details** opens C10 in both the gallery and Try flow. **Filters** lets you narrow by vehicle and maximum total. From [No matches](gallery/index.html#role=customer&id=C08&states=C08&focus=1), clear filters or choose **Post a load** to continue with the same booking details.
 
@@ -81,7 +83,15 @@ On C09, search by driver, vehicle or body type. Try **Zahid** or **open pickup**
 
 [C11 Post a load](gallery/index.html#role=customer&id=C11&focus=1) · [C12 Review request](gallery/index.html#role=customer&id=C12&focus=1) · [C13 Waiting for response](gallery/index.html#role=customer&id=C13&focus=1)
 
+On C11, edit **Pickup**, **Drop-off**, **Load details**, **Vehicle and help** or **Pickup time**. Save to return to the summary. In the gallery, try [Missing load](gallery/index.html#role=customer&id=C11&states=C11&focus=1) and choose **Add details** to open C05. **Review request** opens C12 with the updated load and no selected driver.
+
+On [C12 Review request](gallery/index.html#role=customer&id=C12&focus=1), tap a row or its pencil to edit. **Selected carrier** shows the driver and estimate. **Open request** asks for quotes. Both show **No payment yet**. The gallery opens C13 with the submitted details. Back shows **View request** for the unchanged sample. Try flow saves the simulated request to the local booking.
+
+C13 shows **Waiting for offers** for an open load or **Waiting for the driver** for a selected carrier. **Cancel request** sits directly above **View offers**. On C30, **Keep request** returns without restarting the timer. Confirming displays the selected reason on C27. The [Timed out example](gallery/index.html#role=customer&id=C13&states=C13&focus=1) offers **Edit request** or **Try again**.
+
 **Compare and book**
+
+On C14, compare the pickup time, help, price and time left for each driver. Select Adil and use **View offer** on his card. C15 shows the breakdown and C16 keeps his total. Toggle **Revised price** to compare ₹920 with ₹970. Accept the new amount to see Adil and ₹970 on C17. Try [First offer expired](gallery/index.html#role=customer&id=C14&states=C14&focus=1) to check that an expired price remains visible while other offers stay available.
 
 [C14 Compare quotes](gallery/index.html#role=customer&id=C14&focus=1) · [C15 Quote detail](gallery/index.html#role=customer&id=C15&focus=1) · [C16 Final confirmation](gallery/index.html#role=customer&id=C16&focus=1) · [C17 Driver assigned](gallery/index.html#role=customer&id=C17&focus=1)
 
@@ -118,6 +128,10 @@ On C09, search by driver, vehicle or body type. Try **Zahid** or **open pickup**
 [S04 Sign-in return](gallery/index.html#role=customer&id=S04&focus=1) · [S06 Account help](gallery/index.html#role=customer&id=S06&focus=1) · [S07 Provider recovery](gallery/index.html#role=customer&id=S07&focus=1) · [S10 Access restricted](gallery/index.html#role=customer&id=S10&focus=1) · [S11 Session expired](gallery/index.html#role=customer&id=S11&focus=1)
 
 ### Driver
+
+**D40 expiry test** · In Try flow with approved Imran, open **Account → Vehicle and documents → Simulate expiry**. D11 blocks new work. Select **Update insurance → Submit replacement**. A09 shows the new date. After all four checks and approval, D11 opens offline. The standalone D40 gallery card remains a visual example.
+
+Start at D01. Confirm the sample contact on D02 and check DEMO 17 on D03. From D04, open each sample on D05, preview it on D06 and save it. Review the four files and vehicle summary on D07 before submitting to D08. Continue in **Try flow** for the reviewer decision. In **Admin review**, open a file and request a clearer image. D09 retains the other three samples. After resubmission, check all four files to enable approval. D10 opens Work offline. Visit **Account → Vehicle and documents** for D40 and **Admin review → Review history** for A11.
 
 **Welcome and sign-in**
 
@@ -184,6 +198,8 @@ On C09, search by driver, vehicle or body type. Try **Zahid** or **open pickup**
 [S04 Sign-in return](gallery/index.html#role=driver&id=S04&focus=1) · [S06 Account help](gallery/index.html#role=driver&id=S06&focus=1) · [S07 Provider recovery](gallery/index.html#role=driver&id=S07&focus=1) · [S10 Access restricted](gallery/index.html#role=driver&id=S10&focus=1) · [S11 Session expired](gallery/index.html#role=driver&id=S11&focus=1)
 
 ### Admin
+
+In **Try flow**, open **Admin review** after submitting the application there. A07 and A08 share one screen. Open each file in A09 to check its version and date. A10 enables approval after all four checks if the dated files are current. A11 shows previous submissions and decisions. A gallery submission stays in the gallery.
 
 **Admin access**
 

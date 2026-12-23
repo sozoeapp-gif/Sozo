@@ -166,7 +166,7 @@ const related={S05:'S14',C10:'D20',C11:'D22',C12:'D26',C13:'D27',C14:'D24',C17:'
 const nextPage={
  S01:'S02',S02:'S03',S03:'S04',S04:'S05',S06:'S03',S07:'S02',S08:'S09',S09:'A01',S10:'S21',S11:'S02',S12:'S13',S15:'S14',S16:'S17',S17:'S16',S18:'S16',S19:'S16',S20:'S02',S21:'S22',S22:'S23',S23:'S22',
  C01:'C02',C02:'C03',C03:'C04',C04:'C05',C05:'C06',C06:'C07',C07:'C08',C08:'C10',C09:'C08',C10:'C12',C11:'C12',C12:'C13',C13:'C14',C14:'C15',C15:'C16',C16:'C17',C17:'C18',C18:'C19',C19:'C20',C20:'C21',C21:'C22',C22:'C23',C23:'C24',C24:'C25',C25:'C26',C26:'C27',C27:'C28',C28:'C19',C29:'C13',C30:'C27',C31:'C07',C32:'S23',
- D01:'D04',D02:'D03',D03:'D04',D04:'D05',D05:'D06',D06:'D04',D07:'D08',D08:'D10',D09:'D05',D10:'D11',D11:'D22',D12:'D13',D13:'D14',D14:'D12',D15:'D12',D16:'D17',D17:'D18',D18:'D19',D19:'D20',D20:'D26',D21:'D20',D22:'D23',D23:'D24',D24:'D25',D25:'D29',D26:'D27',D27:'D25',D28:'D29',D29:'D30',D30:'D31',D31:'D32',D32:'D33',D33:'D34',D34:'D36',D35:'S23',D36:'D37',D37:'D39',D38:'D39',D39:'D38',D40:'D05',
+ D01:'D02',D02:'D03',D03:'D04',D04:'D05',D05:'D06',D06:'D04',D07:'D08',D08:'D10',D09:'D05',D10:'D11',D11:'D22',D12:'D13',D13:'D14',D14:'D12',D15:'D12',D16:'D17',D17:'D18',D18:'D19',D19:'D20',D20:'D26',D21:'D20',D22:'D23',D23:'D24',D24:'D25',D25:'D29',D26:'D27',D27:'D25',D28:'D29',D29:'D30',D30:'D31',D31:'D32',D32:'D33',D33:'D34',D34:'D36',D35:'S23',D36:'D37',D37:'D39',D38:'D39',D39:'D38',D40:'D05',
  A01:'A07',A02:'A22',A03:'A04',A04:'A18',A05:'A06',A06:'A08',A07:'A08',A08:'A09',A09:'A08',A10:'A11',A11:'A09',A12:'A13',A13:'A14',A14:'A13',A15:'A16',A16:'A13',A17:'A18',A18:'A21',A19:'A18',A20:'A21',A21:'A22',A22:'A21',A23:'A24',A24:'A25',A25:'A24',A26:'A23',A27:'A28',A28:'A34',A29:'A34',A30:'A34',A31:'A34',A32:'A34',A33:'A34',A34:'A27',A35:'A36',A36:'A35'
 }
 for(const [id,name] of Object.entries(names)){
@@ -176,17 +176,24 @@ for(const [id,name] of Object.entries(names)){
 }
 const homeId=r=>r==='driver'?'D11':r==='admin'?'A01':'C01'
 function previousScreen(id,r){
+ if(reviewedQuote&&id==='C16')return 'C15'
+ if(sentReview?.carrier&&(id==='C15'||id==='C16'&&!states.C16))return 'C13'
+ if(id==='C30'&&cancelFromWait)return 'C13'
  if(id==='C12'&&galleryRequestId)return 'C10'
  if(id==='C10')return 'C08'
- const overrides={S03:'S02',S05:'S03',S06:'S02',S10:r==='admin'?'S08':'S02',S11:r==='admin'?'S08':'S02',S12:homeId(r),S15:'S14',S16:'S14',S18:'S16',S19:'S16',S20:'S14',S21:'S14',C09:'C08',C10:'C08',C11:'C01',C27:'C01',C29:'C28',C30:'C28',C31:'C28',C32:'C24',D01:'S05',D07:'D04',D10:'D08',D15:'D12',D17:'D16',D22:'D11',D26:'D20',D29:'D28',D35:'D32',D36:'D34',D40:'S14',A07:'A01',A10:'A08',A11:'A08',A19:'A18',A25:'A24'}
+ const overrides={S03:'S02',S04:'S03',S05:'S03',S06:'S02',S10:r==='admin'?'S08':'S02',S11:r==='admin'?'S08':'S02',S12:homeId(r),S15:'S14',S16:'S14',S18:'S16',S19:'S16',S20:'S14',S21:'S14',C09:'C08',C10:'C08',C11:'C01',C27:'C01',C29:'C28',C30:'C28',C31:'C28',C32:'C24',D01:'S05',D07:'D04',D10:'D08',D15:'D12',D17:'D16',D22:'D11',D26:'D20',D29:'D28',D35:'D32',D36:'D34',D40:'S14',A07:'A01',A10:'A08',A11:'A08',A19:'A18',A25:'A24'}
  if(overrides[id])return overrides[id]
  const group=sections[r].find(([,s])=>s.split(' ').includes(id))?.[1].split(' ')||[]
  const prior=group[group.indexOf(id)-1]
  return prior||Object.keys(nextPage).find(key=>nextPage[key]===id&&key[0]===id[0])||homeId(r)
 }
 function destination(id,r){
+ if(id==='C14'&&!galleryOffers().selected)return 'C13'
+ if(id==='C13')return waitingDestination()
+ if(id==='C12')return reviewDestination(galleryReview(),galleryRequestId)
+ if(id==='C11')return postDestination(galleryPost())
  if(id==='C10'&&(states.C10||!galleryListing()))return 'C08'
- if(id==='S03')return 'S05'
+ if(id==='S03')return 'S04'
  if(id==='S05')return r==='driver'?'D01':'C01'
  if(id==='S13')return r==='driver'?'D26':'C28'
  if(id==='S11'&&r==='admin')return 'S08'

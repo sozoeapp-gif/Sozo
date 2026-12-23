@@ -35,7 +35,7 @@ function timingScreen(){
   div('sheet stack scroller',sheetBody)+
   div('foot','<div class="timeSummary flex" role="status"></div><button type="submit" class="action"></button>')+'</form>'
 }
-function bindTiming(form,booking,initial,action,back,accept,later=initial!=null){
+function bindTiming(form,booking,initial,action,back,accept,later=initial!=null,changed=()=>{}){
  const get=selector=>form.querySelector(selector)
  const fields=form.elements,confirm=get('.action'),status=get('[role=status]')
  const dayStrip=get('.dayStrip'),grid=get('.windowGrid')
@@ -101,6 +101,7 @@ function bindTiming(form,booking,initial,action,back,accept,later=initial!=null)
   render()
   if(input.name==='day')get('[name=day]:checked').focus({preventScroll:true})
  }
+ form.addEventListener('change',()=>changed({start,later:fields.when.value==='later'}))
  form.onsubmit=e=>{
   e.preventDefault()
   if(fields.when.value==='now')return accept(null)
@@ -126,7 +127,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPic
 
 const galleryTiming={slot:null,origin:'C06'}
 function timingDestination(){
- return ['C01','C11','C29'].includes(galleryTiming.origin)?galleryTiming.origin:'C08'
+ return ['C01','C11','C12','C29'].includes(galleryTiming.origin)?galleryTiming.origin:'C08'
 }
 function connectGalleryTiming(form){
  const booking={...galleryLoad,...galleryVehicle,from:galleryPickup.point?.name||'Mill Lane',to:galleryDelivery.to}

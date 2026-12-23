@@ -80,7 +80,7 @@
 .deliveryScreen [hidden],.deliveryScreen .dropMatches:empty,.deliveryScreen [role=alert]:empty{display:none}
 .deliveryScreen .field{width:100%;cursor:text;font-size:16px}
 :is(.deliveryScreen,.vehicleScreen) .offer{cursor:pointer}
-:is(.deliveryScreen,.vehicleScreen) .radio{appearance:none;margin:0;padding:0}
+:is(.deliveryScreen,.vehicleScreen) .radio,.app [name="cancelReason"]{appearance:none;margin:0;padding:0}
 .deliveryScreen .dropMatches{margin-top:-12px}
 .deliveryScreen .dropMatches button:hover{background:var(--mist)}
 .deliveryScreen [role=alert]{color:#9d3012;font-size:14px;margin-top:-10px}
@@ -340,6 +340,66 @@
 .app .listingDetail .miniMap{height:clamp(130px,19cqh,165px)}
 .app .listingDetail .price{font-size:inherit}
 .app .listingDetail .pricebar .price{font-size:22px}
+.app.listingPage .listingDetail{padding-block:0 10px;gap:12px}
+.app.listingPage .listingDetail h1,.app .postSummary h1{margin:0}
+.app.listingPage .listingDriver .car{width:30%;max-width:112px}
+.app.listingPage .panel:has(.miniMap){flex:1 0 auto}
+.app.listingPage .miniMap{flex:1 0 144px;min-height:144px}
+.app.listingPage .listingDetail>.prices{flex:0 0 auto}
+.app.listingPage .listingDetail:not(:has(.miniMap))>.prices{display:flex;flex-direction:column;flex:1 0 auto}
+.app.listingPage .listingDetail:not(:has(.miniMap))>.prices .pair{flex:1 0 auto}
+.app .postSummary{gap:14px;overflow-wrap:anywhere;padding-block:0 10px}
+.app .postSummary>*{flex-shrink:0}
+.app .postIntro{display:flex;align-items:center;gap:14px;padding:14px;background:var(--mist);border-radius:16px}
+.app .postIntro .illustration{width:28%;height:auto}
+.app .postIntro small{margin-top:4px}
+.app .postSummary .tools{display:flex;flex-direction:column;flex:1 0 auto}
+.app .postSummary .tool{flex:1 0 auto;min-height:70px;padding-block:12px}
+.app .postSummary .tool .grow{min-width:0}
+.app .postSummary .plain{min-height:44px}
+.app .reviewSummary{gap:12px;padding-block:0 10px;overflow-wrap:anywhere}
+.app .reviewSummary h1{margin:0}
+.app .reviewSummary>*{flex-shrink:0}
+.app .reviewSummary .listingDriver .car{width:22%}
+.app .reviewSummary .tools{display:flex;flex:1 0 auto;flex-direction:column}
+.app .reviewSummary .tool{flex:1 0 auto;min-height:64px;padding-block:10px}
+.app .reviewSummary .tool .grow{min-width:0}
+.app .reviewSummary .tool .icon:last-child{width:18px;color:var(--accent)}
+.app .reviewSummary .tool:hover{background:var(--mist)}
+.app.reviewPage .foot{gap:10px}
+.app .reviewPayment{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:var(--accent)}
+.app .reviewPayment .icon{width:17px;height:17px}
+.app .waitSummary>*{flex-shrink:0}
+.app .waitSummary .panel{overflow-wrap:anywhere}
+.app .waitTime{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.app .waitTime span{font-variant-numeric:tabular-nums}
+.app.waitingPage .foot{gap:10px}
+.app.waitingPage .foot .action.cancelRequest{color:#902a26;background:none;box-shadow:inset 0 0 0 1px #d7aba8}
+.app.waitingPage .foot .action.reviseRequest{color:var(--ink);background:var(--mist)}
+.app.quotePage .task>*{flex-shrink:0}
+.app.quotePage .task{overflow-wrap:anywhere}
+.quoteCard{border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.quoteCard.chosenQuote{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.app .quoteCard .quoteSelect{display:grid;width:100%;gap:12px;background:none;padding:0;border-radius:0}
+.quoteDriver{gap:12px}
+.quoteDriver .car{width:25%;max-width:84px}
+.quoteDriver .price{font-size:21px;white-space:nowrap}
+.quoteDriver small{margin-top:3px}
+.quoteService{display:grid;gap:6px;padding-block:10px;border-top:1px solid var(--line)}
+.quoteService small,.quoteClock{display:flex;align-items:center;gap:8px}
+.quoteService .icon{width:17px;height:17px;color:var(--accent)}
+.quoteClock{font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.app .quoteCard button.action{width:auto;min-height:44px;font-size:15px;padding-inline:16px}
+.expiredQuote .quoteClock{color:#902a26;font-weight:600}
+.app .expiredQuote .quoteSelect:disabled{opacity:1;cursor:default}
+.app.expiredQuote .action:disabled{opacity:.45;cursor:default}
+.quotePage:has(.quoteCard:not(.expiredQuote)) .quoteRetry{display:none}
+@container(max-height:720px){
+ .app .postSummary,.app.listingPage .listingDetail{gap:8px}
+ .app .postSummary .tool{padding-block:8px;min-height:56px}
+ .app .postIntro{padding:10px}
+ .app .postIntro .illustration{width:21%}
+}
 .app .documentPreview .docArt{height:145px}
 .app .orderBlock{padding:16px;border:1px solid var(--line);border-radius:20px}
 .app .miniMap,.app .liveMap{position:relative;border-radius:14px;overflow:hidden;height:clamp(100px,18cqh,180px)}
@@ -484,3 +544,12 @@
 .app.welcome button.action.light{font-size:20px}
 .app.login .sheet{flex:1 0 auto}
 .app .head .backBtn:hover{background:#9ba5b32b}
+
+.profileEntry input.field{width:100%;min-width:0;font:inherit;cursor:text}
+.profileEntry [role=alert]{color:#9b3030}
+
+.driverSetup input.field{width:100%;min-width:0;font:inherit;cursor:text}
+.driverSetup .labeled{min-width:0;flex:1 1 auto}
+.driverSetup .task>.labeled{flex:none}
+.driverSetup [role=alert]{color:#9b3030}
+.driverSetup .row{text-align:left;width:100%}

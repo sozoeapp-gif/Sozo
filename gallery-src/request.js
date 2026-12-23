@@ -28,6 +28,66 @@ function requestDetails(s){
  return {carrier,primary,matches,loading,unloading,total,cargo,time}
 }
 
+function postMissing(s){
+ const load=loadValues(s)
+ return {
+  C02:!s.from||s.from.trim().length<3,
+  C04:!s.to||s.to.trim().length<3||addressKey(s.from||'')===addressKey(s.to),
+  C05:!!(s.review||s.loadDraft)||!Object.values(load).every(n=>Number.isFinite(+n)&&+n>0)||
+   !Number.isSafeInteger(+load.quantity)||load.weight>750,
+  C06:!!s.vehicleDraft||!compatibleVehicles(s,s).length,
+  C07:!validPickup(s.slot)
+ }
+}
+function postDestination(s,missing=postMissing(s)){
+ return Object.keys(missing).find(key=>missing[key])||'C12'
+}
+function postLoad(s,go=jump){
+ const missing=postMissing(s),to=postDestination(s,missing)
+ const row=(id,i,label,note)=>tool(i,label,missing[id]?'Add details':note,id,go)
+ const help=carrierResults(s,{}).help
+ const vehicle=vehicleTypes[s.vehicleType]?.name||'Help me choose'
+ const items=row('C02','pin','Pickup',bookingText(s.from))+
+  row('C04','route','Drop-off',bookingText(s.to))+
+  row('C05','box','Load details',bookingText(requestDetails(s).cargo+' · '+boxSize(s)))+
+  row('C06','truck','Vehicle and help',vehicle+' · '+(s.bodyType||'Covered')+' · '+help)+
+  row('C07','time','Pickup time',pickupLabel(s.slot))
+ return app(div('head flex',go('C01',icon('back'),'backBtn','Back'))+
+  div('scroller pad stack task postSummary',title('Post a load')+
+   div('postIntro',art()+split('Get quotes from drivers','Compare prices before choosing a driver.'))+
+   div('tools',items)+go('C08','Choose a carrier instead','plain'))+
+  div('foot',go(to,to==='C12'?'Review request':'Add details','action')),'postPage')
+}
+function reviewDestination(s,id){
+ const next=postDestination(s)
+ if(next!=='C12')return next
+ return id&&!matchingListings(s).includes(id)?'C08':'C13'
+}
+function reviewRequest(s,id,go=jump,sent=false){
+ const driver=demoCarriers[id],{total,cargo,loading,unloading,time}=requestDetails(s)
+ const next=reviewDestination(s,id)
+ const missing=postMissing(s)
+ const row=(key,mark,label,value)=>go(key,icon(mark)+split(label,missing[key]?'Add details':bookingText(value))+icon('edit'),'tool')
+ const delivery=s.delivery||{}
+ const receiver=delivery.other?delivery.name+' · ending in '+String(delivery.phone).slice(-3):'I’ll receive it'
+ const vehicle=driver?.vehicle||vehicleTypes[s.vehicleType]?.name||'Help me choose'
+ const body=id&&next!=='C08'?listingBody(s,id):s.bodyType||'Covered'
+ const help=loading?(unloading?'1 helper at each end':'Loading only'):unloading?'Unloading only':'No helpers'
+ const rows=row('C02','pin','Pickup',[s.from,s.pickupPoint?.note].filter(Boolean).join(' · '))+
+  row('C04','route','Drop-off',[s.to,delivery.landmark,receiver].filter(Boolean).join(' · '))+
+  row('C05','box','Load details',cargo+' · '+boxSize(s))+
+  row('C06','truck','Vehicle and help',[vehicle,body,help,accessText(s),s.stackable?'Can stack':'Do not stack',s.accessNote].filter(Boolean).join(' · '))+
+  row('C07','time','Pickup time',time)
+ const source=driver?div('listingDriver',vehicleArt(driver.type)+split(driver.name,driver.vehicle)+tag('Selected carrier')):
+  pair(tag('Open request'),small('No driver selected'))
+ const issue=next==='C08'?'This vehicle no longer fits your request. Choose another carrier.':
+  next!=='C13'?'Complete the missing details before sending.':''
+ const estimate=issue?div('notice',issue):driver?cashTotal('Estimated total',total(id)):small('Compare driver quotes before choosing a carrier.')
+ const action=issue?(next==='C08'?'Choose a carrier':'Add details'):sent?'View request':driver?'Send request to '+driver.name:'Request quotes'
+ return app(div('head flex',go(driver?'C10':'C11',icon('back'),'backBtn','Back'))+
+  div('scroller pad stack task reviewSummary',title('Review request')+source+div('tools',rows)+estimate)+
+  div('foot stack',div('reviewPayment',icon('shield')+'No payment yet')+go(next,action,'action')),'reviewPage')
+}
 function customerRequest({root,s,screen,btn,visit,save,clean}){
  const {carrier,matches,loading,unloading,total,cargo,time}=requestDetails(s)
  const open=s.mode==='open'
@@ -53,11 +113,6 @@ function customerRequest({root,s,screen,btn,visit,save,clean}){
  }
  const header=(backTo)=>div('head pair',btn(icon('back')+'Back',()=>visit(backTo),'return')+logo)
  const page=(heading,body,actions,backTo='home')=>app(header(backTo)+content(title(heading)+body+'<div role="alert"></div>')+div('foot stack',actions),'requestPage')
- const choiceRow=(id,amount,handler)=> {
-  const v=demoCarriers[id]
-  return btn(vehicleArt(v.type)+split(v.vehicle,v.name+' · '+(s.slot?'Scheduled':v.minutes+' min'))+price(amount)+icon('right'),handler,'tool bid')
-   .replace('<button','<button aria-label="'+v.name+' · '+v.vehicle+' · ₹'+amount+'"')
- }
  const openInstead=btn('Post this load for quotes',()=>save({mode:'open',carrier:null},'post'),'plain')
  const editLoad=()=>save({loadReturn:form},'load')
  const editVehicle=()=>s.loadDraft?editLoad():save({vehicleReturn:form},'vehicle')
@@ -74,7 +129,23 @@ function customerRequest({root,s,screen,btn,visit,save,clean}){
   if(!validPickup(s.slot))return editTime()
   save({from,to,quantity,weight,carrier:null},open?'requestReview':'carriers')
  }
- if(screen==='route'||screen==='post'){
+ if(screen==='post'){
+  const actions={
+   C01:()=>visit('home'),
+   C02:()=>save({pickupReturn:'post',pickupDraft:s.pickupDraft||{query:s.from,point:s.pickupPoint,recent:s.pickupRecent}},'pickupSearch'),
+   C04:()=>save({deliveryReturn:'post'},'delivery'),
+   C05:editLoad,C06:editVehicle,C07:editTime,
+   C08:()=>save({mode:'direct',carrier:null},'route'),
+   C12:()=>{
+    const next=postDestination(s)
+    if(next==='C12')submit()
+    else actions[next]()
+   }
+  }
+  return postLoad(s,(id,label,cls,aria)=>btn(label,actions[id],cls)
+   .replace('<button',aria?'<button aria-label="'+aria+'"':'<button'))
+ }
+ if(screen==='route'){
   const searchPickup=btn(icon('search')+'Search',()=>save({pickupReturn:form,pickupDraft:s.pickupDraft||{query:s.from,point:s.pickupPoint,recent:s.pickupRecent}},'pickupSearch'),'pickAddress')
   const editDelivery=btn(icon('user')+'Receiver',()=>save({deliveryReturn:form},'delivery'),'pickAddress')
   const fields=div('stops stack',div('pickupEntry',input('from','Pickup',s.from,'maxlength="60"')+searchPickup)+
@@ -86,41 +157,64 @@ function customerRequest({root,s,screen,btn,visit,save,clean}){
   const handling=btn(icon('truck')+split('Vehicle and help',preference+' · '+bodyType)+icon('right'),editVehicle,'tool')
   const timing=btn(icon('time')+split('Pickup time',clean(time))+icon('right'),editTime,'tool')
   const service=div('stack assistance',helper('loading','Loading help · ₹150',loading)+helper('unloading','Unloading help · ₹100',unloading))
-  const other=open?btn('Choose a carrier instead',()=>save({mode:'direct'},'route'),'plain'):openInstead
-  return page(open?'Post a load':'Find a carrier',
-   small(open?'Ask drivers for quotes. Choose who takes the load after they reply.':'Compare vehicles for your route. Drivers confirm fit and access.')+
-   fields+load+handling+service+timing+other,btn(s.loadDraft?'Finish load details':open?'Review request':'See carriers',submit))
+  return page('Find a carrier',
+   small('Compare vehicles for your route. Drivers confirm fit and access.')+
+   fields+load+handling+service+timing+openInstead,btn(s.loadDraft?'Finish load details':'See carriers',submit))
  }
- const costs=amount=>div('panel stack',lines(['Transport',price(amount-loading-unloading)],['Loading',price(loading)],['Unloading',price(unloading)])+rule+cashTotal('Total',amount))
- const vehicle=id=>div('vehicle flex',vehicleArt(demoCarriers[id].type)+split(demoCarriers[id].name,demoCarriers[id].vehicle+' · '+listingBody(s,id)))
  if(screen==='requestReview'){
+  let sending=false
   const send=()=>{
-   if(!validPickup(s.slot))return editTime()
+   if(sending)return
+   const next=reviewDestination(s,s.carrier)
+   if(next!=='C13')return actions[next]()
+   sending=true
    const event=open?'Posted a load for quotes':'Sent request to '+carrier.name
-   save({step:'request',fee:open?null:total(s.carrier),log:['Customer · '+event,...s.log]},'booking')
+   save({step:'request',requestedAt:Date.now(),fee:open?null:total(s.carrier),log:['Customer · '+event,...s.log]},'booking')
   }
-  const receiver=s.delivery?.other?clean(s.delivery.name)+' · ending in '+clean(s.delivery.phone.slice(-3)):'I’ll receive it'
-  return page('Review request',tag(open?'Open request':'Selected carrier')+summary+
-   split(receiver,clean(s.delivery?.landmark||''))+
-   btn('Edit delivery details',()=>visit(form),'plain')+
-   (open?small('Drivers will send their prices. No carrier has been chosen.'):vehicle(s.carrier)+cashTotal('Estimated total',total(s.carrier)))+
-   small('No payment now. Confirm the final quote before booking.'),
-   btn(open?'Request quotes':'Send request to '+carrier.name,send),open?'post':'listing')
+  const actions={
+   C02:()=>save({pickupReturn:screen,pickupDraft:{query:s.from,point:s.pickupPoint,recent:s.pickupRecent}},'pickupSearch'),
+   C04:()=>save({deliveryReturn:screen},'delivery'),
+   C05:()=>save({loadReturn:screen},'load'),
+   C06:()=>save({vehicleReturn:screen},'vehicle'),
+   C07:()=>save({timeReturn:screen},'timing'),
+   C08:()=>save({carrier:null},'carriers'),
+   C10:()=>visit(reviewDestination(s,s.carrier)==='C08'?'carriers':'listing'),
+   C11:()=>visit('post'),C13:send
+  }
+  return reviewRequest(s,open?null:s.carrier,(key,label,cls,aria)=>btn(label,actions[key],cls)
+   .replace('<button',aria?'<button aria-label="'+aria+'"':'<button'))
  }
+ const offers=(s.offers||[]).filter(o=>!s.declined?.includes(o.id)&&(o.id!=='mini'||eligibleForPickup(s)))
+ const selected=offers.find(o=>o.id===s.choice)
+ const closeOffers=()=>save({step:'closed',log:['Customer · Declined quotes',...s.log]},'booking')
+ const backButton=to=>btn(icon('back'),()=>visit(to),'backBtn').replace('<button','<button aria-label="Back"')
  if(screen==='quotes'){
-  return page('Compare quotes',summary+small('Prices include the help you selected.')+
-   matches.map((id,i)=>choiceRow(id,i?total(id):s.fee,()=>save({choice:id},'confirmCarrier'))).join(''),
-   btn(matches.length===1?'Decline quote':matches.length===2?'Decline both quotes':'Decline all quotes',()=>save({step:'closed',log:['Customer · Declined quotes',...s.log]},'booking'),'plain'))
+  const go=(id,label,cls,disabled)=>btn(label,()=>{
+   if(id!=='view')return save({choice:id},'quotes')
+   const current=selected||offers.find(o=>quoteAvailable(o))
+   if(!quoteAvailable(current))return visit('quotes')
+   save({choice:current.id},'offerDetail')
+  },cls,disabled)
+  return compareOffers(s,offers,s.choice,go,backButton('home'),
+   btn(offers.length===1?'Decline quote':'Decline all quotes',closeOffers,'plain')+btn('Cancel request',()=>save({step:'cancel',resume:'offer',initiator:'Customer'},'booking'),'plain'))
+ }
+ if(screen==='offerDetail'){
+  if(!selected)return page('Offer unavailable',small('Choose another offer.'),btn('Compare quotes',()=>visit('quotes')),'quotes')
+  const decline=()=>offers.length===1?closeOffers():save({declined:[...(s.declined||[]),s.choice],choice:null},'quotes')
+  return offerDetail(s,selected,backButton('quotes'),btn('Decline quote',decline,'plain'),
+   btn('Review booking',()=>visit(quoteAvailable(selected)?'confirmCarrier':'quotes'),'action',!quoteAvailable(selected)))
  }
  if(screen==='confirmCarrier'){
   const id=open?s.choice:s.carrier
-  const amount=open&&id!==matches[0]?total(id):s.fee
-  const confirm=()=>save({carrier:id,fee:amount,step:'booked',log:['Customer · Confirmed '+demoCarriers[id].name+' at ₹'+amount,...s.log]},'booking')
-  const decline=()=>save({step:'closed',log:['Customer · Declined quote',...s.log]},'booking')
-  return page('Confirm booking',vehicle(id)+summary+
-   (amount!==total(id)?hint('doc','Extra distance · ₹50 more than the ₹'+total(id)+' estimate.'):'')+
-   costs(amount)+small('Pay the driver in cash at delivery.')+
-   (open?'':btn('Decline quote',decline,'plain')),
-   btn('Confirm booking · ₹'+amount,confirm),open?'quotes':'home')
+  const offer=open?selected:offers.find(o=>o.id===id)
+  if(id==='mini'&&!eligibleForPickup(s))return page('Driver unavailable',summary,open?btn('Compare quotes',()=>visit('quotes')):btn('Close request',closeOffers),'home')
+  if(!currentOffer(s,offer))return page('Offer expired',summary,open?btn('Compare quotes',()=>visit('quotes')):btn('Close request',closeOffers),'home')
+  const confirm=()=>{
+   if((id==='mini'&&!eligibleForPickup(s))||!currentOffer(s,offer))return visit('confirmCarrier')
+   save({carrier:id,fee:offer.amount,acceptedOffer:offer,offers:[],step:'booked',
+    log:['Customer · Confirmed '+demoCarriers[id].name+' at ₹'+offer.amount,...s.log]},'booking')
+  }
+  const decline=()=>open&&offers.length>1?save({declined:[...(s.declined||[]),id],choice:null},'quotes'):closeOffers()
+  return confirmOffer(s,offer,backButton(open?'offerDetail':'home'),btn('Decline quote',decline,'plain'),btn(confirmLabel(offer),confirm))
  }
 }

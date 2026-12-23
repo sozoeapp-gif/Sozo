@@ -21,21 +21,32 @@ with sync_playwright() as pw:
                     raise
         def shot(label):
             if w==390:p.screenshot(path='design/review/'+label+'.png')
-        tap('Get started','G Continue with Google','Customer','Pickup location')
+        tap('Get started','G Continue with Google','AK Aarif Khan aarif@example.com','Continue','Pickup location')
         p.get_by_role('searchbox',name='Search pickup').fill('Market Lane')
         tap('Switch role','Driver','Switch role','Customer','Pickup location')
         tap('Confirm on map','Use this pickup','Continue','Continue','Choose pickup time','Find carriers','Back')
         assert p.input_value('#demo-from')=='Market Lane'
-        tap('See carriers','View details','Request booking','Send request to Imran','Continue as Driver','Continue setup')
-        assert button('Submit for review').is_disabled()
+        tap('See carriers','View details','Request booking')
+        review=p.locator('.journey .reviewPage')
+        assert 'Selected carrier' in review.inner_text() and 'No payment yet' in review.inner_text()
+        review.get_by_role('button',name='Pickup time',exact=False).click()
+        tap('Save pickup time','Send request to Imran','Continue as Driver','Continue setup')
+        p.get_by_label('Confirm sample contact').check()
+        tap('Continue','Continue')
+        assert button('Review application').is_disabled()
         shot('documents')
-        tap('Driving licence Add','Vehicle registration Add','Insurance Add','Vehicle photo Add','Submit for review')
+        for name in ['Driving licence','Vehicle registration','Insurance','Vehicle photo']:
+            tap(name+' Add','Use sample photo','Use this file')
+        tap('Review application','Submit application')
         assert button('Accept at ₹700').count()==0
         tap('Review as admin')
         shot('approval')
-        tap('Request clearer registration','Continue as Driver','Replace file')
+        tap('Vehicle registration Review','Request clearer image','Continue as Driver','Replace file')
         assert p.get_by_text('Retained',exact=True).count()==3
-        tap('Vehicle registration Add','Resubmit','Review as admin','Approve driver','Continue as Driver','Open Work','Go online')
+        tap('Vehicle registration Add','Use sample photo','Use this file','Resubmit','Review as admin')
+        for name in ['Driving licence','Vehicle registration','Insurance','Vehicle photo']:
+            tap(name+' Review','Mark checked')
+        tap('Approve driver','Continue as Driver','Open Work','Go online')
         shot('online')
         tap('New job request ₹700','Accept at ₹700','Continue as Customer','Confirm booking · ₹700','Continue as Driver','‹ Home')
         assert button('Go offline').count()==0

@@ -413,12 +413,8 @@ const preview=screenView(id,v,role)
 if(preview)return preview
 switch(id){
 case 'S01':return app(div('pad stack scroller',logo+div('grow','')+div('',title(role==='driver'?'Drive with Sozo':v?'Move your goods':'Send a load')+jump('S02','Get started'+icon('arrow'),'action light'))),'welcome'+(v?' day':''))
-case 'S02':return app(div('detail',div('head flex',jump('back',icon('back'),'backBtn','Back')+logo)+div('sheet stack',title('Welcome to Sozo')+'<p>Sign in or create an account.</p>'+jump('S03','<b>G</b> Continue with Google','google')+div('terms','By continuing, you agree to our<br><u>Terms of Service</u> and <u>Privacy Policy</u>'))),'login')
-case 'C16':return page(v?'Quote updated':'Confirm booking',div('panel',route)+div('flex selected',van()+div('grow',h('Mini truck')+small('Imran · 8 min to pickup')))+div('terms-row',icon('box')+job+' · Covered')+div('prices',rates+(v?pair('Waiting',price('50')):''))+div('panel',div('terms-row',icon('user')+'1 helper at each end')+small('Loading at pickup and unloading at drop-off'))+pair('Sender pays · Cash','<u>Terms</u>')+(v?small('Previous total ₹700 · Extra waiting needs approval'):'')+div('pricebar',h('Total')+price(v?'750':'700')),v?'Accept ₹750 and confirm':'Confirm booking',false,'summary')
 case 'C19':return app(div('detail',map(v?'stale':'track')+sheet(title(v?'Location paused':'On the way')+row('time',v?'Last update at 10:42':'12 min remaining',v?tag('Stale','amber'):small('Updated 10:42'))+timeline+row('user',h('Imran')+small(truck),div('call',icon('phone')))+div('green','Get help'))),'mapview tracking')
 case 'C22':return page('Pay ₹700',div('flex selected',div('grow',h('J017')+small(routeLine))+van())+h('Payment method')+choice(icon('cash')+div('grow','Cash'),true)+choice(icon('card')+div('grow','UPI'))+div('notice',icon('user')+'Pay the driver directly')+small('Confirm the payment after you’ve paid Imran.'),'Continue',false,'pay')
-case 'D01':return app(head('')+div('scroller',div('photo driver','')+div('pad stack setup',title('Driver setup')+small('Complete these steps to start taking jobs.')+review('user','Personal details','Complete')+review('truck','Vehicle','Complete')+review('doc','Documents','In progress','amber')+review('list','Review','Locked','neutral')))+div('foot',cta('Continue setup')))
-case 'D04':return page('',art(true)+title('Your documents')+small('Add clear photos of all four items.')+pair(div('grow','<div class="progress" style="--pct:25%"></div>'),small('1 of 4'))+review('card','Driving licence','Uploaded')+review('doc','Vehicle registration','Needs attention','amber')+review('list','Insurance','Missing','neutral')+review('truck','Vehicle photo','Missing','neutral'),'Continue when complete',true,'docs')
 case 'D08':return page('Application in review',art(true)+tag('Under review','amber')+h('Documents submitted')+small('We’ll notify you when the review is complete.')+row('doc','View application')+row('user','Get help'))
 case 'D09':return page('One file needs a fix',art(true)+h('Vehicle registration')+'<p>The plate number is blurred. Upload a clearer photo.</p>'+row('doc','Replace file')+small('Your other three documents are approved.'),'Resubmit',true)
 case 'D10':return page('You’re approved',div('photo driver','')+tag('Verified')+h('Welcome, Imran')+row('truck',truck,'')+small('You can go online when you’re ready to take jobs.'),'Open Work')
@@ -429,6 +425,8 @@ case 'D38':return app(dockHead()+content(title('Earnings')+div('options','<b>Tod
 }}
 
 const records={
+C14:['Compare quotes','Compare the price, arrival and included help.','First offer expired'],
+C11:['Post a load','Get quotes from drivers.','Missing load'],
 C10:['Listing detail','Check the route, vehicle and estimated price.','Listing closed'],
 S01:['Welcome','First visit · Choose the artwork.','Day artwork'],S02:['Google sign-in','One entry for new and returning users.'],C01:['Customer home','Start with a route or post a load.','Active booking'],
 C03:['Confirm pickup','Check the landmark below the pin.'],C05:['Load details','Record the largest individual carton.','Unknown weight'],C08:['Choose a carrier','Compare arrival, vehicle and handling.','No matches'],
@@ -522,11 +520,110 @@ groupIndex=sections[role].findIndex(([,s])=>s.includes(active))
 $('#mobile').innerHTML='<select aria-label="Section" id="section">'+sections[role].map(([name],i)=>'<option '+(i===groupIndex?'selected':'')+'>'+name+'</option>').join('')+'</select>'+prev+'<span>'+(pos+1)+' / '+list.length+'</span>'+next+ctl('open',icon('zoom'),'Focus current screen')
 document.querySelectorAll('main article,main section').forEach(e=>e.classList.toggle('current',e.dataset.id===active||!!e.querySelector('#frame-'+active)))
 }
+let signInTimer
 function inspect(id,origin){
+ clearTimeout(signInTimer)
+ if(driverStages.includes(id)){
+  galleryDriver.profiles={Driver:galleryProfiles.driver}
+  const device=$('#frame-'+id+' .device')
+  if(device){
+   device.innerHTML=setupView(id,galleryDriver)
+   connectDriverSetup(device.querySelector('.driverSetup'))
+  }
+ }
+ if(id==='S04'&&origin==='S03'){
+  const intended=role
+  signInTimer=setTimeout(()=>{
+   if(active==='S04'&&role===intended&&!states.S04&&location.hash!=='#flow')
+    inspect(galleryProfiles[role]?destination('S05',role):'S05','S04')
+  },850)
+ }
+ if(id==='C14')refreshCarrierCard('C14')
+ if(origin==='C14'&&id==='C15'){
+  const {s,selected}=galleryOffers()
+  if(!selected)return inspect('C14')
+  reviewedQuote={s,offer:selected}
+  refreshCarrierCard('C15')
+ }
+ if((origin==='C15'&&id==='C16')||(origin==='C16'&&id==='C17')){
+  const current=galleryQuote()
+  if(!current||!quoteAvailable(current.offer)||!validPickup(current.s.slot)){
+   return inspect(current?.direct?'C13':'C14')
+  }
+  if(id==='C17'){
+   assignedQuote=structuredClone(current)
+   refreshCarrierCard('C17')
+  }else refreshCarrierCard('C16')
+ }
+ if(id==='C30'){
+  cancelFromWait=origin==='C13'
+  refreshCarrierCard('C30')
+ }
+ if(origin==='C30'&&id==='C27'){
+  const scope=viewer.open?$('#stage'):$('#frame-C30')
+  lastCancellation=cancellationReasons[scope.querySelector('[name=cancelReason]:checked')?.value]||''
+
+  sentReview=null
+  cancelFromWait=false
+  states.C27=true
+  $('#frame-C27').outerHTML=card('C27')
+  refreshCarrierCard('C12')
+  refreshCarrierCard('C13')
+ }
+ if(origin==='C13'&&id==='C13'&&states.C13){
+  const draft=sentReview||galleryReview()
+  if(reviewDestination(draft,draft.carrier)!=='C13')return inspect('C12','C13')
+  sentReview=structuredClone(draft)
+  waitingSince=Date.now()
+  resetGalleryQuotes()
+  states.C13=false
+  $('#frame-C13').outerHTML=card('C13')
+ }
+ if(origin==='C13'&&id==='C12'&&states.C13){
+  sentReview=null
+  states.C13=false
+  $('#frame-C13').outerHTML=card('C13')
+ }
+ if(origin==='C13'&&id==='C12'&&sentReview)galleryRequestId=sentReview.carrier
+ if(origin==='C13'&&['C15','C16'].includes(id))refreshCarrierCard(id)
+ if(origin==='C11'&&id==='C12')id=postDestination(galleryPost())
+ if(origin==='C12'&&id==='C13'){
+  const draft=galleryReview()
+  id=reviewDestination(draft,galleryRequestId)
+  if(id==='C13'){
+   if(!sameReview(draft)){
+    sentReview=structuredClone(draft)
+    waitingSince=Date.now()
+    resetGalleryQuotes()
+    lastCancellation=''
+    states.C27=false
+    $('#frame-C27').outerHTML=card('C27')
+   }
+   states.C13=false
+   refreshCarrierCard('C12')
+   $('#frame-C13').outerHTML=card('C13')
+  }
+ }
+ if(['C11','C12'].includes(origin)&&['C02','C04','C05','C06'].includes(id)){
+  const driver=origin==='C12'&&demoCarriers[galleryRequestId]
+  const preference=driver?{vehicleType:galleryVehicle.vehicleType||driver.type,bodyType:listingBody(galleryVehicle,galleryRequestId)}:{}
+  postEdit={origin,preference,pickup:structuredClone(galleryPickup),load:{...galleryLoad}}
+ }
+ if(id==='C11'){
+  postEdit=null
+  galleryRequestId=null
+  const tile=$('#frame-C11')
+  if(tile)tile.outerHTML=card('C11')
+  for(const code of ['C08','C09','C12'])refreshCarrierCard(code)
+  syncListing()
+ }else if(!['C02','C03','C04','C05','C06'].includes(id))postEdit=null
  if(id==='C12'&&(origin==='C10'||origin==='C11')){
   galleryRequestId=origin==='C10'&&!states.C10?galleryListing():null
   if(origin==='C10'&&!galleryRequestId)return inspect('C08')
-  refreshCarrierCard('C12')
+ }
+ if(id==='C12'){
+  for(const code of ['C08','C09','C11','C12'])refreshCarrierCard(code)
+  syncListing()
  }
  if(id==='C07')galleryTiming.origin=origin||'C06'
  if(viewer.open||phone.matches){select(id);return}
@@ -554,7 +651,8 @@ focusBar.innerHTML=prev+'<b id="focusTitle" aria-live="polite"></b>'+next+
  button('id="closeFocus" class="outline" data-do="exit" aria-label="Exit focus" title="Exit focus"',icon('close')+'Exit focus')
 focusBar.prepend(focusDevice)
 function show(){
- const to=active==='C07'?timingDestination():destination(active,role),variant=records[active][2]
+ const returnToPost=postEdit&&['C03','C04','C05','C06'].includes(active)
+ const to=returnToPost?postEdit.origin:active==='C07'?timingDestination():destination(active,role),variant=records[active][2]
  const jumpButton=focusBar.querySelector('.toPage'),option=focusBar.querySelector('.variant')
  const title=$('#focusTitle')
  title.textContent=active+' · '+records[active][0]
@@ -600,9 +698,11 @@ if(id==='C07'){
 }
 active=id;states[id]=!states[id]
 if(id==='C10')closedListingId=states.C10?galleryListing():null
+if(id==='C14')reviewedQuote=null
 $('#frame-'+id).outerHTML=card(id);mobileNav();save()
 if(id==='C05'||id==='C08')connectBookingGallery($('#frame-'+id))
 if(id==='C08')syncListing()
+if(id==='C16'){refreshCarrierCard('C15');$('#frame-C13').outerHTML=card('C13')}
 if(viewer.open)show()
 else $('#frame-'+id+' .variant')?.focus({preventScroll:true})
 }
@@ -632,9 +732,28 @@ picker.onclose=()=>{if(location.hash==='#map')save()}
 $('#search').oninput=results
 devices.onchange=()=>changePhone(devices.value)
 document.addEventListener('change',e=>{if(e.target.id==='section')select(sections[role][e.target.selectedIndex][1].split(' ')[0])})
+document.addEventListener('submit',e=>{
+ if(!e.target.matches('.profileEntry')||!e.target.closest('#stage,article'))return
+ e.preventDefault()
+ confirmProfile(e.target,name=>{
+  galleryProfiles[role]=name
+  refreshCarrierCard('S14')
+  refreshCarrierCard('S05')
+  inspect(destination('S05',role),'S05')
+ })
+})
+document.addEventListener('change',e=>{
+ if(!e.target.matches('.task [name="cancelReason"]'))return
+ for(const radio of e.target.closest('.task').querySelectorAll('[name="cancelReason"]')){
+  radio.closest('label').classList.toggle('selected',radio.checked)
+  radio.closest('label').classList.toggle('choice',!radio.checked)
+ }
+})
 document.addEventListener('click',e=>{
 if(e.target.closest('.journey,.lab'))return
 let b=e.target.closest('button'),a=e.target.closest('article'),id=a?.dataset.id||active
+if(e.target.closest('label:has([name="cancelReason"])'))return
+if(e.target.closest('.profileEntry')&&!b?.dataset.screen)return
 if(!b){
  const target=e.target.closest('.device')
  if(target){
@@ -643,9 +762,60 @@ if(!b){
  }
  if(e.target.closest('.tile')&&!phone.matches&&a)enter(a.dataset.id);return}
 let d=b.dataset
+if(b.matches('.toPage,.nextFrame')&&driverStages.includes(id)){
+ const form=(viewer.open?$('#stage'):a).querySelector('.driverSetup')
+ if(!form.querySelector('.foot button').disabled)form.requestSubmit()
+ return
+}
+if(d.screen==='retrySignIn'){
+ if(states.S04)toggle('S04')
+ inspect('S04','S03')
+ return
+}
+if(b.matches('.toPage,.nextFrame')&&id==='S05'){
+ (viewer.open?$('#stage'):a).querySelector('.profileEntry').requestSubmit()
+ return
+}
+if(d.screen==='retryQuotes'){
+ sentReview=null
+ galleryRequestId=null
+ resetGalleryQuotes()
+ inspect('C12','C14')
+ return
+}
+if(d.screen?.startsWith('quote-')){
+ const choice=d.screen.slice(6)
+ if(!galleryOffers().offers.some(o=>o.id===choice&&quoteAvailable(o)))return
+ quoteChoice=choice
+ const origin=b.closest('.scroller'),scroll=origin.scrollTop
+ refreshCarrierCard('C14')
+ if(viewer.open)show()
+ const area=viewer.open?$('#stage'):$('#frame-C14')
+ area.querySelector('.scroller').scrollTop=scroll
+ area.querySelector('.quoteCard .action')?.focus({preventScroll:true})
+ return
+}
+if(d.screen==='declineQuote'){
+ const current=galleryQuote()
+ if(!current||current.direct){
+  sentReview=null
+  resetGalleryQuotes()
+  inspect('C08')
+  return
+ }
+ declinedQuotes.push(current.offer.id)
+ reviewedQuote=null
+ inspect('C14')
+ return
+}
+if(b.matches('.toPage,.nextFrame')&&['C14','C15','C16'].includes(id)){
+ inspect(destination(id,role),id)
+ return
+}
 if(d.role){setLibrary(false);role=d.role;active=ids(role)[0];draw();save();window.scrollTo(0,0)}
 if(d.scale){scale=Number(d.scale);size();save()}
-if(b.matches('.toPage,.nextFrame')&&['C08','C09','C10','C11'].includes(id)){
+if(b.matches('.toPage,.nextFrame')&&id==='C13'){inspect(waitingDestination(),'C13');return}
+if(b.matches('.toPage,.nextFrame')&&['C08','C09','C10','C11','C12','C30'].includes(id)){
  const scope=viewer.open?$('#stage'):a
  scope.querySelector(id==='C09'?'.filterActions .action':'.foot .action').click()
  return

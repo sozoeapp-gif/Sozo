@@ -1,6 +1,6 @@
-function nextDemoBooking({guided,application,online,docs,revision,published,pickupRecent}={}){
+function nextDemoBooking({guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil}={}){
  return {step:'draft',from:'Mill Lane',to:'Lake Road',weight:90,fee:700,log:['New booking'],tries:0,
-  guided,application,online,docs,revision,published,pickupRecent}
+  guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil}
 }
 ;(()=>{
 const root=document.createElement('div')
@@ -10,24 +10,60 @@ document.body.append(root)
 const key='sozo.demo.1'
 const fresh=nextDemoBooking
 let s=fresh(), role='Customer', reveal=false, reset=false, memory=false
-try{const data=JSON.parse(localStorage.getItem(key));if(data&&Array.isArray(data.log))s=data}catch{memory=true}
+try{const data=JSON.parse(localStorage.getItem(key));if(data&&Object.hasOwn(bookingSteps,data.step)&&Array.isArray(data.log))s=data}catch{memory=true}
+// Upgrade approvals saved by the original four-sample walkthrough.
+if(s.application==='approved'&&s.approvedRevision===undefined&&completeFiles(s.docs)&&s.revision>0)s.approvedRevision=s.revision
+if(s.revision&&!s.versions)s.versions=driverFiles.map(()=>s.revision)
+if(s.revision&&s.documentUntil===undefined){
+ s.documentUntil=sampleDeadlines()
+ persist()
+}
+if(!currentApproval(s)){
+ s.online=s.published=false
+ if(s.application==='approved'&&!reviewedDriver(s))s.application='draft'
+}
 const clean=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function persist(){try{localStorage.setItem(key,JSON.stringify(s))}catch{memory=true}}
 let actions={}
-let screen=s.guided?'roles':s.step==='draft'?'welcome':'booking'
+const draftPages=new Set(['pickupSearch','pickupMap','delivery','load','vehicle','timing','post','route','carriers','filters','listing','requestReview'])
+const resumeDraft=s.guided&&s.step==='draft'&&draftPages.has(s.draftScreen)
+if(s.signedOut)role=s.signedOut
+let screen=s.signedOut?'login':resumeDraft?s.draftScreen:s.guided?'roles':s.step==='draft'?'welcome':'booking'
 function visit(next,r=role){
  if(next==='newBooking'){
   s=nextDemoBooking(s);persist();next=s.guided?'home':'booking';r='Customer'
  }
+ if(s.guided&&r==='Customer'&&s.step==='draft'&&draftPages.has(next)){
+  if(s.draftScreen!==next)delete s.editorDraft
+  s.draftScreen=next;persist()
+ }else if(s.draftScreen&&(s.step!=='draft'||next==='home')){
+  delete s.draftScreen;delete s.editorDraft;persist()
+ }
  role=r;screen=next;reveal=reset=false;renderFlow()
 }
 function renderFlow(){
+ if(s.guided&&reviewedDriver(s)&&!currentApproval(s)&&(s.online||s.published)){
+  s.online=s.published=false;persist()
+ }
+ if(s.guided&&role==='Driver'){
+  if(['listings','routes','approved'].includes(screen)&&!currentApproval(s))screen='driver'
+  if(['driverDocs','renewInsurance'].includes(screen)&&!reviewedDriver(s))screen='driver'
+  if(screen==='booking'&&['request','offer'].includes(s.step)&&requestDetails(s).primary==='mini'&&!eligibleForPickup(s))screen='driver'
+ }
  if(screen==='booking'&&s.guided&&s.mode&&role==='Customer'&&s.step==='offer'&&!reset){
   screen=s.mode==='open'?'quotes':'confirmCarrier'
  }
  if(screen!=='booking'){
   root.className='journey'
-  showJourney(root,s,role,visit,persist,clean,screen)
+  showJourney(root,s,role,visit,persist,clean,screen,()=>{
+   if(memory)return true
+   try{
+    const saved=JSON.parse(localStorage.getItem(key))
+    if(saved?.revision===s.revision&&saved?.application===s.application)return true
+    location.reload()
+    return false
+   }catch{return false}
+  })
   return
  }
  root.className='lab'
@@ -38,12 +74,14 @@ function renderFlow(){
   actions[++n]=handler
   return '<button type="button" class="'+style+'" data-action="'+n+'">'+name+'</button>'
  }
- const switchTo=r=>visit(s.guided&&r==='Driver'&&primary==='mini'&&(!s.online||s.application!=='approved')?'driver':'booking',r)
+ const switchTo=r=>visit(s.guided&&r==='Driver'&&primary==='mini'&&!hasAssignment(s)&&(!s.online||!eligibleForPickup(s))?'driver':'booking',r)
  const line=(a,b)=>'<div class="line">'+a+'<b>'+clean(b)+'</b></div>'
  const input=(id,label,value='',extra='')=>'<label>'+label+'<input id="demo-'+id+'" value="'+clean(value)+'" '+extra+'></label>'
  const val=id=>root.querySelector('#demo-'+id).value.trim()
  const fail=(message,id)=>{root.querySelector('[role=alert]').textContent=message;if(id)root.querySelector('#demo-'+id).focus()}
  const go=(step,event)=>{
+  if(!canMoveBooking(s,step))return renderFlow()
+  if(step===s.step)s.tries=0
   if(step==='cancel'||step==='hold'){s.resume=s.step;s.initiator=role}
   s.step=step;s.log.unshift(role+' · '+event);reveal=reset=false;persist();renderFlow()
  }
@@ -54,7 +92,13 @@ function renderFlow(){
   buttons+=button(label,()=>go(step,event),style)
  }
  const cancel=()=>act('Cancel booking','cancel','Requested cancellation','')
- const total=()=>line('Transport','₹'+(s.fee-loading-unloading))+line('Loading','₹'+loading)+line('Unloading','₹'+unloading)+line('Cash total','₹'+s.fee)
+ const quote=s.acceptedOffer||s.offers?.find(o=>o.id===primary)
+ const total=()=>{
+  const extra=quote?.extra||0
+  return line('Transport','₹'+(quote?.base??(s.fee-loading-unloading)))+
+   (extra?line('Extra distance','₹'+extra):'')+
+   line('Loading','₹'+(quote?.loading??loading))+line('Unloading','₹'+(quote?.unloading??unloading))+line('Cash total','₹'+s.fee)
+ }
  if(reset){
   title='Start over?';hint='This clears the booking, history and driver setup on this browser.'
   buttons=button('Clear demo',()=>{const guided=s.guided;s=fresh();persist();visit(guided?'welcome':'booking','Customer')},'primary')+button('Keep booking',()=>switchTo(role))
@@ -78,13 +122,16 @@ function renderFlow(){
   if(s.mode){
    const open=s.mode==='open'
    const amount=estimate(primary)
-   title=open?(c?'Waiting for quotes':'Open load'):(c?'Request sent':'New job request')
+   title=open?(c?'Waiting for offers':'Open load'):(c?'Waiting for the driver':'New job request')
    who='Driver'
    hint=open?'Drivers can quote for this load. You choose the final offer.':'The customer confirms the final price before assignment.'
    body=open?line('Loading',loading?'1 helper':'No help')+line('Unloading',unloading?'1 helper':'No help'):total()
-   if(c)cancel()
+   if(c){
+    if(Number.isFinite(s.requestedAt))body+='<div class="line">Time elapsed<b data-wait-start="'+s.requestedAt+'">'+elapsedRequest(s.requestedAt)+'</b></div>'
+    act('Cancel request','cancel','Requested cancellation','cancelRequest')
+   }
    else{
-    const respond=fee=>{s.fee=fee;go('offer',carrier.name+' quoted ₹'+fee+(open?matches.slice(1).map(id=>' · '+demoCarriers[id].name+' also quoted ₹'+estimate(id)).join(''):''))}
+    const respond=fee=>{if(s.guided&&primary==='mini'&&!eligibleForPickup(s))return visit('driver');s.fee=fee;s.quotedAt=Date.now();s.offers=driverOffers(s,fee,s.quotedAt);go('offer',carrier.name+' quoted ₹'+fee+(open?matches.slice(1).map(id=>' · '+demoCarriers[id].name+' also quoted ₹'+estimate(id)).join(''):''))}
     buttons=button((open?'Send quote · ₹':'Accept at ₹')+amount,()=>respond(amount),'primary')
     buttons+=button('Offer ₹'+(amount+50)+' for extra distance',()=>respond(amount+50))
     act('Decline request','closed','Declined job')
@@ -102,7 +149,21 @@ function renderFlow(){
  case 'offer':
   if(s.mode){
    title='Waiting for customer';who='Customer';hint='The customer must confirm before you head to pickup.'
-   body=total();break
+   body=total()
+   const current=s.offers?.find(o=>o.id===primary)
+   if(!c&&quoteAvailable(current)){
+    const amount=estimate(primary)+(current.extra?0:50)
+    buttons+=button('Revise quote to ₹'+amount,()=>{
+     if(s.guided&&primary==='mini'&&!eligibleForPickup(s))return visit('driver')
+     const revision=reviseOffer(s,current,amount)
+     if(!revision)return renderFlow()
+     s.offers=s.offers.map(o=>o.id===primary?revision:o)
+     s.fee=amount
+     s.log.unshift('Driver · Updated quote to ₹'+amount)
+     persist();renderFlow()
+    })
+   }
+   break
   }
   title='Revised offer';who='Customer';hint='Extra distance adds ₹50 to transport. The original estimate was ₹700.'
   body=line('Proposed total','₹750')
@@ -115,7 +176,14 @@ function renderFlow(){
   title='Cancel this booking?';hint='The load is still with the sender.'
   who=s.initiator||(s.log[0].startsWith('Customer')?'Customer':'Driver')
   if(who===role){
-   act('Confirm cancellation','closed','Cancelled before pickup')
+   body=cancellationReasons.map((text,i)=>'<label class="reason"><input name="reason" type="radio" value="'+i+'" '+(i?'':'checked')+'>'+text+'</label>').join('')
+   buttons+=button('Confirm cancellation',()=>{
+    const reason=cancellationReasons[root.querySelector('[name=reason]:checked')?.value]
+    if(!reason||!canMoveBooking(s,'closed'))return
+    s.cancellation={reason,role,from:s.resume,at:Date.now()}
+    s.offers=[]
+    go('closed','Cancelled before pickup · '+reason)
+   },'primary')
    buttons+=button('Keep booking',()=>go(s.resume||(s.log.some(x=>x.includes('Accepted'))?'booked':'request'),'Kept booking'))
   }break
  case 'pickup':case 'delivery':{
@@ -123,7 +191,7 @@ function renderFlow(){
   phase=first?'Pickup':'Delivery';title=phase+' check'
   if(s.tries>=3){
    title='Verification paused';hint='Three wrong codes. Keep the goods safe. A support review is required.'
-   buttons=button('Simulate support reopening',()=>{s.tries=0;go(stage,'Simulated review completed')},'primary');break
+   buttons=button('Simulate support reopening',()=>go(stage,'Simulated review completed'),'primary');break
   }
   if(c){
    hint=first?'Only share the pickup code once the goods are loaded.':'The receiver should inspect the boxes before sharing this code. You play the receiver here.'
@@ -142,7 +210,9 @@ function renderFlow(){
     s.tries=0;go(first?'moving':'due',phase+' verified')
    },'primary')
    act(first?'Load does not fit':'Receiver unavailable','hold',first?'Load mismatch':'Receiver unavailable')
-  }break
+  }
+  if(first)cancel()
+  break
  }
  case 'hold':
   title='Handover on hold';who='Driver';hint='Contact support. Do not leave the goods unattended or mark the job complete.'
@@ -162,7 +232,7 @@ function renderFlow(){
  case 'done':
   title='Payment confirmed';phase='Receipt';hint='The driver confirmed receipt of the full amount.';body=total()+line('Balance','₹0')
   break
- case 'closed':title='Booking closed';hint='No goods were collected. No cash is due.';break
+ case 'closed':title='Booking closed';if(s.cancellation)body=line('Reason',s.cancellation.reason);hint='No goods were collected. No cash is due.';break
  default:s=fresh();return renderFlow()
  }
  if(who&&who!==role)buttons=button('Continue as '+who,()=>switchTo(who),'next')+buttons
@@ -197,6 +267,10 @@ function sync(){
  if(on)renderFlow()
  else if(main.children.length===0)restore()
 }
+// A tab left open past midnight must stop advertising new work.
+setInterval(()=>{
+ if(!root.hidden&&s.guided&&reviewedDriver(s)&&!currentApproval(s)&&(s.online||s.published))renderFlow()
+},30000)
 window.addEventListener('hashchange',sync)
 sync()
 })()

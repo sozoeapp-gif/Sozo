@@ -12,11 +12,11 @@ async function build() {
   }
   const source = name => fs.readFile(path.join(__dirname,name),'utf8');
   const styles = (await Promise.all(['flow.css','screens.css','assets.css'].map(source))).join('\n');
-  const library = (await Promise.all(['inventory.js','screens.js','timing.js','request.js','carriers.js','admin.js'].map(source))).join('\n');
+  const library = (await Promise.all(['inventory.js','sign-in.js','driver-setup.js','screens.js','timing.js','request.js','carriers.js','quotes.js','admin.js'].map(source))).join('\n');
   html = html.replace('/* SCREEN_LIBRARY */', () => library);
   const sheet = await source('assets.js');
   html = html.replace('/* ASSET_SHEET */', () => sheet);
-  const actions = (await Promise.all(['journey.js','flow.js'].map(name =>
+  const actions = (await Promise.all(['booking-state.js','driver-review.js','journey.js','flow.js'].map(name =>
     fs.readFile(path.join(__dirname, name), 'utf8')))).join('\n');
   html = html.replace('</style>', () => styles + '</style>')
              .replace('</html>', () => '<script>' + actions + '</script></html>');

@@ -1,0 +1,120 @@
+const assert=require('node:assert/strict')
+const {readFileSync}=require('node:fs')
+const {join}=require('node:path')
+const {runInNewContext}=require('node:vm')
+const source=readFileSync(join(__dirname,'booking-state.js'),'utf8')
+const allowed=runInNewContext(source+'\ncanMoveBooking')
+function walk(path,mode){
+ const steps=path.split(' ')
+ for(let i=1;i<steps.length;i++)
+  assert(allowed({step:steps[i-1],mode},steps[i]),steps[i-1]+' → '+steps[i])
+}
+for(const mode of ['direct','open']){
+ walk('draft request offer booked pickup moving delivery due paid issue paid done',mode)
+ assert(!allowed({step:'request',mode},'booked'))
+}
+walk('draft review draft review request booked cancel booked pickup hold pickup moving delivery hold delivery due paid done')
+walk('draft request cancel request cancel closed')
+walk('draft request offer closed')
+for(const step of ['pickup','delivery']){
+ assert(allowed({step,tries:3},step))
+ assert(!allowed({step,tries:3},step==='pickup'?'moving':'due'))
+ assert(!allowed({step,tries:0},step))
+}
+assert(!allowed({step:'cancel',resume:'request'},'booked'))
+assert(!allowed({step:'hold',resume:'pickup'},'delivery'))
+for(const [step,next] of [['request','request'],['moving','cancel'],['due','done'],['paid','paid'],['done','paid'],['closed','booked'],['invalid','request']])
+ assert(!allowed({step},next),step+' → '+next)
+console.log('Booking path and transition guard checks passed.')
+
+// Run the actual matching and pricing helpers with a fixed clock.
+const code=['screens.js','timing.js','request.js','carriers.js','quotes.js']
+ .map(file=>readFileSync(join(__dirname,file),'utf8')).join('\n')
+const {bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer}=runInNewContext(
+ code+'\n;({bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer})',
+ {paths:{},setInterval(){},document:{addEventListener(){}}})
+const load={quantity:6,weight:90}
+const start=1700000000000
+const normal=bookingOffers(load,start)
+assert.deepEqual(Array.from(normal,o=>[o.id,o.amount]),[['mini',700],['pickup',920]])
+assert.equal(bookingOffers({...load,loading:false},start)[0].amount,550)
+assert.equal(bookingOffers({...load,unloading:false},start)[1].amount,820)
+assert.equal(bookingOffers({...load,loading:false,unloading:false},start)[0].amount,450)
+assert.deepEqual(Array.from(bookingOffers(load,start,750),o=>o.amount),[750,920])
+assert.equal(bookingOffers({...load,vehicleType:'auto',weight:400},start).length,0)
+assert.equal(bookingOffers({...load,vehicleType:'pickup'},start)[0].id,'pickup')
+const end=start+600000
+assert.equal(quoteRemaining(normal[0].until,start),'Expires in 10:00')
+assert.equal(quoteRemaining(normal[0].until,end-1),'Expires in 0:01')
+assert(quoteAvailable(normal[0],end-1))
+assert(!quoteAvailable(normal[0],end))
+assert.equal(quoteRemaining(normal[0].until,end),'Expired')
+const partial=bookingOffers(load,start,null,true)
+assert(!quoteAvailable(partial[0],start))
+assert(quoteAvailable(partial[1],start))
+const state={...load,step:'offer',offers:normal}
+const revised=reviseOffer(state,normal[0],750,start+1)
+assert(currentOffer(state,normal[0],start))
+assert(!currentOffer(state,normal[0],end))
+assert.equal(reviseOffer(state,normal[0],750,end),null)
+state.offers=[revised,normal[1]]
+assert(!currentOffer(state,normal[0],start+1))
+assert(currentOffer(state,revised,start+1))
+assert(!currentOffer({...state,step:'booked'},revised,start+1))
+assert(!currentOffer({...state,declined:['mini']},revised,start+1))
+console.log('Quote price, fit, revision and expiry checks passed.')
+
+// Independent expectations for every ordered pair, including forbidden moves.
+const edges={
+ draft:'review request',review:'draft request',request:'offer booked cancel closed',
+ offer:'booked closed cancel',booked:'pickup cancel',cancel:'request offer booked pickup closed',
+ pickup:'hold moving cancel',hold:'pickup delivery',moving:'delivery',delivery:'hold due',
+ due:'paid',paid:'issue done',issue:'paid',closed:'',done:''
+}
+assert.deepEqual(Array.from(runInNewContext(source+'\nObject.keys(bookingSteps)')).sort(),Object.keys(edges).sort())
+for(const step of Object.keys(edges))for(const next of Object.keys(edges)){
+ const expected=edges[step].split(' ').includes(next)
+ assert.equal(allowed({step,resume:next},next),expected,step+' → '+next)
+}
+console.log('All 225 booking step pairs checked.')
+
+const {submitDriver,decideDriver,currentApproval,eligibleForPickup,hasAssignment}=runInNewContext(
+ readFileSync(join(__dirname,'timing.js'),'utf8')+'\n'+
+ readFileSync(join(__dirname,'driver-review.js'),'utf8')+'\n;({submitDriver,decideDriver,currentApproval,eligibleForPickup,hasAssignment})',{setInterval(){},document:{addEventListener(){}}})
+const application={docs:[true,true,true,true]}
+assert.equal(submitDriver({docs:[true,true,false,true]}),null)
+const pending={...application,...submitDriver(application)}
+assert.equal(submitDriver(pending),null)
+assert.equal(decideDriver(pending,1,'Approved'),null)
+pending.inspected=[0,1,2,3]
+assert.equal(decideDriver(pending,0,'Approved'),null)
+const approved={...pending,...decideDriver(pending,1,'Approved')}
+assert(currentApproval(approved))
+assert(!currentApproval({...approved,revision:2}))
+assert(!currentApproval({...approved,docs:[]}))
+assert.equal(decideDriver(approved,1,'Rejected'),null)
+for(let i=0;i<4;i++){
+ const correction={...pending,...decideDriver(pending,1,'Correction requested',i)}
+ assert.equal(correction.docs[i],false)
+ assert.equal(submitDriver(correction),null)
+ const updated=submitDriver({...correction,docs:application.docs})
+ assert.equal(updated.versions[i],2)
+ for(let j=0;j<3;j++){
+  if(i===j)assert(updated.documentUntil[j]>Date.now()+300*86400000)
+  else assert.equal(updated.documentUntil[j],pending.documentUntil[j])
+ }
+ assert.equal(updated.inspected.length,0)
+ assert(!currentApproval(updated))
+}
+console.log('Driver revision and approval checks passed.')
+
+const until=approved.documentUntil[2]
+assert(currentApproval(approved,until-1))
+assert(!currentApproval(approved,until))
+assert(!currentApproval({...approved,documentUntil:[null,until,until]}))
+assert(eligibleForPickup({...approved,slot:until-7200000},until-86400000))
+assert(!eligibleForPickup({...approved,slot:until-7199999},until-86400000))
+assert.equal(decideDriver({...pending,documentUntil:[1,2,3]},1,'Approved'),null)
+for(const step of ['pickup','moving','hold','delivery','due','paid','issue'])assert(hasAssignment({step}))
+assert(!hasAssignment({step:'offer'}))
+console.log('Expiry, pickup window and existing work checks passed.')

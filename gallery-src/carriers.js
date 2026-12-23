@@ -209,9 +209,13 @@ function syncListing(){
  const frame=$('#frame-C10')
  if(frame)frame.outerHTML=card('C10')
 }
+const bookingText=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function listingRoute(s){
- const text=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- return ribbon(text(s.from),text(s.to))
+ return ribbon(bookingText(s.from),bookingText(s.to))
+}
+let postEdit=null
+function galleryPost(){
+ return {...gallerySearch(),loadDraft:states.C11||states.C05}
 }
 function carrierDetail(s,id,closed,button=jump){
  const v=demoCarriers[id],{loading,unloading,total,cargo}=requestDetails(s)
@@ -227,13 +231,56 @@ function carrierDetail(s,id,closed,button=jump){
  return app(head+div('scroller pad stack task listingDetail',title(available?v.vehicle:v?'Listing closed':'No matching carriers')+summary+details)+
   div('foot',button(available?'C12':'C08',available?'Request booking':'Back to results','action')),'listingPage')
 }
-function directReview(id){
- const s=gallerySearch(),v=demoCarriers[id],{cargo,total}=requestDetails(s)
- return task('Review request',div('panel stack',listingRoute(s)+rule+split(cargo,boxSize(s)))+
-  div('listingDriver',vehicleArt(v.type)+split(v.name,v.vehicle+' · '+listingBody(s,id)))+
-  lines(['Pickup',pickupLabel(s.slot)],['Loading',s.loading===false?'No helper':'1 helper'],
-   ['Unloading',s.unloading===false?'No helper':'1 helper'],['Payment','Cash at delivery'])+
-  cashTotal('Estimated total',total(id))+small('Confirm the final quote before booking.'),'Send request to '+v.name,'C13','listingDetail')
+let sentReview=null
+function galleryReview(){
+ return {...(galleryRequestId?gallerySearch():galleryPost()),delivery:{...galleryDelivery},pickupPoint:galleryPickup.point,carrier:galleryRequestId}
+}
+function sameReview(s){
+ // Saving an editor can fill in default values without changing the request.
+ const terms=draft=>JSON.stringify([
+  draft.carrier,draft.from,draft.pickupPoint?.note||'',draft.to,
+  draft.delivery.landmark||'',draft.delivery.other?draft.delivery.name:'',draft.delivery.other?draft.delivery.phone:'',
+  loadValues(draft),handlingValues({...draft,
+   vehicleType:draft.vehicleType||(draft.carrier?demoCarriers[draft.carrier].type:'any'),
+   bodyType:draft.carrier?listingBody(draft,draft.carrier):draft.bodyType}),draft.slot
+ ])
+ return sentReview&&terms(sentReview)===terms(s)
+}
+let waitingSince=Date.now(),cancelFromWait=false
+function elapsedRequest(start){
+ const seconds=Math.max(0,Math.floor((Date.now()-start)/1000))
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+}
+setInterval(()=>{
+ if(document.hidden)return
+ updateQuoteClocks()
+ document.querySelectorAll('[data-wait-start]').forEach(clock=>{
+  if(clock.getClientRects().length)clock.textContent=elapsedRequest(Number(clock.dataset.waitStart))
+ })
+},1000)
+function waitingDestination(){
+ if(states.C13)return 'C12'
+ const draft=sentReview||galleryReview()
+ return draft.carrier?(states.C16?'C15':'C16'):'C14'
+}
+function waitingSummary(s){
+ const {cargo,time}=requestDetails(s)
+ return div('panel stack',listingRoute(s)+rule+split(bookingText(cargo),time))
+}
+// Keep the selected driver and helper fees on the existing response previews.
+function waitingReview(s,expired){
+ const driver=demoCarriers[s.carrier]
+ const heading=expired?'Request expired':driver?'Waiting for the driver':'Waiting for offers'
+ const timer='<span data-wait-start="'+waitingSince+'">'+elapsedRequest(waitingSince)+'</span>'
+ const status=expired?small('No response in time. Review the details or try again.'):
+  div('waitTime',icon('time')+'Time elapsed '+timer)
+ const details=driver?pair(split(driver.name,driver.vehicle),price(requestDetails(s).total(s.carrier))):''
+ const actions=expired?
+  jump('C12','Edit request','action reviseRequest')+jump('C13','Try again','action'):
+  jump('C30','Cancel request','action cancelRequest')+jump(waitingDestination(),'View offers','action')
+ return app(div('head flex',jump('C12',icon('back'),'backBtn','Back'))+
+  div('scroller pad stack task waitSummary',title(heading)+art()+status+waitingSummary(s)+details+
+   small('No booking or payment yet.'))+div('foot stack',actions),'waitingPage')
 }
 function refreshCarrierCard(id){
  const device=$('#frame-'+id+' .device')
@@ -242,15 +289,6 @@ function refreshCarrierCard(id){
  connectCarrierGallery(device)
 }
 function connectCarrierGallery(scope){
- const post=scope.querySelector('[data-screen="C07"].tool')?.closest('.tools')
- if(post){
-  const s=gallerySearch(),{cargo}=requestDetails(s)
-  post.querySelector('[data-screen="C02"] b').textContent=s.from+' → '+s.to
-  post.querySelector('[data-screen="C05"] b').textContent=s.review?'Load needs review':cargo
-  post.querySelector('[data-screen="C05"] small').textContent=boxSize(s)
-  post.querySelector('[data-screen="C06"] b').textContent=(s.bodyType||'Covered')+' · '+(vehicleTypes[s.vehicleType]?.name||'Help me choose')
-  post.querySelector('[data-screen="C06"] small').textContent=carrierResults(s,galleryResults).help
- }
  const results=scope.querySelector('.carrierScreen:not(.filterPreview > *)'),filters=scope.querySelector('.carrierFilters')
  const apply=values=>{
   Object.assign(galleryResults,values)

@@ -55,10 +55,16 @@ Refresh the browser after each build. There is no automatic build watcher. Direc
 | [inventory.js](gallery-src/inventory.js) | Screen IDs, role groupings, alternate states, next screens and cross-role links |
 | [screens.js](gallery-src/screens.js) and [screens.css](gallery-src/screens.css) | Shared layouts, booking selection panels (`bookingPicker` and `bindPicker`), checkboxes, home screens, interactive pickup, map, receiver, load and vehicle forms (C02–C06), sample vehicle limits and fit estimates |
 | [admin.js](gallery-src/admin.js) | Compact admin screen previews |
+| [sign-in.js](gallery-src/sign-in.js) | Shared S02–S05 sample screens and name validation. No external login or credentials. |
+| [driver-setup.js](gallery-src/driver-setup.js) | Shared D01–D07 application forms, validation, sample attachment states and submission review. Try flow persists the draft. Gallery changes last until reload. |
+| [driver-review.js](gallery-src/driver-review.js) | Sample submission versions, India-time document deadlines, renewal, pickup eligibility and continued access during an assigned job. Tested by check_booking_state.cjs and check_phase1.cjs. |
 | [journey.js](gallery-src/journey.js) | Guided entry, role switcher, stop, load and vehicle navigation, driver setup, sample review and work dashboards |
 | [timing.js](gallery-src/timing.js) | C07 shared pickup sheet, sample India time windows, validation and gallery return paths |
-| [carriers.js](gallery-src/carriers.js) | C08 listing search, map positions, C09 filter sheet, C10 listing details, C11 handoff and direct C12 preview. Keep the marker IDs aligned with the driver IDs in request.js. Vehicle class determines artwork and capacity. |
-| [request.js](gallery-src/request.js) | Customer draft, vehicle matching, handling fees, load and access summaries, pickup times, carrier selection, open requests and confirmation |
+| [carriers.js](gallery-src/carriers.js) | C08 listing search, map positions, C09 filter sheet, C10 listing details, C11 handoff, gallery request comparison and C13 elapsed time, response previews and retry state. Keep the marker IDs aligned with the driver IDs in request.js. Vehicle class determines artwork and capacity. |
+| [request.js](gallery-src/request.js) | C11 editable summary, missing details, shared C12 review and submission checks, customer draft, vehicle matching, handling fees, load and access summaries, pickup times, carrier selection, open requests and confirmation |
+| [quotes.js](gallery-src/quotes.js) | C14–C17 quote comparison, ten-minute expiry, revisions and assignment. |
+| [check_phase1.cjs](gallery-src/check_phase1.cjs) | Runs both booking paths against the built gallery with isolated browser storage. See [test steps](gallery-src/README.md#phase-1-checks). |
+| [booking-state.js](gallery-src/booking-state.js) | Shared rules for moving between booking steps. Run `node gallery-src/check_booking_state.cjs` to check sample paths, rejected transitions, quote totals and expiry boundaries. |
 | [flow.js](gallery-src/flow.js) and [flow.css](gallery-src/flow.css) | Booking transitions, local data, validation, exceptions, handover and payment demo |
 | [assets.js](gallery-src/assets.js) and [assets.css](gallery-src/assets.css) | Asset previews and SVG and WebP downloads. The C08 portrait map uses the default search, fares and pin positions from [carriers.js](gallery-src/carriers.js). Check the SVG alongside C08 after changing the map crop or marker styling. |
 | [build.cjs](gallery-src/build.cjs) | Embeds the scripts, CSS and three artwork files into one portable HTML file |
@@ -103,12 +109,16 @@ If a pull or push reports diverging histories, inspect `git log --oneline --grap
 
 ## Maintenance and handoff
 
-Update the relevant documentation in the same change as every Sozo UI, behavior, code or setup change. Keep Mubashir’s existing design unless a redesign is requested. Check the current working tree alongside the latest notes when resuming work.
+Update the relevant documentation in the same change as every Sozo UI, behavior, code or setup change. Keep Mubashir’s existing design unless a redesign is requested. Preserve the original heights of rows, illustrations, panels and buttons on future screens. Leave spare vertical space free instead of stretching content to fill it. Check the current working tree alongside the latest notes when resuming work.
 
 1. Update [Progress](SOZO.md#progress) with the date, affected screen IDs or files, what changed, what was actually checked and what remains open. Keep earlier verification results tied to their original revision.
 2. For UI or navigation changes, check the [screen overview](SOZO-SCREEN-OVERVIEW.md) and [implementation ledger and routes](SOZO-APP-LOGIC.md#11--implementation-ledger). Distinguish gallery behavior, Try flow behavior and planned features.
 3. Update the [walkthrough](gallery-src/README.md) when review steps, sample data or limitations change. Update this guide for changes to setup, source files or build steps. Update design or product specifications when an agreed requirement changes.
 4. Rebuild the portable gallery after source or artwork edits, check the affected links and compare the documentation with the resulting behavior. Leave historical research and earlier review captures intact.
+
+### Prototype regression checks
+
+After rebuilding, run `node gallery-src/check_booking_state.cjs` for booking transitions, pricing, approval revisions and document expiry. Run `node gallery-src/check_phase1.cjs` with [the optional test dependency](gallery-src/README.md#phase-1-checks) for both booking paths, sign-in, application review and renewal. This second check uses the built HTML in isolated storage. Use the [manual checklist](gallery-src/README.md#phase-2-checks) to verify the visible controls in Chrome.
 
 ### Optional browser checks
 

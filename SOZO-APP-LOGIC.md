@@ -267,7 +267,15 @@ The appendix indexes the full screen catalogue. Build the following branches as 
 
 Run node gallery-src/build.cjs to regenerate the standalone file. Run python gallery-src/check_flow.py for browser scenarios and python gallery-src/compare.py after for screenshots. Keep the before folder frozen. These require sharp and Python Playwright with Chromium.
 
-**Current prototype work** · C01–C10 share customer controls between the gallery and Try flow. The gallery keeps sample selections in memory. Try flow saves one local draft for direct requests and open loads. C11 is next for interaction review. See [current progress and checks](SOZO.md#progress).
+**Sign-in preview** · S02–S05 use sample accounts and a simulated return. Try flow remembers each confirmed name locally, skips S05 for returning profiles and routes the driver by application status. S20 signs out of the demo while retaining the booking. The gallery retains names only for its current session. A role switch remains a review tool. No credentials are collected.
+
+**D40 sample validity** · Try flow gives the original licence, registration and insurance 180, 365 and 14 calendar days respectively, including the submission date in India. The vehicle photo has no expiry. A replacement gets at least 365 sample days. Other dates stay unchanged. Earlier saved applications receive dates on first load. These are demonstration settings only.
+
+Expired or missing dates prevent approval, going online, publication and new quotes for Imran. A scheduled pickup must fit within the document dates through the end of its two-hour window. Check again at customer confirmation. Existing assignments keep handover, delivery and payment access. D40 offers renewal after the assignment. Reapproval keeps the driver offline and the listing paused. Other fictional carriers remain separate fixtures.
+
+**Phase 2 guided review** · D01 resumes the first incomplete section. D02 confirms a fictional contact. D03 checks DEMO 17 and whole-number limits for weight and dimensions. D04–D07 use four sample attachments with preview, retry and a separate submission review. A07–A08 share one application in Try flow. A09 checks individual samples. A10 requires four checks for the current submission before approval. A correction keeps the three other file versions. Each submission resets the checks. A11 shows local submissions, outcomes, reasons and versions. D40 lets Imran submit replacement insurance outside an active booking. This takes the driver offline and pauses publishing until a fresh approval. The saved approval must match the current submission for D11 and D16. The gallery cards remain visual previews. There is no real authentication, document upload or shared reviewer service.
+
+**Current prototype work** · C01–C12 share customer controls between the gallery and Try flow. C13 uses gallery response previews and the guided driver handoff. The gallery keeps sample selections in memory. Try flow saves one local draft for direct requests and open loads. C14 shares quote comparison between the two previews. C15–C16 share itemised prices and expiry. C17 displays the accepted driver and total. Both guided paths passed Chrome cash receipt checks on 23 December 2026. The local state tests cover all 225 ordered step pairs. See [current progress and checks](SOZO.md#progress).
 
 **C09 demo filters** · All selected conditions must match. Each search word must occur in the driver name, vehicle or body description. Case does not matter. Extra helper availability varies by listing and leaves the C06 helpers and price unchanged. The departure limits are 5, 10, 15, 30 and 60 minutes from now or the start of the C07 window. Arrival estimates are separate. Clear resets the panel only until Show results applies the changes.
 
@@ -294,7 +302,7 @@ Run node gallery-src/build.cjs to regenerate the standalone file. Run python gal
 
 ## Appendix · Screen routes and coverage
 
-**Interactive** means the screen has working prototype controls in both the gallery and Try flow. **Gallery** marks a visual preview. Try flow may combine some of its functions into another form. Navigation and decisions describe the intended app. P01–P04 are review tools, some available as controls in the gallery and walkthrough. The state rules above take precedence.
+**Interactive** means the screen has working prototype controls in both the gallery and Try flow. **Gallery** marks a visual preview. **Guided prototype** means Try flow implements the behavior while the gallery shows an example. Try flow may combine some of its functions into another form. Navigation and decisions describe the intended app. P01–P04 are review tools, some available as controls in the gallery and walkthrough. The state rules above take precedence.
 
 | ID | Screen | Coverage | Navigation and decision |
 |---|---|---|---|
@@ -303,10 +311,10 @@ Run node gallery-src/build.cjs to regenerate the standalone file. Run python gal
 | P03 | Scenario controls | Planned | Changing the sample needs confirmation when a draft exists. |
 | P04 | Event history | Planned | Cancel keeps all data. Reset restores only the selected demo. |
 | S01 | Welcome | Gallery | Get started → S02. For driver entry reuse composition with “Drive with Sozo”. Day is an alternate concept, not a second mandatory slide. |
-| S02 | Google sign-in | Gallery | Back → S01. Continue → S03. Use the official provider control in production. |
-| S03 | Account selection | Gallery | Selection → S04. Cancel → S02 with the existing role preserved. |
-| S04 | Sign-in return | Gallery | New or incomplete profile → S05. Returning customer → C01 or intended record. Driver → D01, D08, D09 or D11 according to approval. Restricted → S10. |
-| S05 | Confirm profile | Gallery | Only if information is missing or needs confirmation. Continue → C01 or D01. Ask for booking contact later. |
+| S02 | Google sign-in | Interactive prototype | Back → S01. Continue → S03. Use the official provider control in production. |
+| S03 | Account selection | Interactive prototype | Selection → S04. Cancel → S02 with the existing role preserved. |
+| S04 | Sign-in return | Interactive prototype | New or incomplete profile → S05. Returning customer → C01 or intended record. Driver → D01, D08, D09 or D11 according to approval. Restricted → S10. |
+| S05 | Confirm profile | Interactive prototype | Only if information is missing or needs confirmation. Continue → C01 or D01. Ask for booking contact later. |
 | S06 | Account help | Gallery | Retry → S03. Account recovery → S07. App support → S21. |
 | S07 | Provider recovery | Gallery | Return → S02. Do not create an app password. |
 | S08 | Admin sign-in | Gallery | Assumes separate invited staff login. Valid first factor → S09. Denied → S10. |
@@ -321,7 +329,7 @@ Run node gallery-src/build.cjs to regenerate the standalone file. Run python gal
 | S17 | Notification preferences | Gallery | Permission follows a user action. A denial leaves the in-app inbox usable. |
 | S18 | Location and privacy | Gallery | Open device settings when available. Deletion requires its own confirmation. Driver variant shows sharing status. |
 | S19 | Security and sessions | Gallery | Confirm revocation. Current-session sign-out → S20. |
-| S20 | Sign out | Gallery | Confirm → S02 or S08. Clear private cached views. Active jobs remain assigned. |
+| S20 | Sign out | Guided prototype | Confirm → S02 or S08. Clear private cached views. Active jobs remain assigned. |
 | S21 | Help | Gallery | Choose record and topic → S22. Allow account help before login. |
 | S22 | Report issue | Gallery | Validate description and attachment. Submit once → S23. |
 | S23 | Issue status | Gallery | Open related record or return to Help. Resolved version shows the outcome. |
@@ -335,13 +343,13 @@ Run node gallery-src/build.cjs to regenerate the standalone file. Run python gal
 | C08 | Carrier results | Interactive | List shows cards. Map shows the same filtered carriers as markers only. Tap a marker for the selected driver's information and View details → C10. Switching views retains the selection. Filters → C09. No match → clear filters or post the same load via C11. |
 | C09 | Search filters | Interactive | Search by driver, vehicle or body. Filter C08 by vehicle, covered body, extra helper, departure and maximum total. Show results applies changes. Dismissal keeps the previous search. |
 | C10 | Listing detail | Interactive | Show the selected vehicle, route, pickup, helpers and fare. Back → C08 keeps the search. Request booking → C12 for review. The gallery can simulate one closed listing. Live availability checks remain pending. |
-| C11 | Post a load | Gallery | Missing sections open C02–07 and return. Complete → C12. This path has no chosen driver. |
-| C12 | Review request | Partial | Direct requests carry the C10 selection. Try flow can send a sample request. Gallery submission remains a preview. Planned submission goes once to C13. No booking confirmation before both sides agree. |
-| C13 | Waiting for response | Gallery | Open offers → C14. Direct acceptance → C16. Counter → C15. Timeout → revise or retry. |
-| C14 | Compare quotes | Gallery | Select → C15. Expired offers stay readable with acceptance disabled. |
-| C15 | Quote detail | Gallery | Proceed → C16. Decline → C14. Revision requires renewed review. |
-| C16 | Final confirmation | Gallery | Acceptance locks current offer and availability → C17. Changed terms require review. Conflict → C14 or C08. |
-| C17 | Driver assigned | Gallery | Arrival → C18. Reassignment replaces identity and invalidates prior codes. |
+| C11 | Post a load | Interactive | Edit pickup, drop-off, cargo, handling and timing through C02–C07. Add details opens the first incomplete section. Review request → C12 without a driver. |
+| C12 | Review request | Interactive | Edit pickup, delivery, load, vehicle and help or pickup time. Return to C12 and check fit and timing before submission. C10 carries the selected driver and estimate. C11 asks for quotes. Both say No payment yet. Sending advances to the waiting state. In the gallery, View request reopens the last unchanged submission. |
+| C13 | Waiting for response | Interactive prototype | Gallery shows elapsed time and the submitted load. Cancel request → C30. View offers → C14 for open loads, C16 for direct acceptance or C15 with Revised price enabled on C16. Timed out offers C12 editing or retry. Try flow waits for a simulated driver action. |
+| C14 | Compare quotes | Interactive | Match vehicles to the load and include the selected helpers in each total. Select a driver, then View offer → C15. The demo uses ten minutes from the sample request in the gallery or the driver response in Try flow. Expired offers stay readable. Recheck expiry before confirmation. |
+| C15 | Quote detail | Interactive | Review the selected driver, price and time left. Decline or continue to C16 while valid. |
+| C16 | Final confirmation | Interactive | Show previous and revised totals. Accept only the current offer. The guided booking stores the agreed fare and closes other offers. |
+| C17 | Driver assigned | Interactive preview | The agreed fare and driver carry forward. Planned behavior includes the following. Arrival → C18. Reassignment replaces identity and invalidates prior codes. |
 | C18 | Pickup handover | Gallery | Verified by D31 → C19. Hide the code after use. Keep it out of notifications. |
 | C19 | Active tracking | Gallery | Expand for events. At destination → C20. Stale view replaces ETA with the last confirmed time. Keep manual pan stable. |
 | C20 | Delivery instructions | Gallery | Receiver needs no login. Verified at D33 → C21. Problems → S22. |
@@ -354,25 +362,25 @@ Run node gallery-src/build.cjs to regenerate the standalone file. Run python gal
 | C27 | Orders | Gallery | Tap → C28. Keep active segment and scroll on return. Empty list offers Find a carrier. |
 | C28 | Order detail | Gallery | Open C19, C25, C29–32 or S22. Hide actions that no longer apply. |
 | C29 | Edit request | Gallery | Save → C13 after revision. If already accepted, refresh C28. |
-| C30 | Cancel request | Gallery | Only before handover. After pickup route to support. Return to C28 with explicit outcome. |
+| C30 | Cancel request | Interactive prototype | From C13 select a reason, keep the request or confirm to clear the simulated submission and show the reason in empty Orders. Try flow records who cancelled and when, up to pickup verification. Post-pickup support and order history still need work. |
 | C31 | Repeat booking | Gallery | Continue → C07 then C08. Never reuse old codes or prior acceptance. |
 | C32 | Payment issue | Gallery | Submit → S23 and A25. Preserve original payment history. |
-| D01 | Driver registration | Gallery | Resume the first incomplete section. Already submitted → D08. Never imply the driver can take work yet. |
-| D02 | Driver details | Gallery | Require complete contact details → D03. Preserve draft when leaving. |
-| D03 | Vehicle details | Gallery | Invalid units or missing required fields block D04. Use fictional registration DEMO 17. |
-| D04 | Document checklist | Gallery | Tap a row → D05. All required files present → D07. Uploaded is distinct from approved. |
-| D05 | Add document | Gallery | Native picker → D06. Cancel returns to checklist. Unsupported type or unreadable file explains how to retry. |
-| D06 | Preview document | Gallery | Save → D04 or D09. Failed upload preserves selection and retry. Never use real identifiers. |
-| D07 | Review application | Gallery | Submit once → D08 and A07. No approval by submission alone. |
-| D08 | Pending approval | Gallery | Decision notification → D09 or D10. Keep new work unavailable. |
-| D09 | Corrections | Gallery | D05 → D06 → D09 → D08. Require a fresh reviewer decision. |
-| D10 | Application decision | Gallery | Approved → D11 offline. Rejected remains blocked. |
-| D11 | Work dashboard | Gallery | Approved and eligible → online with D22 or D26. Failed fetch has its own retry state. Offline never erases active trips. |
+| D01 | Driver registration | Interactive prototype | Resume the first incomplete section. Already submitted → D08. Never imply the driver can take work yet. |
+| D02 | Driver details | Interactive prototype | Confirm the masked sample contact → D03. Preserve draft when leaving. |
+| D03 | Vehicle details | Interactive prototype | Invalid units or missing required fields block D04. Use fictional registration DEMO 17. |
+| D04 | Document checklist | Interactive prototype | Tap a row → D05. All required files present → D07. Uploaded is distinct from approved. |
+| D05 | Add document | Interactive prototype | Sample choice → D06. A real file picker is pending. Cancel returns to checklist. Unsupported type or unreadable file explains how to retry. |
+| D06 | Preview document | Interactive prototype | Save → D04 or D09. Failed upload preserves selection and retry. Never use real identifiers. |
+| D07 | Review application | Interactive prototype | Submit once → D08 and A07. No approval by submission alone. |
+| D08 | Pending approval | Guided prototype | Decision notification → D09 or D10. Keep new work unavailable. |
+| D09 | Corrections | Guided prototype | Replace the flagged sample via D04 → D05 → D06. Resubmit from D04 to D08 for a fresh decision. |
+| D10 | Application decision | Guided prototype | Approved → D11 offline. Rejected remains blocked. |
+| D11 | Work dashboard | Guided prototype | Approved and eligible → online with D22 or D26. Failed fetch has its own retry state. Offline never erases active trips. |
 | D12 | Routes | Gallery | Create or edit → D13. Preview → D14. Availability → D15. |
 | D13 | Route editor | Gallery | Check distinct stops and valid times → D14. No multi-stop editor in the first pass. |
 | D14 | Route preview | Gallery | Save → D12. Publish shortcut → D17. Unsupported route keeps manual inputs. |
 | D15 | Availability | Gallery | Block overlapping reservations. Changing availability preserves confirmed work. |
-| D16 | Listings | Gallery | Create → D17. Tap → D20. Paused items visibly unavailable. |
+| D16 | Listings | Guided prototype | Create → D17. Tap → D20. Paused items visibly unavailable. |
 | D17 | Choose route and vehicle | Gallery | Missing route → D13. Missing approval → D40. Valid selection → D18. |
 | D18 | Listing terms | Gallery | Reject excess payload or schedule conflict. Continue → D19. |
 | D19 | Publish review | Gallery | Publish → D20 and C08 when eligible. Save draft if interrupted. |
@@ -396,18 +404,18 @@ Run node gallery-src/build.cjs to regenerate the standalone file. Run python gal
 | D37 | Payment outcome | Gallery | Matching reports → D39. Mismatch → A25. Retain pending until confirmed. |
 | D38 | Earnings | Gallery | Open transaction → D39. Do not count outstanding money as received. |
 | D39 | Transaction | Gallery | Open D29 in history mode or S22. |
-| D40 | Vehicle renewals | Gallery | New version → D05 and A07. Expired approval blocks new jobs. |
+| D40 | Vehicle renewals | Guided prototype | Submit a sample replacement directly for review. Expiry blocks new jobs. A confirmed assignment remains accessible. |
 | A01 | Operations dashboard | Gallery | Queue links → A02, A07, A17, A23 or A35. Clicking a count opens the corresponding filtered list. |
 | A02 | Alerts | Gallery | Open relevant record. Reading an alert never resolves its case. |
 | A03 | Customers | Gallery | Select → A04. Restrict personal data to authorized roles. |
 | A04 | Customer record | Gallery | Open A18 or A36. Access changes → A34. Protect active deliveries. |
 | A05 | Drivers | Gallery | Driver → A06. Pending review → A07. |
 | A06 | Driver record | Gallery | Open A08 or A11. Suspension requires a reason and preserves custody. |
-| A07 | Verification queue | Gallery | Select → A08. Preserve filters after decision. |
-| A08 | Application review | Gallery | Inspect → A09. Decide → A10 once permitted. History → A11. |
-| A09 | File review | Gallery | Return → A08. Marking one file accepted cannot approve the driver. |
-| A10 | Driver decision | Gallery | Missing approval disables final approval. Outcome → D09 or D10 plus A11. Stale revision forces refresh. |
-| A11 | Review history | Gallery | Open a permitted revision → A09. History is read-only. |
+| A07 | Verification queue | Guided prototype | One sample application shares a screen with A08. Queue filters remain planned. |
+| A08 | Application review | Guided prototype | Inspect → A09. Decide → A10 once permitted. History → A11. |
+| A09 | File review | Guided prototype | Return → A08. Marking one file accepted cannot approve the driver. |
+| A10 | Driver decision | Guided prototype | Missing approval disables final approval. Outcome → D09 or D10 plus A11. Stale revision forces refresh. |
+| A11 | Review history | Guided prototype | Read-only list of decisions, reasons and file versions. Reopening past files remains planned. |
 | A12 | Listings and requests | Gallery | Select → A13. Preserve the chosen record type. |
 | A13 | Listing review | Gallery | Moderate → A14. Confirmed jobs → A18. |
 | A14 | Moderation | Gallery | Confirm → A13 and A34. Preserve booked commitments. |

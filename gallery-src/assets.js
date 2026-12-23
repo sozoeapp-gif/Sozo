@@ -56,7 +56,7 @@ function loadLibrary(){
    .map(([mode,label])=>['map-'+mode,label,assetSvg(map(mode)).outerHTML])
  ]],
  ['Icons',Object.keys(paths).map(name=>{
-   const label=({aim:'Locate',ok:'Check',earn:'Earnings',doc:'Document',gear:'Settings',user:'Account',library:'Assets',bell:'Notifications',pin:'Location',zoom:'Expand',list:'Listings'})[name]||name[0].toUpperCase()+name.slice(1)
+   const label=({edit:'Edit details',aim:'Locate',ok:'Check',earn:'Earnings',doc:'Document',gear:'Settings',user:'Account',library:'Assets',bell:'Notifications',pin:'Location',zoom:'Expand',list:'Listings'})[name]||name[0].toUpperCase()+name.slice(1)
    return ['icon-'+name,label,icon(name)]
  }).sort((a,b)=>a[1].localeCompare(b[1]))]
 ]

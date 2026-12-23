@@ -39,7 +39,7 @@ body.testing>:is(.bar,main,#mobile){display:none}
 .journey .demoPhone{width:var(--w);height:var(--h);transform-origin:top left;transform:scale(var(--demo-fit));container-type:size}
 .journey button{justify-content:center;min-height:44px;white-space:normal}
 .journey .return{gap:3px;padding:8px;font-size:14px;color:inherit}
-.journey .app button:not(.return):not([data-nav]):not(:where(.bookingPicker,.pickerSheet button,.carrierScreen button,.carrierFilters button,.listingPage .backBtn)){width:100%;min-height:54px;font-size:16px}
+.journey .app button:not(.return):not([data-nav]):not(:where(.bookingPicker,.pickerSheet button,.carrierScreen button,.carrierFilters button,.listingPage .backBtn,.postPage .backBtn,.reviewPage .backBtn,.quotePage button)){width:100%;min-height:54px;font-size:16px}
 .journey .row{text-align:left}
 .journey .row .grow{flex:1}
 .journey .secondary{background:var(--mist)}
@@ -90,3 +90,7 @@ body.testing>:is(.bar,main,#mobile){display:none}
 .lab aside{padding:4px 24px 20px}
 .lab h1{font-size:29px}
 }
+.lab button.cancelRequest{color:#982f2b;box-shadow:inset 0 0 0 1px #d7aba8}
+
+.lab .reason{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer}
+.lab .reason input{width:auto;margin:0;accent-color:currentColor;cursor:pointer}

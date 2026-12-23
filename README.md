@@ -4,6 +4,8 @@
 
 The current project is a responsive goods transport prototype. Open `gallery/index.html` directly in a browser. Use Customer, Driver or Admin to explore the layouts. Screen map searches all 131 app screens. Try flow runs a local simulation with sample data. The Assets tab contains the 49 downloadable files used in the interface.
 
+**Prototype status · 23 December 2026** · Both sample booking paths reach a cash receipt. In [Try flow](gallery/index.html#flow), use Imran’s driver account to test application review, corrections and renewal. The [Phase 2 checklist](gallery-src/README.md#phase-2-checks) explains how to simulate expiry. Use fictional details only. Sign-in, document checks and payments run locally.
+
 Run `npm ci` once from the project root. Edit files in `gallery-src` and rebuild with `npm run build`. The generated HTML is replaced on each build. See the [project guide](PROJECT-GUIDE.md) for the source map, local preview, phone setup, reference materials and current limitations.
 
 The project notes below are the original research record. The current screen inventory and [interaction specification](SOZO-APP-LOGIC.md) describe the prototype and intended workflows.

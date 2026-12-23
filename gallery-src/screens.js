@@ -1,5 +1,8 @@
+const cancellationReasons=['Plans changed','No longer needed']
+let lastCancellation=''
 // Visual route components. The guided demo supplies its own destinations.
 Object.assign(paths,{
+ edit:'M15 5l4 4M4 20l4.5-1L20 7.5a2.83 2.83 0 0 0-4-4L4.5 15Z',
  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
  down:'m6 9 6 6 6-6',calendar:'M4 5h16v16H4ZM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
  star:'m12 2 3 6.4 7 .9-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-.9Z',
@@ -129,7 +132,7 @@ function pickupMap(){
  const body=title('Confirm pickup')+address+landmark+pickupButton('use','Use this pickup','action')
  return app(div('detail',map('pin')+sheet(body)),'mapview pickupMap')
 }
-function bindPickupMap(page,draft,back,accept){
+function bindPickupMap(page,draft,back,accept,changed=()=>{}){
  const svg=page.querySelector('svg.map')
  const tools=page.querySelector('.maptools')
  const address=page.querySelector('.sheet button .label')
@@ -158,13 +161,17 @@ function bindPickupMap(page,draft,back,accept){
   svg.setAttribute('viewBox',[x-195,y-195,390,390].join(' '))
   pin.setAttribute('transform','translate('+(x-187)+' '+(y-198)+')')
   const name=place.name+(place===start&&draft.source?' · '+draft.source:'')
-  if(address.textContent!==name){
+  if(initialDraw||address.textContent!==name){
    address.textContent=name
    landmark.value=edits.get(place.name)??place.note
   }
+  if(initialDraw)return
+  changed({...selected,note:landmark.value})
  }
+ let initialDraw=true
  show(start)
- landmark.oninput=()=>edits.set(selected.name,landmark.value)
+ initialDraw=false
+ landmark.oninput=()=>{edits.set(selected.name,landmark.value);changed({...selected,note:landmark.value})}
  landmark.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)landmark.blur()}
  svg.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return
@@ -238,7 +245,7 @@ function deliveryScreen(){
    '<div role="alert"></div>')+
   div('foot','<button type="submit" class="action">Continue</button>')+'</form>'
 }
-function bindDelivery(form,data,pickup,back,accept){
+function bindDelivery(form,data,pickup,back,accept,changed=()=>{}){
  const {drop,landmark,person,phone,receiver}=form.elements
  const results=form.querySelector('.dropMatches'),error=form.querySelector('[role=alert]')
  const contactFields=form.querySelector('.otherContact')
@@ -267,6 +274,7 @@ function bindDelivery(form,data,pickup,back,accept){
   input.focus()
   error.scrollIntoView({block:'nearest'})
  }
+ const remember=()=>changed({to:drop.value,landmark:landmark.value,other:receiver.value==='other',name:person.value,phone:phone.value})
  function choose(place){
   drop.value=place.name
   landmark.value=place.note
@@ -274,6 +282,7 @@ function bindDelivery(form,data,pickup,back,accept){
   clearError()
   landmark.focus()
   landmark.select()
+  remember()
  }
  form.oninput=e=>{
   clearError()
@@ -320,6 +329,7 @@ function bindDelivery(form,data,pickup,back,accept){
   }
   accept({to,landmark:landmark.value.trim(),other,...contact})
  }
+ form.addEventListener('input',remember)
 }
 
 // The gallery and Try flow use the same form but keep independent drafts.
@@ -587,7 +597,7 @@ function vehicleScreen(editing=false){
    tick('stackable','Boxes can be stacked')+'<small role="status"></small>')+
   div('foot','<button class="action" type="submit">'+(editing?'Save changes':'Choose pickup time')+'</button>')+'</form>'
 }
-function bindVehicle(form,load,initial,back,accept,editLoad){
+function bindVehicle(form,load,initial,back,accept,editLoad,changed=()=>{}){
  const f=form.elements,settings=handlingValues(initial)
  const alert=form.querySelector('[role=alert]'),status=form.querySelector('[role=status]')
  for(const [key,value] of Object.entries(settings)){
@@ -630,13 +640,14 @@ function bindVehicle(form,load,initial,back,accept,editLoad){
   status.textContent=fit.error?'':(fit.review?'Estimated fit · '+fit.count+(fit.count===1?' box':' boxes')+' at the largest size. ':'')+
    'Keep boxes upright. '+(settings.stackable?'':'Do not stack. ')+
    'Driver to confirm fit, access and help. Sample space · '+v.bed.join(' × ')+' cm.'
+  changed({...settings})
   return !fit.error
  }
  form.onclick=e=>{
   e.stopPropagation()
   if(e.target.closest('.backBtn'))back()
  }
- form.oninput=e=>{if(e.target!==f.accessNote)update()}
+ form.oninput=e=>{if(e.target!==f.accessNote)update();else changed({...settings,accessNote:f.accessNote.value})}
  form.onsubmit=e=>{
   e.preventDefault()
   if(!update()){alert.scrollIntoView({block:'center'});return}
@@ -646,17 +657,23 @@ function bindVehicle(form,load,initial,back,accept,editLoad){
  update()
 }
 function connectBookingGallery(scope,focus=false){
+ for(const form of scope.querySelectorAll('.driverSetup'))connectDriverSetup(form)
  connectCarrierGallery(scope)
+ const editing=postEdit
+ const pickup=editing?.pickup||galleryPickup
+ const loadData=editing?.load||galleryLoad
+ const returnOrContinue=next=>inspect(editing?.origin||next)
  const search=scope.querySelector('.pickupSearch'),confirm=scope.querySelector('.pickupMap')
- if(search)bindPickupSearch(search,galleryPickup,()=>inspect('C01'),()=>inspect('C03'),()=>{},focus)
- if(confirm)bindPickupMap(confirm,galleryPickup,()=>inspect('C02'),()=>inspect('C04'))
+ if(search)bindPickupSearch(search,pickup,()=>returnOrContinue('C01'),()=>inspect('C03'),()=>{},focus)
+ if(confirm)bindPickupMap(confirm,pickup,()=>inspect('C02'),()=>{Object.assign(galleryPickup,pickup);returnOrContinue('C04')})
  const delivery=scope.querySelector('.deliveryScreen')
  if(delivery)bindDelivery(delivery,galleryDelivery,()=>galleryPickup.point?.name||pickupPlaces[0].name,
-  ()=>inspect('C03'),details=>{Object.assign(galleryDelivery,details);inspect('C05')})
+  ()=>returnOrContinue('C03'),details=>{Object.assign(galleryDelivery,details);returnOrContinue('C05')})
  const vehicle=scope.querySelector('.vehicleScreen')
- if(vehicle)bindVehicle(vehicle,galleryLoad,galleryVehicle,()=>inspect('C05'),settings=>{
+ if(vehicle)bindVehicle(vehicle,galleryLoad,editing?{vehicleType:'any',...galleryVehicle,...editing.preference}:galleryVehicle,()=>returnOrContinue('C05'),settings=>{
   Object.assign(galleryVehicle,settings)
-  inspect('C07','C06')
+  if(editing)inspect(editing.origin)
+  else inspect('C07','C06')
  },settings=>{Object.assign(galleryVehicle,settings);inspect('C05')})
  const timing=scope.querySelector('.timingScreen')
  if(timing)connectGalleryTiming(timing)
@@ -664,10 +681,12 @@ function connectBookingGallery(scope,focus=false){
  if(load){
   if(!states.C05){galleryLoad.review='';galleryLoad.flagged=false}
   else if(!galleryLoad.review)galleryLoad.review='weight'
-  bindLoad(load,galleryLoad,()=>inspect('C04'),values=>{
-   Object.assign(galleryLoad,values)
-   inspect('C06')
+  bindLoad(load,loadData,()=>returnOrContinue('C04'),values=>{
+   Object.assign(galleryLoad,values,{review:'',flagged:false})
+   if(editing){states.C11=false;states.C05=false}
+   returnOrContinue('C06')
   },()=>{
+   if(editing)return
    const review=!!galleryLoad.review
    if(review===!!states.C05)return
    states.C05=review
@@ -700,8 +719,8 @@ function driverHome(go=jump,online=false,jobInfo=null,earnings='₹1,450 today')
  const work=div('sheet stack',titleRow+(jobLink||vehicle)+links)
  return app(dockHead(go,earnings)+div('detail',map('work')+work)+tabs(true,'Work',go),'mapview driverHome')
 }
-function accountView(d,go=jump){
- const profile=div('profile flex',avatar(d?'IR':'AK')+split(d?'Imran Raza':'Aarif Khan',d?'imran@example.com':'aarif@example.com'))
+function accountView(d,go=jump,profileName){
+ const profile=div('profile flex',avatar(d?'IR':'AK')+split(bookingText(profileName||sampleAccount(d).name),d?'imran@example.com':'aarif@example.com'))
  const item=(i,label,n,to)=>tool(i,label,n,to,go)
  return app(dockHead(go)+content(title('Account')+profile+div('tools',item('user','Edit profile','','S15')+(d?item('truck','Vehicle and documents','Mini truck · DEMO 17','D40'):'')+item('bell','Notifications','','S12')+item('gear','Settings','','S16')+item('help','Help and support','','S21')+item('back','Sign out','','S20')))+tabs(d,'Account',go),'account')
 }
@@ -713,7 +732,7 @@ function summaryPage(i,empty){
   D16:['Listings',['Published','Drafts','Closed'],'Published','View requests','D20']
  }[i]
  const listing=i==='D16',customer=i==='C27'
- const contentBlock=empty?emptyState('No '+name.toLowerCase()+' yet',customer?'Plan a delivery to get started.':listing?'Choose a route to offer your truck.':'Find a load that fits your route.',customer?'C01':listing?'D17':'D22',customer?'Find a carrier':listing?'Create listing':'Find jobs'):
+ const contentBlock=empty?emptyState('No '+name.toLowerCase()+' yet',customer?(lastCancellation?'Request cancelled · '+lastCancellation:'Plan a delivery to get started.'):listing?'Choose a route to offer your truck.':'Find a load that fits your route.',customer?'C01':listing?'D17':'D22',customer?'Find a carrier':listing?'Create listing':'Find jobs'):
  div('orderBlock stack',pair(h(listing?'Mini truck':'J017'),tag(first))+
  (listing?carInfo('One request','Today · 10:00–14:00'):div('miniMap',map('track')))+route+rule+
  pair(listing?'750 kg · Covered':job,price('700'))+jump(tab,second,'action'))+
@@ -721,6 +740,8 @@ function summaryPage(i,empty){
  return app(dockHead()+content(title(name)+segments(...filters)+contentBlock)+tabs(!customer,name),'overview')
 }
 function screenView(id,v,r){
+ if(driverStages.includes(id))return setupView(id,galleryDriver)
+ if(id==='C15'||id==='C16')return galleryOfferScreen(id)
  const d=r==='driver',driverName=d?'Imran Raza':'Aarif Khan',email=d?'imran@example.com':'aarif@example.com'
  const page=(t,b,l,to=destination(id,r),cls)=>task(t,b,l,to,cls)
  const info=(label,body,action,to,mark)=>page(label,roundMark(mark)+body,action,to,'result')
@@ -731,9 +752,7 @@ function screenView(id,v,r){
  case 'C01':return customerHome(jump,v?{active:true,title:'On the way',route:routeLine,note:'12 min remaining',cta:'Track delivery'}:null,galleryTiming.slot?'Later':'Now')
  case 'D11':return driverHome(jump,v,v?{title:'New request',route:routeLine,fee:700}:null)
  case 'C27':case 'D16':case 'D28':return summaryPage(id,v)
- case 'S03':return entryForm('Choose an account',jump('S05',avatar(d?'IR':'AK')+split(driverName,email)+icon('right'),'tool')+small('Sample Google account'),'Cancel','S02')
- case 'S04':return entryForm(v?'Sign-in failed':'Signing in…',v?small('Check your connection and try again.'):div('spinner','')+small('Checking your Google account.'),v?'Get help':'',v?'S06':'S05')
- case 'S05':return app(head('')+div('scroller',div('photo'+(d?' driver':''),'')+div('pad stack',title('What should we call you?')+labeled('Full name',driverName)+small(email)))+div('foot',jump(destination(id,r),'Continue','action')))
+ case 'S02':case 'S03':case 'S04':case 'S05':return signInView(id,d,v,galleryProfiles[r])
  case 'S06':return entryForm('Trouble signing in?',small('Check which Google account you used.')+jump('S07','Recover account','plain')+jump('S21','Get help','plain'),'Try another account','S03')
  case 'S07':return info('Recover account',h('Continue with Google')+small('Google handles account recovery. Return here when you’re ready to sign in.'),'Back to sign-in','S02','shield')
  case 'S08':return page('Sozo Admin',labeled('Staff email','review@example.com')+labeled('Password','••••••••••')+small('Invited staff only.'),'Sign in')
@@ -742,7 +761,7 @@ function screenView(id,v,r){
  case 'S11':return info('Sign in again',small('Your session expired. Sign in to continue.'),'Sign in',undefined,'time')
  case 'S12':return page('Notifications',h('Today')+div('tools',place('S13','bell',d?'New request':'Driver assigned','J017 · Just now')+place(d?'D25':'C15','doc',d?'Quote accepted':'New quote','Mill Lane → Lake Road · 9:25'))+h('Earlier')+place(d?'D39':'C25','cash','Payment confirmed','J016 · Yesterday'))
  case 'S13':return page(d?'New booking request':'Your driver is on the way',small('Today · 10:42')+carInfo()+h('Booking J017')+summaryBox(),d?'View request':'View booking')
- case 'S14':return accountView(d)
+ case 'S14':return accountView(d,jump,galleryProfiles[r])
  case 'S15':return page('Edit profile',avatar(d?'IR':'AK')+labeled('Full name',driverName)+labeled('Contact number','+91 ••••• ••123')+labeled('Google account',email)+small('Change your sign-in email in Google.'),'Save changes')
  case 'S16':return page('Settings',div('tools',place('S17','bell','Notifications','Bookings and payments')+place('S18','pin','Location and privacy','Location access and data')+place('S19','shield','Security','Signed-in devices'))+rule+small('Terms of service · Privacy policy'))
  case 'S17':return page('Notifications',h('Updates')+lines(['Booking updates',tag('On')],['Payment updates',tag('On')],['Product news',tag('Off','neutral')])+hint('bell','Notifications are allowed on this device.'),'Save preferences')
@@ -756,7 +775,7 @@ function screenView(id,v,r){
  case 'C03':return pickupMap()
  case 'C04':return deliveryScreen()
  case 'C05':return loadScreen()
- case 'C06':return vehicleScreen()
+ case 'C06':return vehicleScreen(!!postEdit)
  case 'C07':return timingScreen()
  case 'C08':return carrierScreen()
  case 'C09':return carrierFilters(gallerySearch(),galleryResults)
@@ -764,12 +783,20 @@ function screenView(id,v,r){
   const s=gallerySearch()
   return carrierDetail(s,carrierResults(s,galleryResults,states.C08).selected,v)
  }
- case 'C11':return page('Post a load',art()+small('Ask drivers on this route for quotes.')+div('tools',place('C02','route',routeLine,'Pickup and delivery')+place('C05','box',job,'60 × 40 × 35 cm')+place('C06','truck','Covered truck','Help at both stops')+place('C07','time','Pickup time',pickupLabel(galleryTiming.slot))),'Review request')
- case 'C12':return galleryRequestId?directReview(galleryRequestId):page('Review request',summaryBox()+lines(['Pickup','Now'],['Loading','1 helper'],['Unloading','1 helper'],['Payment','Cash at delivery'] )+hint('doc','Review the final price before booking.'),'Send request')
- case 'C13':return page(v?'Request expired':'Waiting for quotes',div('miniMap',map('work'))+summaryBox()+small(v?'No drivers responded. Change the pickup time or try again.':'We’ll let you know when drivers respond.')+place('C30','close','Cancel request'),v?'Edit request':'View offers')
- case 'C14':return page('Compare quotes',summaryBox()+[false,true].map(other=>jump('C15',van(other)+split(other?'Adil':'Imran',other?'Pickup · 18 min':'Mini truck · 8 min')+price(other?'920':'700'),'tool bid')).join('')+hint('user','Both include help at each stop.'),'Review ₹700 quote')
- case 'C15':return page('Your quote',carInfo('Imran · Mini truck','8 min to pickup')+tag('Valid for 10 min','amber')+amountList()+small('Covered vehicle and one helper at each stop.')+jump('C14','Decline quote','plain'),'Review booking')
- case 'C17':return mapPage('Driver assigned','track',contacts(true)+pair(h('8 min to pickup'),price('700'))+place('C28','doc','Booking J017',routeLine),'Pickup instructions')
+ case 'C11':return postLoad(galleryPost())
+ case 'C12':{
+  const draft=galleryReview()
+  return reviewRequest(draft,galleryRequestId,jump,sameReview(draft))
+ }
+ case 'C13':return waitingReview(sentReview||galleryReview(),v)
+ case 'C14':return galleryComparison()
+ case 'C17':if(assignedQuote){
+  const {s,offer}=assignedQuote,v=demoCarriers[offer.id]
+  const driver=div('flex',avatar(v.name[0])+split(v.name,v.vehicle+' · '+v.plate))
+  return mapPage('Driver assigned','track',driver+pair(h(s.slot?pickupLabel(s.slot):v.minutes+' min to pickup'),price(offer.amount))+
+   place('C28','doc','Booking J017',bookingText(s.from+' → '+s.to)),'Pickup instructions')
+ }
+ return mapPage('Driver assigned','track',contacts(true)+pair(h('8 min to pickup'),price('700'))+place('C28','doc','Booking J017',routeLine),'Pickup instructions')
  case 'C18':return page('Pickup handover',contacts(true)+summaryBox()+h('Pickup code')+div('pinCode','3184')+hint('shield','Share only after checking the truck and loading all six boxes.')+place('S22','help','Report a problem'),'Track delivery')
  case 'C20':return page('At delivery',contacts(true)+h('Lake Road')+small('Opposite Hill Park · 6 boxes')+rule+h('Delivery code')+div('pinCode','6259')+small('Check every box before giving the driver this code.')+place('S22','help','Something is wrong'))
  case 'C21':return info('Delivered',h('6 boxes received')+small('Lake Road · Today at 11:18')+cashTotal('Still to pay'),'Pay ₹700')
@@ -779,14 +806,13 @@ function screenView(id,v,r){
  case 'C26':return page('How was the delivery?',contacts(true)+div('stars',icon('star').repeat(5))+h('What went well?')+choice('Careful handling',true)+choice('On time')+labeled('Comment · Optional','All six boxes arrived safely.')+jump('C27','Skip','plain'),'Submit rating')
  case 'C28':return page('Order J017',tag('In transit')+contacts(true)+summaryBox()+lines(['Pickup','10:42'],['Arrival','11:18'],['Cash due','₹700'] )+place('S21','help','Get help'),'Track delivery')
  case 'C29':return page('Edit request',place('C02','route',routeLine)+place('C05','box',job)+place('C07','time','Pickup time',pickupLabel(galleryTiming.slot))+hint('time','Drivers will need to review your changes.'),'Save changes')
- case 'C30':return page('Cancel request?',summaryBox()+small('The driver hasn’t collected your load.')+choice('Plans changed',true)+choice('No longer needed')+jump('C13','Keep request','plain'),'Confirm cancellation')
+ case 'C30':return page('Cancel request?',(cancelFromWait?waitingSummary(sentReview||galleryReview()):summaryBox())+
+  small('The driver hasn’t collected your load.')+
+  cancellationReasons.map((reason,i)=>'<label class="flex offer '+(i?'choice':'selected')+'">'+reason+
+   '<input type="radio" name="cancelReason" value="'+i+'" class="radio" '+(i?'':'checked')+'></label>').join('')+
+  jump('C13','Keep request','plain'),'Confirm cancellation')
  case 'C31':return page('Book again',summaryBox()+carInfo()+small('Review the load and choose a new pickup time. Prices may change.')+place('C05','box','Edit load details'),'Choose a time')
  case 'C32':return page('Payment issue',cashTotal('Reported cash')+h('Booking J017')+labeled('Issue','Driver hasn’t confirmed')+labeled('Details','I paid the driver at Lake Road.')+row('add','Attach proof · Optional')+hint('shield','Don’t pay again while we review this.'),'Request review')
- case 'D02':return page('Your details',avatar('IR')+labeled('Full name','Imran Raza')+labeled('Contact number','+91 ••••• ••456')+labeled('Google account',email)+small('Use the name on your driving licence.'),'Continue')
- case 'D03':return page('Your vehicle',carInfo()+labeled('Registration','DEMO 17')+labeled('Vehicle type','Mini truck')+labeled('Body','Covered')+labeled('Payload capacity','750 kg')+labeled('Load bed · L × W × H','210 × 145 × 140 cm'),'Continue')
- case 'D05':return page('Vehicle registration',art(true)+h('Include all four corners')+small('Keep the plate number in focus. Avoid glare and shadows.')+place('D06','doc','Choose a file','JPG, PNG or PDF'),'Take a photo')
- case 'D06':return page('Check the photo',div('documentPreview',art(true)+h('Registration · DEMO 17'))+small('Can you read the plate number and expiry date?')+place('D05','doc','Retake or replace'),'Use this file')
- case 'D07':return page('Review application',carInfo()+place('D02','user','Imran Raza','Contact verified')+place('D03','truck','DEMO 17','Mini truck · Covered')+place('D04','doc','4 documents','Ready for review')+hint('time','You can take jobs after approval.'),'Submit application')
  case 'D10':if(v)return info('Not approved',h('Vehicle details don’t match')+small('Contact support before submitting another application.'),'Get help','S21','shield');break
  case 'D12':return page('My routes',div('miniMap',map('track'))+place('D14','route',routeLine,'Today · 10:00–14:00')+place('D14','route','North Gate → Depot','Tomorrow · 13:30')+place('D15','time','Manage availability'),'Add route')
  case 'D13':return page('Add route',labeled('Start','Mill Lane')+labeled('Destination','Lake Road')+labeled('Day','Today')+labeled('Departure window','10:00–14:00')+row('truck','Mini truck','DEMO 17'),'Preview route')
