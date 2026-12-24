@@ -1,9 +1,9 @@
 function nextDemoBooking(previous={}){
- let {step,pastJobs=[],guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil,work}=previous
+ let {step,pastJobs=[],guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,supportCases,driverDraft,checklist,submittedTruck,personalDone,vehicleDone,fileIndex,documentUntil,work}=previous
  if(['done','closed'].includes(step))pastJobs=[pastOrder(previous),...pastJobs].slice(0,20)
  if(work){for(const key of ['declining','withdrawn','withdrawing','quoteDraft','jobsTab','quoteMode','declineIndex'])delete work[key]}
  return {pastJobs,step:'draft',from:'Mill Lane',to:'Lake Road',weight:90,fee:700,log:['New booking'],tries:0,
-  guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil,work}
+  guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,supportCases,driverDraft,checklist,submittedTruck,personalDone,vehicleDone,fileIndex,documentUntil,work}
 }
 ;(()=>{
 const root=document.createElement('div')
@@ -28,6 +28,17 @@ if(!currentApproval(s)){
 }
 const clean=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 // A second view may have accepted a quote while this one was editing.
+function shareGuided(){
+ office.guided=s;office.saveGuided=persist
+ if(s.orderRef)office.sequence=Math.max(office.sequence,Number(s.orderRef.slice(1))||0)
+ if(s.ledger&&!staffCash.includes(s.ledger)){
+  const old=staffCash.findIndex(x=>x.id===s.ledger.id)
+  if(old>=0)staffCash[old]=s.ledger
+  else staffCash.push(s.ledger)
+  if(!getJob(s.ledger.id))dispatchJobs.push({id:s.ledger.id,driver:Math.max(0,office.drivers.findIndex(x=>x.id===demoCarriers[s.carrier]?.plate)),customer:0,tab:'Past',state:'Delivered',route:0,stops:workLabel(s),fare:s.fee,events:['Delivery verified']})
+ }
+}
+shareGuided()
 function persist(){
  try{
   const saved=localStorage.getItem(key)
@@ -42,6 +53,7 @@ function persist(){
    renderFlow()
    return false
   }
+  shareGuided()
   const next=JSON.stringify(s)
   localStorage.setItem(key,next)
   lastSaved=next
@@ -67,9 +79,14 @@ function visit(next,r=role){
  if(next==='inbox')next='S12'
  if(next==='help')next='S21'
  if(next==='orders')next='C27'
+ rememberEntry(s,next,screen)
  role=r;screen=next;reveal=reset=false;renderFlow()
 }
 function renderFlow(){
+ if(matchExpired(s)&&!reset&&['booking','D22','D23','D24','D26','D27'].includes(screen)){
+  s.step='closed';s.log.unshift('Request expired · Matching window ended');screen='booking'
+  if(!persist())return
+ }
  if(s.guided&&reviewedDriver(s)&&!currentApproval(s)&&(s.online||s.published)){
   s.online=s.published=false;persist()
  }
@@ -165,7 +182,7 @@ function renderFlow(){
     act('Cancel request','cancel','Requested cancellation','cancelRequest')
    }
    else{
-    const respond=fee=>{if(s.guided&&primary==='mini'&&!eligibleForPickup(s))return visit('driver');s.fee=fee;s.quotedAt=Date.now();s.offers=driverOffers(s,fee,s.quotedAt);go('offer',carrier.name+' quoted ₹'+fee+(open?matches.slice(1).map(id=>' · '+demoCarriers[id].name+' also quoted ₹'+estimate(id)).join(''):''))}
+    const respond=fee=>{if(matchExpired(s))return renderFlow();if(s.guided&&primary==='mini'&&!eligibleForPickup(s))return visit('driver');s.fee=fee;s.quotedAt=Date.now();s.offers=driverOffers(s,fee,s.quotedAt);go('offer',carrier.name+' quoted ₹'+fee+(open?matches.slice(1).map(id=>' · '+demoCarriers[id].name+' also quoted ₹'+estimate(id)).join(''):''))}
     buttons=button((open?'Send quote · ₹':'Accept at ₹')+amount,()=>respond(amount),'primary')
     buttons+=button('Offer ₹'+(amount+50)+' for extra distance',()=>respond(amount+50))
     act('Decline request','closed','Declined job')
@@ -279,9 +296,10 @@ function renderFlow(){
  const vehicle=s.mode?(s.carrier?carrier.name+' · '+carrier.vehicle:'Open load'):'Covered truck'
  root.innerHTML='<header>'+(s.guided?button('‹ Home',()=>visit(c?'home':'driver')):button('‹ Gallery',()=>{location.hash=''}))+'<div class="group">'+tabs+'</div>'+button('Reset',()=>{reset=true;renderFlow()})+'</header>'+
  '<div class="panel"><div class="badge">Demo · '+phase+'</div><h1 tabindex="-1">'+title+'</h1><p>'+hint+'</p>'+
- (reset?'':'<div class="ticket">'+vehicleArt(carrier.type)+'<div><b>'+vehicle+'</b>'+(stage==='draft'?'Up to 750 kg':clean(cargo))+'</div></div>')+
+ (reset?'':'<div class="ticket">'+(stage==='request'&&c?div('searchPulse',vehicleArt(carrier.type)):vehicleArt(carrier.type))+'<div><b>'+vehicle+'</b>'+(stage==='draft'?'Up to 750 kg':clean(cargo))+'</div></div>')+
  '<div>'+route+'</div>'+body+'<div role="alert"></div>'+buttons+'</div><aside><h2>Booking history</h2><p>Sample data · '+(memory?'Session only':'Saved in this browser')+'</p><ol>'+s.log.map(x=>'<li>'+clean(x)+'</li>').join('')+'</ol></aside>'
  window.scrollTo(0,0)
+ presentPhone(root)
  root.querySelector('h1').focus({preventScroll:true})
 }
 root.addEventListener('input',e=>{
@@ -303,6 +321,7 @@ function sync(){
 }
 // A tab left open past midnight must stop advertising new work.
 setInterval(()=>{
+ if(!root.hidden&&matchExpired(s)&&screen==='booking')renderFlow()
  if(!root.hidden&&s.guided&&reviewedDriver(s)&&!currentApproval(s)&&(s.online||s.published))renderFlow()
 },30000)
 window.addEventListener('hashchange',sync)

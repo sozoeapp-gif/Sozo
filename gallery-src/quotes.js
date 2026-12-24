@@ -4,7 +4,7 @@ function makeQuote(s,id,start,amount,revision=1){
  const {total}=requestDetails(s)
  const {base,loading,unloading}=carrierRates(s,id)
  const extra=amount-total(id)
- return {id,amount,revision,until:start+quoteDuration,base,loading,unloading,extra,
+ return {id,amount,revision,until:start+(s.terms?Number(s.terms.rules.validity)*60000:quoteDuration),base,loading,unloading,extra,
   amountPaise:amount*100,reason:extra?'Extra distance':'',body:listingBody(s,id),
   route:[s.from,s.to],slot:s.slot??null,load:loadValues(s)}
 }

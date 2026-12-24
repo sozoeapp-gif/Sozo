@@ -15,7 +15,7 @@ const demoCarriers = {
  danish:listing('Danish','pickup',97,50,45,false,1300,'Open'),
  farah:listing('Farah','mini',98,65,60,true,1750,'Covered')
 }
-const listingBody=(s,id)=>id==='mini'&&s.work?.listing?'Covered':demoCarriers[id].body||s.bodyType||'Covered'
+const listingBody=(s,id)=>id==='mini'&&(s.work?.listing||searchApplication(s))?'Covered':demoCarriers[id].body||s.bodyType||'Covered'
 function carrierRates(s,id){
  const d=id==='mini'?(s.requestListing||s.work?.listing):null
  return {base:d?.base??demoCarriers[id].base,loading:s.loading===false?0:d?.loading??150,unloading:s.unloading===false?0:d?.unloading??100}
@@ -176,7 +176,7 @@ function customerRequest({root,s,screen,btn,visit,save,clean}){
    if(next!=='C13')return actions[next]()
    sending=true
    const event=open?'Posted a load for quotes':'Sent request to '+carrier.name
-   save({step:'request',requestListing:!open&&s.carrier==='mini'?s.work?.listing:null,requestedAt:Date.now(),fee:open?null:total(s.carrier),log:['Customer · '+event,...s.log]},'booking')
+   save({step:'request',terms:newTerms(),orderRef:'J'+(++office.sequence),requestListing:!open&&s.carrier==='mini'?s.work?.listing:null,requestedAt:Date.now(),fee:open?null:total(s.carrier),log:['Customer · '+event,...s.log]},'booking')
   }
   const actions={
    C02:()=>save({pickupReturn:screen,pickupDraft:{query:s.from,point:s.pickupPoint,recent:s.pickupRecent}},'pickupSearch'),

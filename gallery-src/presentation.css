@@ -1,0 +1,86 @@
+/* Shared type scale. Leave the original form controls, dock and action heights intact. */
+.app{--section-gap:16px;--label-gap:6px}
+.app :is(h1,h3){overflow-wrap:anywhere;text-wrap:pretty}
+.app:not(.welcome) :is(h1,.sheet h1,.task h1,.loadForm h1,.orderSheet h1){
+ font-size:28px;line-height:1.18;font-weight:720;letter-spacing:-1px
+}
+.app:not(.welcome) h3{font-size:18px;line-height:1.32;letter-spacing:-.4px;font-weight:650}
+.app .filterSheet h1,.app .pickerSheet h1{font-size:23px}
+.app :where(.task.stack:not(.accessTask):not(.listingDetail)){gap:var(--section-gap)}
+.app .task.stack>h1,.app .task.stack>h3,.app.start .orderSheet>h3{margin-block:0}
+.app .task .panel.stack{gap:10px}
+.app :is(.labeled,.measure,.reviewMeasure)>small:first-child,
+.app .task>.labeled>small:first-child{font-size:14px;line-height:1.4;font-weight:550;margin:0 0 var(--label-gap)}
+.app.loadScreen :is(.measure,.reviewMeasure){row-gap:0}
+.app :is(input:not([type=checkbox]):not([type=radio]),textarea):not(.stepper input){font-size:16px}
+.app .task>.flex:has(>.labeled){align-items:flex-start}
+.app .task .pair:has(>h3){gap:10px}
+.app .task :is(.price,.number,.pill),.app .waitTime{font-variant-numeric:tabular-nums}
+.app .scroller :is(input,textarea){scroll-margin:10px}
+.app .task>[role=alert]:empty,.app .task>[role=status]:empty{display:none}
+.app.start .orderSheet>.recent{margin-top:-6px}
+.app.start .orderSheet>.tool.post+h3{margin-top:1px}
+.app.driverHome>.head{justify-content:space-between}
+.app .empty{padding-top:min(3cqh,20px)}
+.app .task .noticeList:empty{display:none}
+.app .waitTime{flex-wrap:wrap;gap:4px 8px}
+.app .waitTime small{flex-basis:100%;text-align:center;font-weight:500}
+.app .waitSummary .illustration{height:clamp(74px,14cqh,126px)}
+.app .waitSummary .panel{gap:12px}
+.app .waitSummary .waitTime{margin-bottom:2px}
+.app .measure .metrics small{font-size:13px;font-weight:500}
+.app .task .labeled>textarea{display:block;resize:vertical}
+@container(max-height:690px){
+ .app{--section-gap:12px}
+ .app.start .orderSheet>.recent{margin-top:0}
+ .app .waitSummary .illustration{height:72px}
+}
+@container(max-width:359px){
+ .app:not(.welcome) :is(.loadForm h1,.sheet h1,.task h1,.orderSheet h1){font-size:26px}
+ .app.driverHome .sheet h1{font-size:23px}
+ .app .task .pair>h3{font-size:17px}
+ .app .task>.flex:has(>.labeled){gap:8px}
+}
+/* The states below use the existing Sozo artwork and palette. */
+:is(.app,.lab) .searchPulse{position:relative;align-self:center;display:grid;place-items:center;width:100%;isolation:isolate}
+:is(.app,.lab) .searchPulse:before,:is(.app,.lab) .searchPulse:after{
+ content:"";position:absolute;width:clamp(80px,14cqh,124px);aspect-ratio:1;border:2px solid var(--gold);border-radius:50%;opacity:.35;z-index:-1
+}
+:is(.app,.lab) .searchPulse:after{transform:scale(1.2);opacity:.15}
+.app .waitSummary .searchPulse .illustration{width:40%;max-height:116px}
+:is(.app,.lab) .statusCheck{display:inline-grid;place-items:center;vertical-align:middle;margin-right:9px;background:var(--mint);color:var(--green);width:28px;height:28px;border-radius:50%}
+:is(.app,.lab) .statusCheck .icon{width:20px;height:20px;stroke-width:2.6}
+.app .emptyArt{display:grid;place-items:center;position:relative;align-self:center;width:100%}
+.app .emptyArt .illustration{width:44%;max-height:150px}
+.app .emptyArt .icon{width:36px;height:36px;position:absolute;left:55%;bottom:8%;background:white;border-radius:50%;padding:5px;color:var(--accent)}
+:is(.app,.lab) .feedbackToast{position:absolute;bottom:calc(var(--safe) + 96px);inset-inline:var(--g);z-index:8;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:white;padding:12px 16px;font-size:14px;border-radius:14px}
+:is(.app,.lab) .connectionNote{order:-1;flex:none;padding:6px 12px;background:var(--ink);color:white;text-align:center;font-size:13px}
+:is(.app,.lab) .feedbackToast .icon{color:var(--gold);width:18px;height:18px}
+.app.reviewPage .foot .action{position:relative}
+.app.reviewPage .foot .action:active:after{content:"";position:absolute;right:10px;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
+.lab>.panel{position:relative;--g:16px;--safe:0px}
+.lab>.panel h1{font-size:28px;line-height:1.18;letter-spacing:-1px}
+.lab .ticket .searchPulse{width:86px;flex:none}
+.lab .ticket .searchPulse:before,.lab .ticket .searchPulse:after{width:62px}
+.lab>.panel .feedbackToast{bottom:12px;margin:0}
+.lab>.panel .connectionNote{border-radius:10px}
+@media(prefers-reduced-motion:no-preference){
+ :is(#stage,.demoPhone,.lab,article.current) .searchPulse:before,
+ :is(#stage,.demoPhone,.lab,article.current) .searchPulse:after{animation:sozoRadar 1.8s ease-out 3}
+ :is(#stage,.demoPhone,.lab,article.current) .searchPulse:after{animation-delay:.75s}
+ :is(.app,.lab) .statusCheck path{stroke-dasharray:25;animation:sozoCheck .45s ease-out}
+ .app .emptyArt .icon{animation:sozoScan 2.8s ease-in-out}
+ .app .emptyArt .illustration{animation:sozoFloat 3s ease-in-out}
+ .app :is(.pickerSheet,.filterSheet,.feedbackToast,.connectionNote){animation:sozoRise .36s ease-out}
+ .app [role=alert]:not(:empty):not([hidden]){animation:sozoInline .32s ease-out}
+ .app.reviewPage .foot .action:active:after{animation:turn .8s linear infinite}
+ :is(#stage,.demoPhone) .app[data-work-page="C19"] .routeVehicle{animation:sozoDrive 2.6s ease-out}
+}
+@keyframes sozoRadar{from{opacity:.65;transform:scale(.65)}to{opacity:0;transform:scale(1.32)}}
+@keyframes sozoCheck{from{stroke-dashoffset:25}to{stroke-dashoffset:0}}
+@keyframes sozoRise{from{opacity:.4;transform:translateY(10px)}}
+@keyframes sozoInline{from{opacity:.4;transform:translateY(-3px)}}
+@keyframes sozoScan{0%,100%{transform:translateX(0)}35%{transform:translateX(-18px)}70%{transform:translateX(6px)}}
+@keyframes sozoFloat{50%{transform:translateY(-5px)}}
+@keyframes sozoDrive{from{transform:translate(176px,220px) rotate(26deg)}to{transform:translate(193px,186px) rotate(26deg)}}
+

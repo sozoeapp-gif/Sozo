@@ -1,0 +1,56 @@
+/* One set of movements for phones and the replay tiles in Assets. */
+:root{--settle:cubic-bezier(.2,.75,.22,1)}
+@keyframes phoneForward{from{opacity:.35;translate:32px 0}}
+@keyframes phoneBack{from{opacity:.35;translate:-32px 0}}
+@keyframes phoneReveal{from{opacity:.18;translate:0 12px}}
+@keyframes phoneBrand{from{opacity:.1;scale:.8;translate:0 -14px}70%{scale:1.035}}
+@keyframes phoneConfirm{from{opacity:.25;scale:.93}}
+@keyframes phoneTap{35%{scale:.948}75%{scale:1.012}}
+@keyframes phoneChoose{from{scale:.9;opacity:.48}65%{scale:1.035}}
+@keyframes phoneTab{from{translate:0 5px;scale:.72}55%{translate:0 -3px;scale:1.16}}
+@keyframes phoneSheetIn{from{translate:0 55%;opacity:.25}}
+@keyframes phoneSheetOut{to{translate:0 100%;opacity:.2}}
+@keyframes phoneFade{from{opacity:0}}
+@keyframes phoneProgress{from{scale:0 1}80%{scale:1 1}to{opacity:0}}
+@keyframes phoneSwitch{from{transform:translateX(0)}to{transform:translateX(18px)}}
+.leavingSheet{pointer-events:none!important}
+.leavingSheet *{pointer-events:none!important}
+.app .leavingSheet .filterSheet{width:100%;max-height:92%;display:flex;flex-direction:column;gap:14px;padding-top:12px}
+@media(prefers-reduced-motion:no-preference){
+ :is(#stage,.demoPhone,article.current) .app[data-arrival="next"],.lab>.panel[data-arrival="next"]{animation:phoneForward .42s var(--settle)}
+ [data-arrival="back"]{animation:phoneBack .4s var(--settle)}
+ [data-arrival="confirm"]{animation:phoneConfirm .4s var(--settle)}
+ [data-arrival="refresh"]{animation:phoneFade .32s ease-out}
+ [data-arrival="filter"]{animation:phoneFade .25s ease-out}
+ :is(#stage,.demoPhone,article.current) .welcome .logo{animation:phoneBrand .76s var(--settle) both}
+ :is(#stage,.demoPhone,article.current) .welcome h1{animation:phoneReveal .55s .12s var(--settle) both}
+ :is(#stage,.demoPhone,article.current) :is(.login .sheet,.accessBody)>:is(.tool,.google,.profile,h1),
+ :is(#stage,.demoPhone,article.current) :is(.documentPreview,.profileEntry .photo){animation:phoneReveal .48s .06s var(--settle) backwards}
+ :is(#stage,.demoPhone,article.current) .app[data-work-page="S12"] .noticeList>*{animation:phoneReveal .45s var(--settle) backwards}
+ .app[data-work-page="S12"] .noticeList>:nth-child(2){animation-delay:.09s}
+ .app[data-work-page="S12"] .noticeList>:nth-child(n+3){animation-delay:.18s}
+ :is(#stage,.demoPhone,.lab,article.current) button:enabled:active{scale:.965}
+ :is(#stage,.demoPhone,.lab,article.current) button:enabled{transition-property:scale,background-color,color;transition-duration:.16s,.22s,.22s}
+ :is(#stage,.demoPhone,article.current) .tab.on .icon{animation:phoneTab .5s var(--settle)}
+ :is(#stage,.demoPhone,article.current) :is(.options button.on,.options button[aria-pressed=true],.filterSheet label:has(input:checked),.offer.selected .radio,.handlingCheck input:checked){animation:phoneChoose .36s var(--settle)}
+ :is(#stage,.demoPhone,article.current) :is(.carrierRows,.resultMap):not([hidden]){animation:phoneReveal .42s var(--settle)}
+ :is(#stage,.demoPhone,.lab,article.current) button:enabled:active:not(.tab){animation:phoneTap .3s var(--settle)}
+ .app .tabs .tab.on{animation:phoneChoose .38s var(--settle)}
+ .app [data-pick=center]:active .icon{animation:phoneTab .38s var(--settle)}
+ .app .pickerShade{animation:phoneFade .28s ease-out}
+ .app .pickerShade :is(.pickerSheet,.filterSheet){animation:phoneSheetIn .44s var(--settle)}
+ .app .leavingSheet{animation:phoneFade .28s ease-in reverse both}
+ .app .leavingSheet > .sheet{animation:phoneSheetOut .28s ease-in both}
+ .app .feedbackToast .icon path{stroke-dasharray:25;animation:sozoCheck .58s ease-out}
+ .app .feedbackToast[data-file-saved]:after,.app .supportPhoto[aria-busy=true]:after{
+  content:"";position:absolute;bottom:0;left:5%;height:3px;width:90%;border-radius:4px;
+  background:var(--gold);transform-origin:left;animation:phoneProgress .86s ease-out both
+ }
+ .app .supportPhoto{position:relative}
+ .app [data-file]{animation:phoneReveal .36s var(--settle)}
+}
+
+
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ body:not(:has(#viewer[open])) article.current .device>.app{animation:phoneForward .42s var(--settle)}
+}

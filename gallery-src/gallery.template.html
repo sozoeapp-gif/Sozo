@@ -392,7 +392,7 @@ function art(file=false){
 const mapTruck='<rect x="-13" y="-23" width="26" height="46" rx="6" fill="#fff" stroke="#132131" stroke-width="1.5"/><rect x="-11" y="-21" width="22" height="42" rx="4" fill="#ffbf24"/><path d="M-9-17H9v8H-9Z" fill="#263847"/><path d="M-8-5H8v23H-8Z" fill="#ffe4a9" stroke="#805210"/><path d="M-8 6H8M0-5v23" stroke="#99652a"/>'
 function map(mode){
  const live=mode==='track'||mode==='stale'||mode==='route'||mode==='carriers',work=mode==='work'
- const marker='<g transform="translate(193 186) rotate(26)">'+mapTruck+'</g>'
+ const marker='<g class="routeVehicle" transform="translate(193 186) rotate(26)">'+mapTruck+'</g>'
  let blocks=''
  const margin=mode==='pin'||mode==='carriers'?4:0
  for(let i=-margin;i<12+margin;i++)for(let j=-margin;j<13+margin;j++){
@@ -541,6 +541,8 @@ document.querySelectorAll('main article,main section').forEach(e=>e.classList.to
 }
 let signInTimer
 function inspect(id,origin){
+ rememberEntry(previewDriver,id,origin)
+ if(!supportPages.includes(id))delete previewDriver.guestHelp
  if(id!=='S23')office.previewCase=false
  clearTimeout(signInTimer)
  if(id==='S14')refreshCarrierCard('S14')
@@ -580,6 +582,8 @@ function inspect(id,origin){
   }
   if(id==='C17'){
    assignedQuote=structuredClone(current)
+   if(!previewDriver.terms)startGalleryOrder(assignedQuote.s)
+   previewDriver.assignment={...assignedQuote.s,acceptedOffer:assignedQuote.offer,fee:assignedQuote.offer.amount,carrier:assignedQuote.offer.id}
    refreshCarrierCard('C17')
   }else refreshCarrierCard('C16')
  }
@@ -620,6 +624,7 @@ function inspect(id,origin){
   id=reviewDestination(draft,galleryRequestId)
   if(id==='C13'){
    if(!sameReview(draft)){
+    startGalleryOrder(draft)
     sentReview=structuredClone(draft)
     waitingSince=Date.now()
     resetGalleryQuotes()
@@ -660,6 +665,7 @@ function inspect(id,origin){
 function select(id,scroll=true){
 if(!ids(role).includes(id)){role=owner(id);active=id;draw()}
 active=id;mobileNav()
+if(!viewer.open)markRecords($('#frame-'+id+' .app'))
 if(!viewer.open&&phone.matches&&['C02','C03','C04','C05','C06','C07','C08','C09'].includes(id))connectBookingGallery($('#frame-'+id),true)
 if(viewer.open)show()
 else if(scroll){
@@ -678,6 +684,8 @@ focusBar.innerHTML=prev+'<b id="focusTitle" aria-live="polite"></b>'+next+
  button('data-do="variant" class="variant"','')+
  button('id="closeFocus" class="outline" data-do="exit" aria-label="Exit focus" title="Exit focus"',icon('close')+'Exit focus')
 focusBar.prepend(focusDevice)
+window.addEventListener('offline',()=>connectionStatus(visiblePhone()))
+window.addEventListener('online',()=>{connectionStatus(visiblePhone());showSaved('Back online')})
 function show(){
  const returnToPost=postEdit&&['C03','C04','C05','C06'].includes(active)
  const to=returnToPost?postEdit.origin:active==='C07'?timingDestination():destination(active,role),variant=records[active][2]
@@ -701,6 +709,7 @@ function show(){
   $('#closeFocus').focus({preventScroll:true})
  }
  connectBookingGallery($('#stage'),true)
+ presentPhone($('#stage'),active)
  fitPhone()
 }
 function enter(id){

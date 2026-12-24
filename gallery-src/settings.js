@@ -39,7 +39,7 @@ function settingsSheet(form,titleText,copy,actions){
  form.append(shade)
  const buttons=[...shade.querySelectorAll('button')]
  function close(){
-  shade.remove();for(const el of children)el.inert=false
+  dismissSheet(shade);for(const el of children)el.inert=false
   old?.focus()
  }
  shade.onclick=e=>{
@@ -70,7 +70,7 @@ function bindSettings(form,s,go,fail,p,role){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back'||op==='cancel')return go(['S16','S20'].includes(id)?'S14':'S16')
+  if(op==='back'||op==='cancel')return go(backTarget(s,id,['S16','S20'].includes(id)?'S14':'S16'))
   if(settingsPages.includes(op)){p.savedPrefs=false;return go(op)}
   if(op==='expire'){if(!demo)s.signedOut=role;return go('S11')}
   if(op==='terms')return sheet('Terms of service','Prototype preview. Bookings are examples. No transport or payment is arranged.')

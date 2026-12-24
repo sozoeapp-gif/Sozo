@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sozo · Colour review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#172438;font:15px/1.42 system-ui,sans-serif}
+main{max-width:1230px;margin:auto;padding:26px 24px 56px}
+header,nav,.swatches,.name,.modes{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.name{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-1px}h2{font-size:20px;letter-spacing:-.65px}
+p,small{color:#526074}small{font-size:13px}
+nav{margin:18px 0;gap:8px}button,select{border-radius:12px;background:white;border:1px solid #d6dbe2;color:inherit;font:600 14px system-ui;padding:11px 14px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:#172438;color:white}select{margin-left:auto}
+.choices,.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article{padding:16px;background:white;border:1px solid #dbe1e8;border-radius:22px;min-width:0}
+article:first-child{border-color:#6884a6}
+.name b{font-size:12px;padding:4px 9px;border-radius:15px;background:#e0ecfa;color:#143763}
+article p{font-size:13px;margin:5px 0 12px}
+.swatches{font:600 12px ui-monospace,monospace;margin-bottom:14px;gap:14px}
+.swatches span{display:flex;align-items:center;gap:6px}
+i{width:19px;height:19px;border-radius:6px;display:inline-block;border:1px solid #18233414}
+.window{position:relative;overflow:hidden;margin:auto;box-shadow:0 0 0 1px #d6dce3;border-radius:21px;background:white}
+.phone{display:block;width:390px;height:844px;transform-origin:0 0;position:absolute;inset:0}
+section{margin-top:28px}.states{margin-top:14px;gap:10px}
+.state{background:var(--bg);color:var(--fg);display:flex;align-items:center;gap:12px;border-radius:13px;padding:14px;min-height:76px}
+.state svg{flex:none;width:23px;height:23px}.state small{display:block;color:inherit}
+.modes{margin-top:12px}.modes span{border-radius:10px;padding:10px;font-size:13px;font-weight:650}
+a{color:inherit}.jump{font-weight:600;font-size:14px}
+@media(max-width:970px){.choices{grid-template-columns:1fr}.states{grid-template-columns:repeat(2,1fr)}main{max-width:570px;padding:15px}select{margin:0;width:100%}.window{max-width:340px}}
+@media(max-width:550px){.states{grid-template-columns:1fr}button{font-size:12px;padding:10px 9px}nav{gap:5px}h1{font-size:24px}.jump{font-size:13px}article p{font-size:13px}.swatches{gap:10px}article{padding:13px}}
+</style>
+<main>
+<header><div><h1>Sozo · Route lines</h1><p>Compare six Graphite backgrounds on the same screen.</p></div><a class="jump" href="#states">See status colours ↓</a></header>
+<nav aria-label="Preview screens"></nav>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><label><input type="checkbox" id="previous"> Show the first three designs</label><select id="alternate" aria-label="Third phone"></select></div><div class="choices"></div>
+<section id="states"><h2>One status system for all three apps</h2>
+<p>Each message includes an icon and a label. Colour reinforces the meaning.</p><div class="states"></div></section>
+<section><h2>Controls and temporary states</h2><div class="modes"></div>
+<p style="margin-top:14px">These are scrollable design samples. Use the controls above to change screens. The booking prototype is unchanged.</p></section>
+</main>
+<script>
+const {cards,css}=/*DEMO*/
+const graphite=['#22272E','#F8BD39','#F2F3F5','#FFF3D6','#101419']
+const palettes=[
+ ['City streets','A gold turn on a fading street grid.',...graphite],
+ ['Sunlit route','A curved route with a warm, golden glow.',...graphite],
+ ['Dotted path','A simple looping trail on soft grey.',...graphite]
+]
+const reference=['Original route','The earlier Route Lines design.',...graphite]
+const route=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="390" height="190" fill="none"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#303944" stop-opacity=".14"/><stop offset="1" stop-color="#303944" stop-opacity="0"/></linearGradient></defs><path stroke="url(#fade)" stroke-width="1.5" d="M126 -12l107 107q10 10 20 0L369 -21M156 -15l64 64q8 8 16 0l70 -70M203 -10l204 204M265 -10l-83 83M400 12L253 159M390 81L289 180M300 -10l114 114"/><path d="M400 58h-44q-12 0-12 12v18q0 12-12 12h-21q-12 0-12 12v50" stroke="url(#fade)" stroke-width="3" stroke-dasharray="6 4"/><circle cx="344" cy="58" r="6" fill="#F8BD39" opacity=".45"/><circle cx="344" cy="58" r="2.5" fill="#22272E" opacity=".4"/></svg>')
+const streets='<g transform="translate(0 16) rotate(-22 316 44)" stroke="#717D88" stroke-width="1.1" opacity=".23"><path d="M100 -8H440M100 22H440M100 70H440M100 103H440M184 -70V170M228 -70V170M277 -70V170M352 -70V170M391 -70V170M318 70V180M318 -60V22M254 22V70M352 46H430M184 47H228M277 87H352"/><path d="M100 40H262Q274 40 286 52L420 186M335 -90V46Q335 70 359 70H440" stroke-width="4" stroke="white"/></g>'
+function paper(content,base){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="390" height="180" fill="none"><defs><radialGradient id="g" cx="86%" cy="14%" r="62%"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="m"><rect width="390" height="180" fill="url(#g)"/></mask></defs><g mask="url(#m)">'+content+'</g></svg>'
+ return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'") top center/100% auto no-repeat,'+base
+}
+function track(d,x,y,dash='none',color='#D39418'){
+ return '<path d="'+d+'" stroke="'+color+'" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="'+dash+'" opacity=".73"/><g transform="translate('+x+' '+y+')"><circle r="14" fill="#F8BD39" opacity=".22"/><circle r="7" fill="#F8BD39" stroke="white" stroke-width="2"/><circle r="2.7" fill="#22272E"/></g>'
+}
+const papers=[
+ paper(streets+'<g transform="translate(0 16) rotate(-22 316 44)">'+track('M142 70H265Q277 70 277 58V34Q277 22 289 22H352',352,22)+'</g>','#F3F5F6'),
+ paper('<ellipse cx="350" cy="36" rx="185" ry="142" fill="#FFE6AF" opacity=".53"/>'+streets+track('M142 0C218 0 222 79 277 60S323 6 358 34',358,34),'#F7F6F3'),
+ paper('<path d="M181 12Q325 144 404 6M186 7Q325 139 404 1" stroke="#CBD2D8" stroke-width="1.2"/>'+track('M138 35C194 6 266 7 290 34S266 75 266 47S320 24 349 49',349,49,'2 6','#59636C'),'#F3F5F6'),
+ 'url("data:image/svg+xml,'+route+'") top center/100% auto no-repeat,#F4F5F6'
+]
+const more=[
+ ['River crossing','A gold bridge over a soft blue river.',...graphite],
+ ['Hill road','A winding road between fine contour lines.',...graphite],
+ ['Roundabout','A small junction with a golden exit.',...graphite]
+]
+const contours=Array.from({length:14},(_,i)=>'<path transform="translate('+ (i*11-65)+' 0)" d="M243 -10 C224 23 337 7 307 47 S226 80 294 138" stroke="#9B8561" stroke-opacity=".21" stroke-width="1.1"/>').join('')
+const junction='<g transform="rotate(-18 311 47)" stroke="#9AA6AF" opacity=".45" stroke-width="1.4"><circle cx="311" cy="47" r="22"/><circle cx="311" cy="47" r="31"/><path d="M132 42H280M132 52H280M342 42H440M342 52H440M306 -29V16M316 -29V16M306 78V160M316 78V160M219 14H261Q277 14 277 -2V-36M355 9V25H427M225 84H263Q277 84 277 99V140M353 87H430"/></g>'
+const extra=[
+ paper(streets+'<path d="M294 -22C263 21 357 28 323 68S273 92 297 164" stroke="white" stroke-width="26"/><path d="M294 -22C263 21 357 28 323 68S273 92 297 164" stroke="#CFDFE9" stroke-width="22"/>'+track('M122 86L240 38Q251 34 256 45L264 63Q268 72 279 68L362 34',362,34),'#F3F6F8'),
+ paper(contours+track('M205 112C223 85 336 76 313 47S248 15 266 -6',313,47),'#F7F6F2'),
+ paper(junction+'<g transform="rotate(-18 311 47)">'+track('M134 47H285A26 26 0 0 0 337 47H364',364,47)+'</g>','#F3F5F6')
+]
+const original=palettes.slice()
+const designs=[...more,...original,reference]
+const backgrounds=[...extra,...papers]
+const backgroundFor=name=>backgrounds[designs.findIndex(d=>d[0]===name)]
+palettes.splice(0,3,...more)
+const roles={C:'Customer',D:'Driver',A:'Admin',S:'Shared'}
+const $=s=>document.querySelector(s)
+const sheet=new CSSStyleSheet()
+sheet.replaceSync(css+'\n'+`
+:host{display:block;container-type:size;font:16px "Segoe UI",system-ui,sans-serif;color:#111923;background:white}
+.app{--ink:#111923;--accent:var(--primary);--green:var(--primary);--gold:var(--pick);--mint:var(--wash);--mist:var(--wash);--honey:var(--soft);pointer-events:none}
+.app:not(.login):not(.welcome){background:var(--paper)}
+.app .scroller :is(.offer,.panel.compact,.filters,.options){background-color:white}
+.app .scroller :is(.offer,.panel.compact){box-shadow:0 1px 3px #22272e0a}
+.app .scroller,.app .sheet,.app .orderSheet{pointer-events:auto;scrollbar-width:none}
+.app :is(button,input,textarea,select,label,summary){pointer-events:none!important}
+.app :is(button.action:not(.light),.tab.on,.today,.availability,.findCarrier,.google:active){background:var(--primary)!important;color:white!important}
+.app .logo,.app :is(h1,h3),.app .price{color:var(--primary)}
+.app :is(.accessHero,.login,.welcome) .logo,.app.login .logo{color:white}
+.app :is(.tab.on .icon,.today .icon){color:var(--pick)!important}
+.app :is(.options button.on,.options button[aria-pressed=true],.call,.when,.pricebar){background:var(--pick)!important;color:#111923!important}
+.app .options button.on,.app .options button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--primary)!important}
+.app :is(.offer.selected,.offer[aria-pressed=true]){border-color:var(--primary)!important}
+.app .selected .radio{border-color:var(--primary);background:var(--primary)}
+.app :is(.pill,.row .icon,.tool .icon,.shortcut .icon){color:var(--primary)}
+.app .pill{background:var(--wash)}
+.app .notice,.app .pill.amber{background:#FFF0CE;color:#754000}
+.app .pill.neutral{background:#E9EDF2;color:#465467}
+.app .pill.good,.app .statusCheck{background:#DDF6E9;color:#086040}
+.app [role=alert],.app .danger{color:#A12233}
+.app button:disabled{background:#E5E9EF!important;color:#536074!important}
+.app *{animation:none!important}
+.app svg.map path[stroke="#173553"]{stroke:var(--primary)}
+`)
+const nav=$('nav')
+for(const [id,name] of Object.entries(roles)){
+ const b=document.createElement('button');b.textContent=name;b.dataset.role=id
+ b.onclick=()=>choose(Object.keys(cards).find(k=>k.startsWith(id)))
+ nav.append(b)
+}
+const select=document.createElement('select');select.id='pages';select.setAttribute('aria-label','Screen')
+for(const id of Object.keys(cards))select.add(new Option(cards[id][0],id))
+nav.append(select);select.onchange=()=>choose(select.value)
+function renderSamples(){ $(".choices").replaceChildren();return palettes.map(([name,copy,primary,pick,wash,soft,pressed],i)=>{
+ const el=document.createElement('article')
+ el.innerHTML='<div class="name"><h2>'+name+'</h2>'+(i?'':'<b>My pick</b>')+'</div><p>'+copy+'</p><div class="swatches">'+[primary,pick,backgroundFor(name).slice(-7)].map(hex=>'<span><i style="background:'+hex+'"></i>'+hex+'</span>').join('')+'</div><div class="window"><div class="phone"></div></div><div class="modes"><span style="background:'+pressed+';color:white">Pressed</span><span style="outline:2px solid '+primary+'">Focus</span><span style="background:'+pick+';color:#111923;outline:1.5px solid '+primary+'">Selected</span></div>'
+ $('.choices').append(el)
+ const host=el.querySelector('.phone')
+ host.style.cssText='--primary:'+primary+';--pick:'+pick+';--wash:'+wash+';--soft:'+soft
+ host.style.setProperty('--paper',backgroundFor(name))
+ const root=host.attachShadow({mode:'open'});root.adoptedStyleSheets=[sheet]
+ const fit=()=>{let w=Math.min(el.clientWidth-34,340);host.style.transform='scale('+w/390+')';host.parentNode.style.cssText='width:'+w+'px;height:'+w*844/390+'px'}
+ new ResizeObserver(fit).observe(el);fit()
+ return root
+})}
+let samples=renderSamples()
+const alternate=$('#alternate')
+designs.forEach(([name],i)=>alternate.add(new Option('Compare · '+name,i)))
+alternate.value='2'
+alternate.onchange=()=>{palettes[2]=designs[alternate.value];samples=renderSamples();choose(select.value)}
+$('#previous').onchange=e=>{
+ palettes.splice(0,3,...(e.target.checked?original:more))
+ alternate.value=e.target.checked?'5':'2'
+ samples=renderSamples();choose(select.value)
+}
+function choose(id){
+ select.value=id
+ for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.role===id[0])
+ for(const root of samples){
+  root.innerHTML=cards[id][1]
+  for(const tag of root.querySelectorAll('.pill')){
+   if(/^(Paid|Verified|Approved|Confirmed|Online|Delivered)$/i.test(tag.textContent.trim()))tag.classList.add('good')
+   if(/pending|waiting|review|hold/i.test(tag.textContent))tag.classList.add('amber')
+  }
+ }
+}
+choose('C08')
+const states=[
+ ['Success','#086040','#DDF6E9','Approved · Delivered · Paid · Saved','M4 12l5 5L20 6'],
+ ['Information','#184D86','#E6F0FF','Assigned · In transit · New message','M12 11v6m0-10v.1M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'],
+ ['Attention','#754000','#FFF0CE','Pending review · Payment due · GPS delayed','M12 3 2 21h20L12 3Zm0 6v5m0 3v.1'],
+ ['Error or urgent issue','#A12233','#FFE7EB','Invalid code · Payment mismatch · Delivery failed','M5 5l14 14M5 19 19 5'],
+ ['Unavailable','#465467','#E9EDF2','Offline · Expired · Cancelled · No results','M4 12h16'],
+ ['Action required','#79357B','#F7E6FA','Counteroffer · Document correction · Reply needed','M20 7H5l4-4M4 17h15l-4 4']
+]
+$('.states').innerHTML=states.map(([name,fg,bg,copy,path])=>'<div class="state" style="--fg:'+fg+';--bg:'+bg+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="'+path+'"/></svg><div><b>'+name+'</b><small>'+copy+'</small></div></div>').join('')
+
+document.querySelector('section .modes').innerHTML='<span style="background:#E5E9EF;color:#536074">Disabled</span><span style="background:#DFE7EF;color:#374961">Loading…</span><span style="color:#A12233;border:1px solid #A12233">Cancel request</span><span style="background:#A12233;color:white">Confirm deletion</span><span style="background:#172438;color:white">Back online</span>'
+</script></html>

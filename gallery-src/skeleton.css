@@ -1,0 +1,52 @@
+/* Skeletons borrow the final element's size. No timers hold up the local data. */
+@keyframes skeletonSweep{
+ from{background-position:105% 0,var(--bones);opacity:1}
+ 44%{background-position:-5% 0,var(--bones);opacity:1}
+ 45%{background-position:105% 0,var(--bones);opacity:1}
+ 83%{background-position:-5% 0,var(--bones);opacity:1}
+ to{background-position:-5% 0,var(--bones);opacity:0;visibility:hidden}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(#stage,.demoPhone,article.current) [data-skeleton],.motionExample.playing [data-skeleton]{position:relative;isolation:isolate}
+ :is(#stage,.demoPhone,article.current) [data-skeleton]::after,.motionExample.playing [data-skeleton]::after{
+  --bone:#d5dee7;
+  --bar:linear-gradient(var(--bone) 0 0);
+  --backdrop:var(--mist);
+  --bones:12px center,56px 34%,56px 66%;
+  --shapes:radial-gradient(circle closest-side,var(--bone) 96%,transparent 100%),var(--bar),var(--bar);
+  --sizes:32px 32px,37% 10px,55% 8px;
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background-color:var(--backdrop);
+  background-image:linear-gradient(106deg,transparent 40%,#ffffffde 50%,transparent 60%),var(--shapes);
+  background-size:240% 100%,var(--sizes);background-repeat:no-repeat;
+  animation:skeletonSweep 1.5s linear both
+ }
+ :is(#stage,.demoPhone,article.current,.motionStage) [data-skeleton="summary"]::after{
+  --bones:12px 27%,12px 54%,12px 78%,right 12px center;
+  --shapes:var(--bar),var(--bar),var(--bar),var(--bar);
+  --sizes:44% 12px,60% 8px,33% 8px,18% 24px
+ }
+ :is(#stage,.demoPhone,article.current,.motionStage) [data-skeleton="scene"]::after{
+  --bones:center,center,center;
+  --sizes:100% 100%,100% 100%,100% 100%;
+  --shapes:radial-gradient(circle at 50% 46%,#c4d1df 0 10px,white 11px 14px,transparent 15px),
+   linear-gradient(155deg,transparent 41%,#fff 41.4% 45%,transparent 45.4%),
+   repeating-linear-gradient(63deg,#e2e9ef 0 32px,#f5f7f9 33px 39px,#dbe4eb 40px 68px);
+  --backdrop:#e7edf3
+ }
+ :is(#stage,.demoPhone,article.current,.motionStage) [data-skeleton="value"]::after{
+  --bones:center;--shapes:var(--bar);--sizes:68% 9px;border-radius:12px
+ }
+ :is(#stage,.demoPhone,article.current) :is(.pickupResults,.dropMatches) [data-skeleton]::after{animation-duration:.7s}
+ :is(#stage,.demoPhone,article.current) [data-skeleton]:is(:focus-within,:active)::after{content:none}
+ :is(#stage,.demoPhone,article.current,.motionStage) [data-skeleton="line"]::after,
+ :is(#stage,.demoPhone,article.current) .noticeList small[data-skeleton]::after{
+  --bones:left center;--shapes:var(--bar);--sizes:64% 9px;border-radius:0
+ }
+ :is(#stage,.demoPhone,article.current) .panel [data-skeleton="line"]:nth-child(2)::after{--sizes:88% 8px}
+ :is(#stage,.demoPhone,article.current) .panel [data-skeleton="line"]:nth-child(3)::after{--sizes:48% 8px}
+ .driverHome [data-skeleton]>.maptools{z-index:3}
+ :is(#stage,.demoPhone,article.current) .app .resultMap[data-skeleton]::after{animation-duration:.85s}
+ .app .orderSheet{z-index:1}
+}
+

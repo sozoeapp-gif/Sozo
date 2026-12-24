@@ -175,6 +175,37 @@ for(const [id,name] of Object.entries(names)){
  card[3] ||= related[id]
 }
 const homeId=r=>r==='driver'?'D11':r==='admin'?'A01':'C01'
+// Return to the caller for screens shared by multiple paths. Keep this out of saved bookings.
+const entryPoints=new WeakMap()
+const callers={
+ S12:['C01','D11','S14','home','driver','account'],S20:['S19','S14','account'],
+ S21:['S06','S07','S10','S14','account','D08','D09','D10'],
+ S22:['C28','C32','D35','C19','C20','S21','S23'],
+ C04:['C01','C03'],C28:['C17','C27','S21','S23'],C19:['C28','C01'],C18:['C17'],
+ D12:['D11','D16','D22','D17'],D26:['D20','D11','S13'],D29:['D28','S13'],
+ D39:['D38','D37','S13'],D40:['S14','D10'],
+ A02:['A01'],A07:['A01','A05'],A08:['A02','A06','A07','A19'],A11:['A06','A08'],
+ A18:['A04','A06','A13','A16','A17','A24'],A21:['A18','A20','A22','A36'],
+ A22:['A02','A18','A20','A21','A36'],A24:['A18','A21','A23','A26','A36'],
+ A25:['A02','A24'],A26:['A06','A23'],A34:['A01','A04','A06','A24','A27'],A36:['A04','A21','A22','A35']
+}
+function rememberEntry(state,to,from){
+ if(to===from)return
+ const path=entryPoints.get(state)||[]
+ // Collapse reciprocal links instead of cycling between booking and payment details.
+ const source=path.lastIndexOf(from)
+ const next=source<0?(from?[from]:[]):path.slice(0,source+1)
+ const seen=next.indexOf(to)
+ if(seen>=0)next.length=seen
+ next.push(to)
+ entryPoints.set(state,next)
+}
+function backTarget(state,id,fallback){
+ const path=entryPoints.get(state)||[]
+ const from=path[path.lastIndexOf(id)-1]
+ if(id==='A02'&&/^A[0-9]{2}$/.test(from))return from
+ return callers[id]?.includes(from)?from:fallback
+}
 function previousScreen(id,r){
  if(reviewedQuote&&id==='C16')return 'C15'
  if(sentReview?.carrier&&(id==='C15'||id==='C16'&&!states.C16))return 'C13'

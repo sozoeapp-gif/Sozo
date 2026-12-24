@@ -4,7 +4,7 @@ Sozo helps customers and drivers agree on vehicle fit, loading help at both ends
 
 **Current stage** · Offline prototype for design review. Open [the gallery](gallery/index.html) in a browser, or follow the [development guide](PROJECT-GUIDE.md) to run a local server.
 
-**Where we left off · 24 December 2026** · A22 now keeps one support case for a failed handover. Open it from A21 or A35. A36 keeps evidence private and S23 shows the public reply. See [completed work and checks](#progress) and [remaining work](#remaining-work).
+**Where we left off · 24 December 2026** · The four remaining cross-role prototype workflows now run locally. The 131 focused phone screens share navigation motion. [Assets](gallery/index.html#assets) includes 28 replayable animation examples, including four loading skeletons. The [navigation audit](gallery-src/README.md#navigation-audit) covered all 131 default screens. Next, review the full booking paths across roles and check keyboards and screen readers on physical phones. See [completed work and checks](#progress) and [remaining work](#remaining-work).
 
 ## Review a booking
 
@@ -88,6 +88,18 @@ The gallery uses sample data and browser storage. Git synchronizes project files
 | 2026-12-24 | C05, D03, S09, S22, A14, A22, A25, A28, A30 and A32 keep the focused field visible when the phone viewport shrinks. | Chrome checked ten forms at 320 × 310, invalid dimensions, accessible control names and keyboard navigation. Physical keyboards on mobile and screen-reader speech still need hardware checks. |
 | 2026-12-24 | A16 shows seven days of departures and the reserved hour that conflicts with L019. | At both phone widths, tomorrow excludes today’s booking, Today restores it, and the overlapping vehicle stays blocked. |
 | 2026-12-24 | A22 now keeps one support case for a failed handover. Open it from A21 or A35. A36 keeps evidence private and S23 shows the public reply. | Two follow-ups stayed on H05. Both phone sizes blocked premature closure, hid internal notes and retained the assigned driver. |
+| 2026-12-24 | D03–D07, A07–A11, C08–C10 · A submission keeps its own truck measurements through corrections and review. Search, map and details use the approved size and available payload. | Chrome at 390 and 320 px checked a 420 kg truck, four document checks, availability, weight and height cutoffs, filters, price limits and clearing empty results. See [vehicle walkthrough](gallery-src/README.md#vehicle-walkthrough). |
+| 2026-12-24 | A27–A33 · Settings apply to new demo bookings, new applications and reviewer controls. | Changed a checklist, capacity, waiting time, attempts, expiry, payment options, message and permissions. Existing bookings retained their terms. |
+| 2026-12-24 | C22–C26, D36–D39, A23–A26 · Shared local direct payment reports and resolution. | A ₹700 report and ₹500 collection were reconciled once. A second walkthrough carried Adil’s ₹920 quote into UPI and earnings. |
+| 2026-12-24 | S21–S23, A35–A36 · Shared booking cases with separate staff notes and private account issues. | Driver opened the issue, customer added details, staff replied and resolved. Checked privacy on both phone sizes. |
+| 2026-12-24 | A17–A22 · J020 replacement and J017 delivery or linked return. | Verified declined and accepted replacements, delivery evidence, return receipt and separate outstanding balance. See [walkthrough](gallery-src/README.md#shared-workflows). |
+| 2026-12-24 | C01–C32, D01–D40, A01–A36, S01–S23 · Shared typography, alignment, form spacing and feedback. C13 separates the timer from the matching window. D11 separates earnings and alerts from the logo. | Checked 131 focused screens at 320 × 568 and 390 × 844 for blank content and horizontal overflow. Tested motion, reduced motion, offline recovery, empty lists, saves and compact forms in Chrome. See [review steps](gallery-src/README.md#phone-feedback). |
+| 2026-12-24 | S01–S23, C01–C32, D01–D40, A01–A36 · Added page and Back transitions, selections, sheet entry and exit, confirmations, document feedback and notification motion. Assets includes 25 replays. | Checked motion on 390 × 844 and reduced motion on 320 × 568. Replayed every sample twice. Fixed Back direction and immediate S17 save during panel dismissal. |
+| 2026-12-24 | C01 and D11, customer results, driver jobs, admin queues and shared lists · Four skeleton replays replace the previous single shimmer tile. | Checked 41 focused screens, C08 Map, reduced motion, final reveal and all 28 Assets replays. Local data still loads immediately. |
+| 2026-12-24 | S12, S20–S23 · Back follows the entry point for notifications, sign-out and support. Guest help hides signed-in records. | Checked both role dashboards, Account, recovery, profile retention and Cancel from Security. |
+| 2026-12-24 | C01, C04, C17–C19, C28 · Home drop-off and booking links return to the correct page. Assigned-driver call and fixed-map buttons give local feedback. | Checked map movement and recentering, filter apply, clear and dismiss, and returns from pickup instructions, tracking and help. |
+| 2026-12-24 | D11, D12, D16, D20, D26 · New request opens the incoming request directly. Back remembers the listing or dashboard. | Checked the request round trip and online status after changing tabs at both phone sizes. |
+| 2026-12-24 | A02–A36 · Contextual returns for alerts, reviews, dispatch, payments, history and support. | Checked reciprocal booking and payment links and alternate entry points at 320 and 390 px. |
 
 ### Customer booking handoff
 
@@ -119,7 +131,7 @@ For a repeatable check, follow the [driver walkthrough](gallery-src/README.md#ph
 
 **Phase 1** · Item 1 of the [implementation ledger](SOZO-APP-LOGIC.md#11--implementation-ledger) passed the offline booking checks. Phase 2 now covers the offline sign-in and application walkthrough.
 
-**Phase 2 remaining** · Live Google sign-in, verified contacts, secure uploads, staff authentication, real document verification and shared review data remain open. The demo uses a fixed mini truck, a masked contact and sample files. Driver application measurements appear on D07. They do not change customer listing data.
+**Phase 2 remaining** · Live Google sign-in, verified contacts, secure uploads, staff authentication, real document verification and shared review data remain open. The demo uses a fixed mini truck, a masked contact and sample files. DEMO 17 uses the approved measurements in customer searches. Other carriers are separate examples.
 
 ### Customer screens after C14
 
@@ -129,15 +141,15 @@ Some steps already work in the [guided demo](gallery-src/README.md#review-script
 | --- | --- |
 | [C15–C17 Quotes and assignment](gallery/index.html#role=customer&id=C15&focus=1) | Offer review and selection work. Live availability and reassignment remain outside this demo. |
 | [C18–C21 Pickup and delivery](gallery/index.html#role=customer&id=C18&focus=1) | Local handovers and tracking work. Live tracking, secure codes and support dispatch remain open. |
-| [C22–C26 Payment and feedback](gallery/index.html#role=customer&id=C22&focus=1) | Local reports, receipts, feedback and mismatches work. A23–A26 demonstrate a separate cash review. Provider checks and shared customer transactions remain open. |
-| [C27–C32 Orders and issues](gallery/index.html#role=customer&id=C27&focus=1) | Local history, edit, repeat and payment review work. S21–S23 now link local help cases to the active booking. A35–A36 can review gallery customer cases. Guided cases remain separate. |
+| [C22–C26 Payment and feedback](gallery/index.html#role=customer&id=C22&focus=1) | Local reports, receipts, feedback and mismatches work. A23–A26 share cash and UPI reports with customer receipts and driver earnings. Provider reconciliation and cross-device records remain open. |
+| [C27–C32 Orders and issues](gallery/index.html#role=customer&id=C27&focus=1) | Local history, edit, repeat and payment review work. S21–S23 now link local help cases to the active booking. A35–A36 include customer and driver cases in the current session. Account cases stay with their author and staff. |
 
 ### Other screens and checks
 
 | Area | Remaining work |
 | --- | --- |
 | [Driver D01–D40](SOZO-SCREEN-OVERVIEW.md#driver) | D12–D39 checked against sample bookings. Real dispatch, settlement and support integration remain open. |
-| [Admin A01–A36](SOZO-SCREEN-OVERVIEW.md#admin) | A01–A36 have local interactions. A07–A11 also link to guided review. Outstanding work includes shared storage, real staff permissions, applying configuration to new bookings, verified handovers and provider reconciliation. |
+| [Admin A01–A36](SOZO-SCREEN-OVERVIEW.md#admin) | A01–A36 have local interactions. A07–A11 also link to guided review. Outstanding work includes shared storage, real staff permissions, production policy enforcement, verified handovers and provider reconciliation. |
 | [Shared S01–S23](SOZO-SCREEN-OVERVIEW.md#clickable-inventory) | S12–S23 have local account, settings, notifications and help examples. S06–S07 and S10–S11 cover recovery examples. S08–S09 simulate staff access. Real staff authentication is still pending. |
 | Open checks | Reduced viewport and invalid dimensions passed browser checks. Verify actual iOS and Android keyboards and screen-reader navigation on hardware. |
 | Deferred | Keep the current scrolling behavior for now. Revisit long lists separately. |

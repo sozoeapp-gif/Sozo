@@ -3,6 +3,7 @@ const jobPages=['D22','D23','D24','D25','D26','D27','D28']
 function jobState(s,id){
  if(s!==previewDriver)return s
  const w=workData(s)
+ if(id==='D28'&&s.assignment)return {...s.assignment,work:w,step:'booked'}
  const second=w.jobIndex===1&&['D23','D24','D25'].includes(id)
  return {from:second?'North Gate':'Mill Lane',to:second?'Depot':'Lake Road',
   quantity:second?4:6,weight:second?55:90,carrier:'mini',mode:w.quoteMode||'open',
@@ -41,8 +42,8 @@ function jobView(id,owner,empty){
   const choice=w.jobFilter||'all'
   const shown=jobs.map((job,i)=>({job,i})).filter(({job})=>choice==='all'||w.routes.some(r=>String(r.id)===choice&&addressKey(job.from)===addressKey(r.from)&&addressKey(job.to)===addressKey(r.to)))
   const list=!ready?h('You’re offline')+small('Go online from Work to see new loads.')+workBtn('D11','Open Work','plain'):
-   w.offlineDemo?art()+h('Couldn’t refresh jobs')+workBtn('retryJobs','Retry','action'):
-   !shown.length?art()+h('No loads nearby')+small('Try another route or check again later.')+workRow('D12','route','View routes',''):
+   w.offlineDemo?div('emptyArt',art())+h('Couldn’t refresh jobs')+workBtn('retryJobs','Retry','action'):
+   !shown.length?div('emptyArt',art())+h('No loads nearby')+small('Try another route or check again later.')+workRow('D12','route','View routes',''):
    shown.map(({job,i})=>div('panel stack',pair(h(workLabel(job)),tag('Open'))+small(bookingText(requestDetails(job).cargo)+' · '+pickupLabel(job.slot))+small(quoteHelp(job))+workBtn('load-'+i,'View load','action'))).join('')
   return workPage(id,'Find jobs',workPick('jobFilter','Route')+list+(preview&&!w.offlineDemo?workBtn('offline','Simulate connection error','plain'):''),'',jobTabs)
  }
@@ -55,7 +56,7 @@ function jobView(id,owner,empty){
   const label=({booked:'Assigned',pickup:'At pickup',moving:'In transit',delivery:'At delivery',hold:'On hold',done:'Payment confirmed',closed:'Closed',request:'Requested',offer:'Offer sent',cancel:'Cancellation pending'})[s.step]||'Payment pending'
   return workPage(id,'Jobs',menu+(show?div('panel stack',pair(h('J017'),tag(label))+listingRoute(s)+small(bookingText(cargo)+' · '+pickupLabel(s.slot))+
    workBtn('openJob',s.step==='done'?'View receipt':'Open job','action')):'')+(tab==='Past'?past:'')+
-   (!show&&!(tab==='Past'&&past)?art()+h('No jobs here')+workRow('D22','search','Find jobs',''):''),
+   (!show&&!(tab==='Past'&&past)?div('emptyArt',art())+h('No jobs here')+workRow('D22','search','Find jobs',''):''),
    '',jobTabs)
  }
  if(w.declining&&['D23','D26','D27'].includes(id))return workPage(id,'Decline request?',summary+
@@ -114,6 +115,7 @@ function bindJob(form,owner,go,persist,eligible,fail){
   bindPicker(filter,choices,()=>{w.jobFilter=filter.value.replace(/^r/,'');go('D22')})
  }
  function send(d){
+  if(!preview&&matchExpired(s))return go('booking')
   if(!ready())return fail('Go online with valid documents before quoting.')
   const amount=listingTotal(d),now=Date.now()
   const revised=s.step==='offer'
@@ -142,6 +144,7 @@ function bindJob(form,owner,go,persist,eligible,fail){
  function action(op){
   if(op==='back'){
    if(w.declining||w.withdrawing){w.declining=w.withdrawing=false;return go(id)}
+   if(id==='D26')return go(backTarget(owner,id,'D11'))
    return go(({D22:'D11',D23:'D22',D24:s.step==='offer'?'D25':s.mode==='direct'?'D27':'D23',D25:'D28',D26:'D11',D27:'D26',D28:'D11'})[id])
   }
   if(op==='decline'||op==='keepJob'){w.declining=op==='decline';return go(id)}

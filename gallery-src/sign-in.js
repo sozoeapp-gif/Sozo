@@ -48,6 +48,7 @@ function confirmProfile(form,accept){
   return
  }
  accept(name)
+ showSaved('Profile confirmed')
 }
 
 // Account recovery is a local return path. The demo never asks for Google credentials.
@@ -145,5 +146,6 @@ function bindStaff(form,s,go,fail){
   }
   code.value=''
   go(demo?'A01':s.revision?'A08':'A07')
+  showSaved('Code verified')
  }
 }

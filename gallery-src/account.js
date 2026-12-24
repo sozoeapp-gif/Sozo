@@ -10,10 +10,11 @@ function profileInitials(name){
 function inboxEvents(s,role){
  const demo=s===previewDriver,driver=role==='Driver'
  if(demo)return [
-  {name:driver?'New request':'Driver assigned',time:'10:42',to:driver?'D26':'C17'},
+  {name:driver?'New request':s.terms?assignedNotice(s,demoCarriers[s.assignment?.carrier]?.name||'Imran'):'Driver assigned',time:'10:42',to:driver?'D26':'C17'},
   {name:driver?'Quote accepted':'New quote',time:'09:25',to:driver?'D29':'C17'},
   {name:'Payment confirmed',time:'Yesterday',to:driver?'D39':'C25'}]
  const items=(s.log||[]).filter(event=>event!=='New booking').slice(0,20)
+ if(s.terms&&hasAssignment(s)&&!driver)items.unshift(assignedNotice(s,requestDetails(s).carrier.name))
  return items.map((name,i)=>({name,time:i?'Earlier':'Latest',to:orderStatus[s.step]?'booking':null}))
 }
 function unreadEvents(s,role){
@@ -32,7 +33,7 @@ function accountPage(id,s,role){
    return workRow('open'+i,'bell',unread?'<b class="newEvent">'+bookingText(ev.name)+'</b>':bookingText(ev.name),ev.time)
   })
   return page('Notifications',rows.length?pair(h(demo?'Today':'Recent'),unreadEvents(s,role)?workBtn('read','Mark all read','plain'):small('All read'))+
-   div('tools noticeList',rows.slice(0,2).join(''))+(rows.length>2?h('Earlier')+div('tools noticeList',rows.slice(2).join('')):''):art()+h('No updates yet')+small('Booking and payment updates will appear here.'))
+   div('tools noticeList',rows.slice(0,2).join(''))+(rows.length>2?h('Earlier')+div('tools noticeList',rows.slice(2).join('')):''):div('emptyArt',art())+h('No updates yet')+small('Booking and payment updates will appear here.'))
  }
  if(id==='S13'){
   const ev=events.find(item=>item.name===p.message)||(!p.message&&events[0])
@@ -51,7 +52,7 @@ function bindAccount(form,s,go,fail){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back'||op==='cancel')return go(id==='S13'?'S12':'S14')
+  if(op==='back'||op==='cancel')return go(backTarget(s,id,id==='S13'?'S12':'S14'))
   if(op==='read'){p.read=events.map(ev=>ev.name);return go(id)}
   if(op.startsWith('open')){
    const ev=events[Number(op.slice(4))]
@@ -70,7 +71,8 @@ function bindAccount(form,s,go,fail){
   if(phone&&!/^\d{10}$/.test(phone))return fail('Enter a 10-digit sample number or leave it blank.')
   if(demo)galleryProfiles[role.toLowerCase()]=name
   else{s.profiles??={};s.profiles[role]=name}
-  p.phone=phone;p.saved=true
+  p.phone=phone
   go('S14')
+  showSaved('Profile saved')
  }
 }

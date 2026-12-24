@@ -14,7 +14,7 @@ function tripView(id,owner,variant){
  const cancel=preview?'':workBtn('cancel','Cancel booking','plain')
  const issue=label=>workRow('issue','help',label,'')
  const screen=(name,body,action)=>workPage(id,name,body,action)
- if(id==='D29')return screen(preview?'Job J017':'Assigned job',tag('Assigned')+jobSummary(s)+pair('Collect',price(s.fee))+issue('Report a problem')+cancel,'Head to pickup')
+ if(id==='D29')return screen(preview?'Job J017':'Assigned job',tag('Assigned')+jobSummary(s)+small('Free waiting · '+bookingTerms(owner).rules.waiting+' min')+pair('Collect',price(s.fee))+issue('Report a problem')+cancel,'Head to pickup')
  if(['D30','D32','C19'].includes(id)){
   const stale=customer&&(preview?variant:s.signalPaused)
   const base=workMap(s,stale?'stale':'track').replace(div('circle',icon('back')),()=>workBtn('back',icon('back'),'circle','Back')).replace(div('circle',icon('aim')),'')
@@ -27,13 +27,14 @@ function tripView(id,owner,variant){
  }
  if(id==='D35'){
   const resume=preview?owner.tripResume:s.resume
+  if(preview&&getJob('J017').tab==='Past'&&!['booked','pickup'].includes(resume))return screen('Handover complete',h(getJob('J017').state)+workRow('D28','truck','My jobs',''))
   const reason=({booked:'Replacement requested',pickup:'Load does not fit',moving:'Delay on route'})[resume]||'Receiver unavailable'
   return screen('Handover on hold',jobSummary(s)+[reason,'Goods damaged','Other problem'].map((t,i)=>workChoice('reason'+i,t,(owner.tripReason||0)===i)).join('')+
    hint('shield',owner.reported?'Demo support notified. Keep the goods safe until the issue is resolved.':'Stay with the load. Reporting a problem pauses this trip.'),owner.reported?'Resume after resolution':'Contact support')
  }
- if(id==='C21'||id==='D34')return screen(customer?'Delivered':'Delivery verified',art(true)+stop+pair(customer?'Still to pay':'Collect in cash',price(s.fee))+small('Payment is pending.'),customer?'Pay ₹'+s.fee:'Continue as Customer')
+ if(id==='C21'||id==='D34')return screen(customer?'Delivered':'Delivery verified',art(true)+stop+pair(customer?'Still to pay':'Collect directly',price(s.fee))+small('Payment is pending.'),customer?'Pay ₹'+s.fee:'Continue as Customer')
  const phase=pickup?'Pickup':'Delivery'
- if(owner.tries>=3)return screen('Verification paused',hint('shield','Three wrong codes. Keep the goods safe until support reviews the handover.'),customer?'Continue as Driver':'Simulate support reopening')
+ if(owner.tries>=Number(bookingTerms(owner).rules.attempts))return screen('Verification paused',hint('shield','Attempt limit reached. Keep the goods safe until support reviews the handover.'),customer?'Continue as Driver':'Simulate support reopening')
  if(customer)return screen(pickup?'Pickup handover':'At delivery',truckInfo+stop+h(phase+' code')+
   '<div class="pinCode code" hidden>'+tripCode(pickup)+'</div>'+
   hint('shield',pickup?'Share only after checking the truck and loading the goods.':'The receiver should check the goods before sharing the delivery code.')+
@@ -81,7 +82,8 @@ function bindTrip(form,s,go,persist,fail){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back')return go(id==='D30'?'D29':home)
+  if(op==='back')return go(backTarget(s,id,id==='D30'?'D29':home))
+  if(op==='D28')return go(op)
   if(op==='help')return go(preview?'S22':'help')
   if(op==='cancel')return move('cancel','Requested cancellation')
   if(op==='issue'){
@@ -99,13 +101,19 @@ function bindTrip(form,s,go,persist,fail){
  form.onsubmit=e=>{
   e.preventDefault();e.stopPropagation()
   if(id==='D29')return go('D30')
-  if(id==='D30')return move('pickup','Reached pickup')
+  if(id==='D30'){s.arrived=true;return move('pickup','Reached pickup')}
   if(id==='D32')return move('delivery','Reached delivery address')
   if(id==='D34')return go(preview?'D36':'asCustomer')
   if(id==='C21')return go('C22')
   if(id==='D35'){
    if(!s.reported){
     s.reported=true
+    if(preview){
+     const before=['booked','pickup'].includes(s.tripResume)
+     selectRecord(before?'J020':'J017')
+     if(!before)linkHandover('J017','Driver · '+form.querySelector('[aria-pressed=true]').textContent)
+     return go(before?'A18':'A22')
+    }
     if(!preview)s.log.unshift('Driver · '+form.querySelector('[aria-pressed=true]').textContent+' · Demo support notified')
     return go(id)
    }
@@ -121,7 +129,7 @@ function bindTrip(form,s,go,persist,fail){
    }
    return go(preview?({C18:'D31',C19:'D32',C20:'D33'})[id]:'asDriver')
   }
-  if(s.tries>=3){
+  if(s.tries>=Number(bookingTerms(s).rules.attempts)){
    if(!preview&&!canMoveBooking(s,s.step))return
    s.tries=0
    if(!preview)s.log.unshift('Driver · Simulated review completed')
@@ -132,8 +140,8 @@ function bindTrip(form,s,go,persist,fail){
   if(!/^\d{4}$/.test(code.value))return fail('Enter four digits.')
   if(code.value!==tripCode(pickup)){
    s.tries=(s.tries||0)+1;persist();code.value=''
-   if(s.tries>=3)return go(id)
-   return fail('Wrong code. Attempts left '+(3-s.tries)+'.')
+   if(s.tries>=Number(bookingTerms(s).rules.attempts))return go(id)
+   return fail('Wrong code. Attempts left '+(Number(bookingTerms(s).rules.attempts)-s.tries)+'.')
   }
   s.tries=0
   move(pickup?'moving':'due',pickup?'Pickup verified':'Delivery verified')

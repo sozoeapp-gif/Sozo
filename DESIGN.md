@@ -43,13 +43,16 @@ Use system UI first with Segoe UI on Windows and the platform default on phones.
 
 ## Motion
 
+The phone prototype uses visible, short transitions. Review the 28 examples in [Assets](gallery/index.html#assets). Keep movement separate from booking state so actions remain available immediately.
+
 | Interaction | Timing and behavior |
 |---|---|
-| Press and selection | 100–140 ms color transition, no layout shift |
-| Menu or modal | 160 ms ease-out in, 120 ms ease-in out. Move at most 8 px. |
-| Sheet and drawer | 240 ms ease-out in, 180 ms ease-in out. Match drag position during touch. |
-| Screen change | 200 ms ease-in-out, reverse on Back. Do not animate a complete page on every data refresh. |
+| Press and selection | 160 ms press, 220 ms color transition, 360 ms selection with stable layout |
+| Menu or modal | Confirmation pages scale from 93% over 400 ms. |
+| Sheet and drawer | 440 ms entrance, 280 ms dismissal. Restore focus immediately and make the departing panel inert. |
+| Screen change | 420 ms forward and 400 ms on Back, up to 32 px. Do not animate a complete page on every data refresh. |
 | Map | 300–400 ms ease-in-out for explicit recenter and route fit. Respect manual pan, inset the sheet, leave stale points stationary. |
+| Data loading | Keep headings and navigation steady. Two light sweeps over the record area fade into the sample content in 1.5 seconds. Address suggestions use 700 ms and the carrier map uses 850 ms. |
 | Reduced motion | No spatial motion, pulsing or shimmer. Use instant updates or opacity under 100 ms. |
 
 ## Component checklist

@@ -4,16 +4,41 @@ const defaultFilters={query:'',type:'',covered:false,helper:false,departure:0,li
 // Fixed sample positions stay put as filters hide other listings.
 const carrierPins={mini:[16,12],pickup:[74,12],auto:[45,10],zahid:[13,36],saba:[38,33],
  bilal:[61,34],hina:[18,60],javed:[12,85],danish:[35,82],farah:[58,86]}
+// Only DEMO 17 belongs to the editable driver. Other trucks keep their own limits.
+function searchApplication(s){
+ if(s.galleryTruck)return galleryDriver.revision?galleryDriver:reviewList(previewDriver)[0]
+ return s.guided||s.revision?s:null
+}
+function carrierTruck(s,id){
+ const type=vehicleTypes[demoCarriers[id].type]
+ if(id!=='mini')return type
+ const r=searchApplication(s)
+ const truck=r?.submittedTruck||(r?truckMeasurements(r.driverDraft):null)||type
+ const capacity=(s.requestListing||s.work?.listing)?.payload
+ const policy=bookingTerms(s).vehicle
+ return {kg:Math.min(truck.kg,capacity??truck.kg,+policy.payload),bed:[Math.min(truck.bed[0],+policy.lengthCm),Math.min(truck.bed[1],+policy.widthCm),truck.bed[2]]}
+}
+function truckAvailable(s){
+ const r=searchApplication(s)
+ if(!r)return true
+ if(s.galleryTruck&&office.drivers[0].status==='Restricted')return false
+ return eligibleForPickup({...r,slot:s.slot})&&!!(r.online||s.published||s.requestListing)
+}
 function matchingListings(s){
  const types=compatibleVehicles(s,s)
  return Object.keys(demoCarriers).filter(id=>{
   const v=demoCarriers[id]
-  if(id==='mini'&&s.work?.listing&&!s.requestListing&&!listedRouteMatches(s))return false
+  if(id==='mini'){
+   const policy=bookingTerms(s).vehicle
+   if(!truckAvailable(s)||policy.archive||searchApplication(s)&&policy.body!=='covered'||s.bodyType&&s.bodyType.toLowerCase()!==policy.body&&searchApplication(s))return false
+   if(vehicleFit(s,v.type,s.stackable,carrierTruck(s,id)).error)return false
+   if(s.work?.listing&&!s.requestListing&&!listedRouteMatches(s))return false
+  }
   return types.includes(v.type)&&(!s.bodyType||!v.body||s.bodyType===v.body)
  })
 }
 function gallerySearch(){
- return {...galleryLoad,...galleryVehicle,work:previewDriver.work,published:previewDriver.published,from:galleryPickup.point?.name||'Mill Lane',
+ return {...galleryLoad,...galleryVehicle,galleryTruck:true,work:previewDriver.work,published:previewDriver.published,from:galleryPickup.point?.name||'Mill Lane',
   to:galleryDelivery.to,slot:galleryTiming.slot}
 }
 function carrierResults(s,view,empty=false){
@@ -21,7 +46,7 @@ function carrierResults(s,view,empty=false){
  const words=(view.query||'').toLowerCase().split(/\s+/)
  const eligible=empty||s.review?[]:matchingListings(s).filter(id=>{
   const v=demoCarriers[id]
-  const text=(v.name+' '+v.vehicle+' '+listingBody(s,id)).toLowerCase()
+  const text=[v.name,v.vehicle,id==='mini'?bookingTerms(s).vehicle.vehicle:'',listingBody(s,id),truckSummary(carrierTruck(s,id))].join(' ').toLowerCase()
   return words.every(word=>text.includes(word))&&(!view.type||view.type===v.type)&&
    (!view.limit||total(id)<=view.limit)&&(!view.covered||listingBody(s,id)==='Covered')&&
    (!view.helper||v.extraHelper)&&(!view.departure||v.departIn<=view.departure)
@@ -66,24 +91,24 @@ function bindCarriers(root,s,view,{back,details,post,filters,reset,changed},empt
    vehicleArt(v.type)+'<span>'+v.name+'</span><b>₹'+total(id)+'</b></button>'
  }).join('')
  function carrierInfo(id){
-  const v=demoCarriers[id],fit=vehicleFit(s,v.type,s.stackable)
+  const v=demoCarriers[id],fit=vehicleFit(s,v.type,s.stackable,carrierTruck(s,id))
   const eta=s.slot?'Scheduled':v.minutes+' min'
   const note=fit.review?'Check fit':listingBody(s,id)
-  const extras=(view.helper?small('Extra helper available'):'')+
+  const extras=small(truckSummary(carrierTruck(s,id)))+(view.helper?small('Extra helper available'):'')+
    (view.departure?small('Departs in '+v.departIn+' min'+(s.slot?' from window start':'')):'')
   return {v,eta,note,extras}
  }
  rows.innerHTML=eligible.map(id=>{
   const {v,eta,note,extras}=carrierInfo(id)
-  const header=div('offerHeader flex',vehicleArt(v.type)+div('grow',h(v.vehicle)+small(v.name+' · '+note))+
+  const header=div('offerHeader flex',vehicleArt(v.type)+div('grow',h(id==='mini'?bookingText(bookingTerms(s).vehicle.vehicle):v.vehicle)+small(v.name+' · '+note))+
    '<span class="radio" aria-hidden="true"></span>')
   const service=div('serviceInfo',small(icon('time')+eta)+small(icon('box')+help))
-  return '<button class="offer" data-carrier="'+id+'">'+header+
+  return '<button class="offer" data-skeleton="summary" data-carrier="'+id+'">'+header+
    div('offerSummary',service+price(total(id)))+(extras?div('offerExtras',extras):'')+'</button>'
  }).join('')
  action.textContent=eligible.length?'View details':'Post a load'
  if(!eligible.length){
-  rows.innerHTML=art()+h('No matching carriers')+small(hasFilters?'Try fewer filters or post your load for quotes.':'Try another pickup time or post your load for quotes.')+
+  rows.innerHTML=div('emptyArt',art()+icon('search'))+h('No matching carriers')+small(hasFilters?'Try fewer filters or post your load for quotes.':'Try another pickup time or post your load for quotes.')+
    (hasFilters||empty?'<button class="plain clearResults">Clear filters</button>':'')
  }
  function closeInfo(restore=false){
@@ -156,9 +181,10 @@ function carrierFilters(s,view){
  const group=(key,heading,items)=>'<fieldset><legend>'+heading+'</legend>'+div('filterChoices',items.map(([value,label])=>
   '<label><input type="radio" name="'+key+'" value="'+value+'"'+(value===defaultFilters[key]?' checked':'')+'>'+label+'</label>').join(''))+'</fieldset>'
  const tick=(key,label)=>'<label class="flex handlingCheck"><input type="checkbox" name="'+key+'">'+label+'</label>'
- const types=compatibleVehicles(s,s).map(id=>[id,vehicleTypes[id].name])
+ const availableTypes=new Set(matchingListings(s).map(id=>demoCarriers[id].type))
+ const types=compatibleVehicles(s,s).filter(id=>availableTypes.has(id)).map(id=>[id,vehicleTypes[id].name])
  const body='<label class="field carrierSearch">'+icon('search')+
-  '<input type="search" aria-label="Search carriers" name="query" maxlength="60" placeholder="Driver or vehicle" autocomplete="off"></label>'+
+  '<input type="search" aria-label="Search carriers" name="query" maxlength="60" placeholder="Driver, vehicle or capacity" autocomplete="off"></label>'+
   group('type','Vehicle',[['','Any'],...types])+
   div('requirements',tick('covered','Covered body')+tick('helper','Extra helper available'))+
   group('departure',s.slot?'Depart within window':'Depart within',[[0,'Any time'],...[5,10,15,30,60].map(n=>[n,n+' min'])])+
@@ -188,7 +214,10 @@ function bindCarrierFilters(root,s,view,back,apply,empty=false){
  root.onclick=e=>{
   e.stopPropagation()
   if(e.target.closest('.closeFilters')||e.target.matches('.pickerShade'))return back()
-  if(e.target.closest('.clearResults'))show(defaultFilters)
+  if(e.target.closest('.clearResults')){
+   show(defaultFilters)
+   if(window.matchMedia?.('(prefers-reduced-motion:no-preference)').matches)form.querySelector('.scroller').animate([{opacity:.35},{opacity:1}],340)
+  }
  }
  root.onkeydown=e=>{
   e.stopPropagation()
@@ -219,11 +248,11 @@ function galleryPost(){
  return {...gallerySearch(),loadDraft:states.C11||states.C05}
 }
 function carrierDetail(s,id,closed,button=jump){
- const v=demoCarriers[id],{total,cargo}=requestDetails(s),{base,loading,unloading}=carrierRates(s,id)
+ const v=demoCarriers[id],{total,cargo}=requestDetails(s),{base,loading,unloading}=v?carrierRates(s,id):{}
  const available=v&&!closed&&matchingListings(s).includes(id)
  const head=div('head flex',button('C08',icon('back'),'backBtn','Back'))
  const routeMap=s.from==='Mill Lane'&&s.to==='Lake Road'?div('miniMap',map('route')):''
- const summary=v?div('listingDriver',vehicleArt(v.type)+split(v.name,listingBody(s,id)+' · '+(id==='mini'&&s.work?.listing?s.work.listing.payload:vehicleTypes[v.type].kg)+' kg')+tag('Verified')):''
+ const summary=v?div('listingDriver',vehicleArt(v.type)+split(v.name,listingBody(s,id)+' · '+truckSummary(carrierTruck(s,id)))+tag('Verified')):''
  const details=available?
   div('panel stack',routeMap+listingRoute(s)+rule+split(s.slot?pickupLabel(s.slot):v.minutes+' min to pickup',cargo))+
   lines(['Transport',price(base)],[loading?'Loading · 1 helper':'Loading',loading?price(loading):'No helper'],[unloading?'Unloading · 1 helper':'Unloading',unloading?price(unloading):'No helper'])+
@@ -254,6 +283,7 @@ function elapsedRequest(start){
 }
 setInterval(()=>{
  if(document.hidden)return
+ if(active==='C13'&&sentReview&&!states.C13&&Date.now()-waitingSince>=Number(bookingTerms(sentReview).rules.timeout)*60000)toggle('C13')
  updateQuoteClocks()
  document.querySelectorAll('[data-wait-start]').forEach(clock=>{
   if(clock.getClientRects().length)clock.textContent=elapsedRequest(Number(clock.dataset.waitStart))
@@ -274,13 +304,13 @@ function waitingReview(s,expired){
  const heading=expired?'Request expired':driver?'Waiting for the driver':'Waiting for offers'
  const timer='<span data-wait-start="'+waitingSince+'">'+elapsedRequest(waitingSince)+'</span>'
  const status=expired?small('No response in time. Review the details or try again.'):
-  div('waitTime',icon('time')+'Time elapsed '+timer)
+  div('waitTime',icon('time')+'Time elapsed '+timer+small('Match window · '+bookingTerms(s).rules.timeout+' min'))
  const details=driver?pair(split(driver.name,driver.vehicle),price(requestDetails(s).total(s.carrier))):''
  const actions=expired?
   jump('C12','Edit request','action reviseRequest')+jump('C13','Try again','action'):
   jump('C30','Cancel request','action cancelRequest')+jump(waitingDestination(),'View offers','action')
  return app(div('head flex',jump('C12',icon('back'),'backBtn','Back'))+
-  div('scroller pad stack task waitSummary',title(heading)+art()+status+waitingSummary(s)+details+
+  div('scroller pad stack task waitSummary',title(heading)+(expired?art():div('searchPulse',art()))+status+waitingSummary(s)+details+
    small('No booking or payment yet.'))+div('foot stack',actions),'waitingPage')
 }
 function refreshCarrierCard(id){

@@ -141,7 +141,7 @@ function bindWork(form,s,visit,persist,eligible){
   go(to)
  }
  function back(){
-  if(id==='D12')return go('D11')
+  if(id==='D12')return go(backTarget(s,id,'D11'))
   if(id==='D13'){delete w.edit;const target=w.returnToListing?'D17':'D12';delete w.returnToListing;return go(target)}
   if(id==='D14'){
    const to=w.previewBack||'D12'

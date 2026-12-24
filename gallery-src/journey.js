@@ -162,7 +162,7 @@ function showJourney(root,s,role,visit,persist,clean,screen,reviewCurrent){
     (assigned?summary():''),
     (assigned?link('Open current job','booking'):'')+link('Vehicle and documents','driverDocs',assigned?'secondary':'action'))
   }else if(approved){
-   ui=driverHome(go,s.online,hasJob?{title:s.step==='request'?'New job request':'Current job',route:href,fee:s.fee,locked}:null,'₹'+earningsRows(s).reduce((a,r)=>a+r.paid,0)+' today')
+   ui=driverHome(go,s.online,hasJob?{title:s.step==='request'?'New job request':'Current job',route:href,fee:s.fee,locked}:null,'₹'+earningsRows(s).reduce((a,r)=>a+r.paid,0)+' today',s.submittedTruck)
   }else if(pending){
    ui=layout('Application in review',art(true)+tag('Under review','amber')+small('New jobs are locked until approval.')+list(),link('Review as admin','S08','action','Admin'))
   }else if(rejected){
@@ -185,6 +185,7 @@ function showJourney(root,s,role,visit,persist,clean,screen,reviewCurrent){
  if(tripPages.includes(screen)||paymentPages.includes(screen))extra=link('‹ Home',driver?'driver':'home','return')+link(driver?'Customer':'Driver','booking','return',driver?'Customer':'Driver')
  if(recoveryPages.includes(screen)||s.guestHelp&&supportPages.includes(screen))extra=''
  root.innerHTML='<header>'+btn('‹ Gallery',()=>{location.hash=''},'return')+'<strong>Sozo demo</strong>'+extra+'</header><div class="preview"><div class="demoPhone">'+ui+'</div></div>'
+ presentPhone(root,screen)
  root.onclick=e=>{const b=e.target.closest('[data-j]');if(b&&!b.disabled)events[b.dataset.j]()}
  if(!unreadEvents(s,role))root.querySelector('.inbox i')?.remove()
  const work=root.querySelector('.workPage')

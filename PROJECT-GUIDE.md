@@ -55,6 +55,8 @@ Refresh the browser after each build. There is no automatic build watcher. Direc
 | [inventory.js](gallery-src/inventory.js) | Screen IDs, role groupings, alternate states, next screens and cross-role links |
 | [screens.js](gallery-src/screens.js) and [screens.css](gallery-src/screens.css) | Shared layouts, booking selection panels (`bookingPicker` and `bindPicker`), checkboxes, home screens, interactive pickup, map, receiver, load and vehicle forms (C02–C06), sample vehicle limits and fit estimates |
 | [check_compact.cjs](gallery-src/check_compact.cjs) | Keyboard space simulation, C05/D03 validation, accessible control names and A28 picker focus. |
+| [check_vehicle.cjs](gallery-src/check_vehicle.cjs) | D02–D11 → A08–A11 → C05 and C08–C10. Chrome checks for eligibility, dimensions and filters. |
+| [check_shared.cjs](gallery-src/check_shared.cjs) | Local Chrome tests for new booking settings, payment reconciliation, support privacy, driver replacement and exceptions. |
 | [check_admin.cjs](gallery-src/check_admin.cjs) | Local Chrome walkthroughs at 320 and 390 pixels for A01–A36 |
 | [sign-in.js](gallery-src/sign-in.js) | Shared S02–S05 sample screens and name validation. No external login or credentials. |
 | [driver-listings.js](gallery-src/driver-listings.js) | D16–D21 · Create a listing, edit payload and prices, preview, publish, pause, resume and close. |
@@ -73,7 +75,7 @@ Refresh the browser after each build. There is no automatic build watcher. Direc
 | [driver-review.js](gallery-src/driver-review.js) | Sample submission versions, India-time document deadlines, renewal, pickup eligibility and continued access during an assigned job. Tested by check_booking_state.cjs and check_phase1.cjs. |
 | [journey.js](gallery-src/journey.js) | Guided entry, role switcher, stop, load and vehicle navigation, driver setup, sample review and work dashboards |
 | [timing.js](gallery-src/timing.js) | C07 shared pickup sheet, sample India time windows, validation and gallery return paths |
-| [carriers.js](gallery-src/carriers.js) | C08 listing search, map positions, C09 filter sheet, C10 listing details, C11 handoff, gallery request comparison and C13 elapsed time, response previews and retry state. Keep the marker IDs aligned with the driver IDs in request.js. Vehicle class determines artwork and capacity. |
+| [carriers.js](gallery-src/carriers.js) | C08 listing search, map positions, C09 filter sheet, C10 listing details, C11 handoff, gallery request comparison and C13 elapsed time, response previews and retry state. Keep the marker IDs aligned with the driver IDs in request.js. Vehicle class determines artwork. DEMO 17 uses the reviewed vehicle and any lower listing payload. |
 | [request.js](gallery-src/request.js) | C11 editable summary, missing details, shared C12 review and submission checks, customer draft, vehicle matching, handling fees, load and access summaries, pickup times, carrier selection, open requests and confirmation |
 | [quotes.js](gallery-src/quotes.js) | C14–C17 quote comparison, ten-minute expiry, revisions and assignment. |
 | [check_phase1.cjs](gallery-src/check_phase1.cjs) | Runs both booking paths against the built gallery with isolated browser storage. See [test steps](gallery-src/README.md#phase-1-checks). |
@@ -83,10 +85,17 @@ Refresh the browser after each build. There is no automatic build watcher. Direc
 | [admin-review.js](gallery-src/admin-review.js) | A07–A11 · Filter applications by status, check each document and confirm the decision. Open a past file version from the read-only history. |
 | [operations.js](gallery-src/operations.js) | A01–A06 · The admin dashboard links alerts and searchable accounts. Staff can record a reason for a local restriction without removing an active delivery. A34 records these changes. |
 | [admin-listings.js](gallery-src/admin-listings.js) | A12–A16 · Staff can search sample listings and loads, preview moderation notices, check route maps and review today’s reserved times. |
-| [admin-dispatch.js](gallery-src/admin-dispatch.js) | A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and documented handover follow-ups. |
-| [admin-ledger.js](gallery-src/admin-ledger.js) | A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. J017 remains unpaid. |
+| [admin-dispatch.js](gallery-src/admin-dispatch.js) | A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and verified sample delivery and return outcomes. |
+| [admin-ledger.js](gallery-src/admin-ledger.js) | A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. J017 starts unpaid. The ledger also accepts direct UPI and cash reports from customer and driver screens. |
 | [admin-cases.js](gallery-src/admin-cases.js) | A35–A36 · Support staff can claim cases, add private notes, request details, inspect public S23 messages and resolve a case with a reason. |
 | [admin.js](gallery-src/admin.js) | A27–A33 · Configuration previews cover vehicle units, checklists, booking rules, direct payments, notification copy and reviewer permissions. Each change requires review and creates a revision in A34. |
+| [presentation.css](gallery-src/presentation.css) and [presentation.js](gallery-src/presentation.js) | Shared phone spacing, type, motion, confirmation and connectivity messages. Reuses the existing Assets artwork and icons. |
+| [motion.css](gallery-src/motion.css) and [motion-assets.js](gallery-src/motion-assets.js) | Screen and control motion plus 28 replay examples in Assets. Tile styling lives in assets.css. |
+| [skeleton.css](gallery-src/skeleton.css) and [check_skeleton.cjs](gallery-src/check_skeleton.cjs) | Loading placeholders for maps, rows, cards and totals. The markRecords helper in presentation.js selects the data regions. Location suggestions and carrier results also mark newly created rows. |
+| [check_navigation.cjs](gallery-src/check_navigation.cjs) | Exercise enabled controls from fresh default and alternate samples. See [audit coverage](gallery-src/README.md#navigation-audit). |
+| [check_returns.cjs](gallery-src/check_returns.cjs) | Touch checks for Back, Cancel, filter retention, entry points and role-specific navigation at two phone sizes. |
+| [check_layout.cjs](gallery-src/check_layout.cjs) | Check each of the 131 focused screens at two phone sizes. |
+| [check_motion.cjs](gallery-src/check_motion.cjs) | Verify Back, panel transitions, confirmations, offline recovery, reduced motion and two replays of every example. |
 | [build.cjs](gallery-src/build.cjs) | Embeds the scripts, CSS and four artwork files into one portable HTML file |
 | [preview.cjs](gallery-src/preview.cjs) | Local server on port 5173 with optional Wi-Fi access |
 

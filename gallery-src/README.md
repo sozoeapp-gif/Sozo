@@ -66,7 +66,7 @@ The other seven listings use the same size and weight limits for their vehicle c
 | Danish | Pickup | Open | 45 min | ₹1,300 |
 | Farah | Mini truck | Covered | 60 min | ₹1,750 |
 
-Start on [C08](../gallery/index.html#role=customer&id=C08&focus=1) with the default example to see all ten. Open Filters and search for **Zahid** to see one ₹800 Pickup with both helpers. Clear the search, select **30 min** and choose **Show results** to see eight drivers. Earlier load, vehicle and body settings may narrow the results.
+Start on [C08](../gallery/index.html#role=customer&id=C08&focus=1) with nine independent sample carriers. Imran joins after review and availability. Open Filters and search for **Zahid** to see one ₹800 Pickup with both helpers. Clear the search, select **30 min** and choose **Show results** to narrow the departures. Earlier load, vehicle and body settings may narrow the results.
 
 Try 450 kg with Cargo auto to see the weight warning. Choose Mini truck or edit the load to continue. **Help me choose** suggests a vehicle using the largest upright box and the allowed stacking. It keeps compatible alternatives available. The customer and driver still need to confirm actual fit and access.
 
@@ -162,16 +162,78 @@ Run `node gallery-src/check_admin.cjs` with playwright-core and Chrome available
 
 A12–A16 · Staff can search sample listings and loads, preview moderation notices, check route maps and review today’s reserved times. Phone checks covered pause, restore, required reasons, history, linked bookings and overlap protection. A16 now shows a seven-day schedule with weekday examples and a one-off reservation.
 
-A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and documented handover follow-ups. Checked consent, callback entry into C02, stale and missing GPS and follow-up validation on both phone sizes. Assisted entry logs source and callback suffix only. No external dispatch or final handover verification.
+A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and documented handover follow-ups. Checked consent, callback entry into C02, stale and missing GPS and follow-up validation on both phone sizes. Assisted entry logs source and callback suffix only. Dispatch and verification use simulations.
 
-A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. J017 remains unpaid. Phone checks preserved both reports, blocked short settlement, verified totals and an empty driver ledger. Notices are simulated. No payment gateway, export or real money transfer.
+A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. J017 starts unpaid. Phone checks preserved both reports, blocked short settlement, verified totals and an empty driver ledger. Notices are simulated. No payment gateway, export or real money transfer.
 
-A35–A36 · Support staff can claim cases, add private notes, request details, inspect public S23 messages and resolve a case with a reason. Phone tests checked privacy, return navigation, closed cases and the J016 payment link. Only gallery customer cases share this in-memory queue.
+A35–A36 · Support staff can claim cases, add private notes, request details, inspect public S23 messages and resolve a case with a reason. Phone tests checked privacy, return navigation, closed cases and the J016 payment link. The queue includes driver cases and the current guided booking.
 
-A27–A33 · Configuration previews cover vehicle units, checklists, booking rules, direct payments, notification copy and reviewer permissions. Each change requires review and creates a revision in A34. Phone checks covered validation, reviewer visibility, confirmation and audit links. Revisions stay local and do not enforce rules in separate booking flows.
+A27–A33 · Configuration previews cover vehicle units, checklists, booking rules, direct payments, notification copy and reviewer permissions. Each change requires review and creates a revision in A34. Phone checks covered validation, reviewer visibility, confirmation and audit links. Revisions stay local. New requests keep a copy of the applicable settings.
 
 D08–D11 and D40 · Choose Review as admin on D08. Request a correction on A09, confirm on A10 and select View driver status on A11. Replace the single sample on D09. Review all four files again before approval. Use Simulate expiry on D40 to check the work restriction and renewal. Gallery revisions reset on reload.
 
 Run `node gallery-src/check_compact.cjs` with local Chrome and playwright-core. It resizes a 320 × 568 viewport to 320 × 310 after focusing an input. It checks ten screens, dimension errors, accessible control names and keyboard navigation. Test on actual phones with VoiceOver and TalkBack separately.
 
 A22 → A21 → A36 → S23 · Enter evidence, reason and next step. Open Handover support and claim the case. Customer view hides evidence and private notes. Further follow-ups reuse that case until a verified handover or return. Neither outcome is simulated by a staff note.
+
+### Vehicle walkthrough
+
+Stay in one gallery session. Reloading restores the sample records. Try flow keeps a separate local booking.
+
+1. Confirm the sample contact on D02. Enter 420 kg and 180 × 120 × 100 cm for DEMO 17 on D03. Add all four samples through D04–D06. Check the measurements on D07 and submit.
+2. From D08 select Review as admin. A07 lists capacity. A08–A11 display the submission measurements. A file correction preserves the truck and resets the four review checks.
+3. Check each file and confirm approval. On A11 choose View driver status, then Open Work and Go online on D11.
+4. Switch to Customer in the same gallery and open C08. Compare the list and map. On C09 try Imran 420. At C05, 421 kg or a 101 cm high box excludes this vehicle. Clear filters to compare other trucks. A published route also needs to match the stops and time.
+5. The gallery uses sample identities, routes and documents. The static Assets map still illustrates all ten carriers.
+
+Run node gallery-src/check_vehicle.cjs with Chrome and playwright-core available. The test uses isolated 390 and 320 px sessions. Set SOZO_SHOTS to an existing folder for optional D07, A08, C08 and map screenshots.
+
+### Shared workflows
+
+Use one gallery session and fictional details. Switching roles keeps local session data. Refreshing resets gallery examples. Try flow stores its current booking locally. The open session exposes its payment record and support threads to the admin examples. There is no server, external notification, actual identity verification or money transfer.
+
+- **A27–A33** · Change a setting, review it and confirm. A28 affects DEMO 17 search eligibility. A29 sets the checklist at D02. A30 sets offer validity, matching time, free waiting and code attempts. A31 controls Cash and Direct UPI. A32 supplies S12 copy. A33 controls document review in the Reviewer preview. The submission at C12 retains its terms. Publishing a new setting leaves that booking unchanged.
+- **C22–C26, D36–D39, A23–A26** · Report payment, then enter a lower driver amount. Open Issues in A23. Choose the same booking, record evidence, reason and the full agreed amount. Revisit C24 and D38. Both original reports remain and confirmation counts once. C32 also opens a support case.
+- **S21–S23, A35–A36** · A driver or customer can open a booking issue. The other participant can add information. Staff can claim, reply or add private notes. Account issues stay separate. Guest help is local to its guest session.
+- **A17–A22** · Choose J020 before pickup. Give a reason, confirm customer consent and request Adil. Review his documents if prompted. Simulate acceptance or decline on A18. For J017 use A22 to follow up, verify delivery, or authorize a return and separately verify sender receipt. A21 retains events. A payment stays outstanding until separately reconciled.
+
+Run node gallery-src/check_shared.cjs with Chrome and playwright-core available. It checks 390 × 844 and 320 × 568. Optional SOZO_SHOTS accepts a folder path. Physical device tests, cross-device conflicts and real services remain outside this walkthrough.
+
+## Phone feedback
+
+The local viewer includes an **Animations** shortcut. Open [Assets](../gallery/index.html#assets) in the portable gallery for the same 28 replay tiles. These use the shared keyframes and existing icons. The artwork count covers downloadable files only. Replay leaves the demo records unchanged.
+
+The layout check verifies 131 focused screen entrances at 390 × 844 and reduced motion at 320 × 568. The motion check covers S01, S02 Back, C09 panel entry and dismissal, feedback states and two replays of each tile. Check S17 by denying the demo permission and immediately saving preferences while the sheet closes.
+
+Rebuild the gallery, then run these checks from the project root with local Chrome and playwright-core available.
+
+    node gallery-src/check_layout.cjs
+    node gallery-src/check_motion.cjs
+    node gallery-src/check_skeleton.cjs
+    node gallery-src/check_compact.cjs
+
+The layout check covers the default focused view for each screen at two sizes. Set SOZO_SHOTS to an existing directory for representative screenshots. Review alternate states separately. On C08 choose No matches, on C13 try the timeout, on C19 simulate signal loss and on D38 select No receipts. Save S15 and confirm a change from A27. Check that only one message appears. Repeat with reduced motion enabled.
+
+The skeleton check covers 41 screens plus C08 Map, reduced motion and final reveal. Set SOZO_SHOTS to an existing folder to capture C01, D11, C08, D22 and A01 during the sweep. Assets uses the same skeleton styles for four replays.
+
+The animation gallery served as a visual reference. Sozo uses local styles with the existing boxes, truck, search and check artwork. No external asset downloads or simulated network delays are required. The portable file includes these changes.
+
+## Navigation audit
+
+Run from the repository root after rebuilding, with local Chrome and playwright-core available.
+
+    node gallery-src/check_navigation.cjs
+    node gallery-src/check_returns.cjs
+
+The 24 December 2026 pass exercised initially enabled, visible buttons, radio buttons, checkboxes and disclosures on fresh gallery samples at 390 px. The table counts control activations. The same control can appear in multiple variants.
+
+| Group | Screens | Default | Alternate |
+| --- | ---: | ---: | ---: |
+| Shared | 23 | 84 | 4 |
+| Customer | 32 | 176 | 62 |
+| Driver | 40 | 187 | 56 |
+| Admin | 36 | 281 | 14 |
+
+The probe checks screen IDs and browser errors and reports unchanged controls for review. It cannot establish the intended destination by itself. C03 Recenter and C09 Clear have no visible effect at their defaults. The touch suite moves the map and sets a price first, then checks both actions and dismissal without applying. It also checks return paths and retained state at 320 × 568 and 390 × 844.
+
+Set SOZO_ROLE to S, C, D or A to limit the probe. Set SOZO_REPORT to an existing directory to write a JSON trace per group. These checks complement the guided walkthroughs. Real phone gestures, assistive technology and every combination of hidden or conditionally enabled actions still need review.

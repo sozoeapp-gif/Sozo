@@ -32,12 +32,12 @@ function driverStatusView(id,online){
  const history=workRow('history','doc','View application','Submission '+r.revision)
  if(id==='D11'&&office.drivers[0].status==='Restricted')return page('New work paused',hint('shield','Existing deliveries remain available.')+workRow('D28','truck','My jobs','')+help)
  if(id==='D11'&&currentApproval(r)){
-  const home=driverHome(workBtn,online,online?{title:'New request',route:routeLine,fee:700}:null)
+  const home=driverHome(workBtn,online,online?{title:'New request',route:routeLine,fee:700,target:'D26'}:null,undefined,r.submittedTruck)
   return home.replace('<div class="app ','<form data-work-page="D11" class="app workPage ').replace(/<\/div>$/,'</form>')
  }
  if(id==='D40'){
   const expired=invalidDocument(r)
-  return page('Vehicle documents',carInfo('Mini truck · DEMO 17')+driverFiles.map((name,i)=>workRow('renew-'+i,'doc',name,documentLabel(r,i))).join('')+
+  return page('Vehicle documents',carInfo('Mini truck · DEMO 17',r.submittedTruck?truckSummary(r.submittedTruck):undefined)+driverFiles.map((name,i)=>workRow('renew-'+i,'doc',name,documentLabel(r,i))).join('')+
    small(reviewedDriver(r)?'Choose a document to replace. New work pauses during review.':'Wait for approval or follow the requested correction.')+(currentApproval(r)?workBtn('expire','Simulate expiry','plain'):'')+workRow('D11','truck','Work dashboard',''),reviewedDriver(r)?'Update '+driverFiles[expired<0?2:expired].toLowerCase():'View application status')
  }
  if(id==='D08'&&r.application==='pending')return page('Application in review',art(true)+tag('Under review','amber')+h('Documents submitted')+small('New work stays locked until approval.')+officeGroup(history,help),'Review as admin')
@@ -73,7 +73,7 @@ function bindDriverStatus(form,go){
   if(op==='history')return review('A11')
   if(op.startsWith('renew-'))return replace(Number(op.slice(6)))
   if(op==='toggle'){if(galleryEligible()){states.D11=!states.D11;galleryDriver.online=states.D11};return go('D11')}
-  if(op==='back')return go(id==='D40'?'S14':'D01')
+  if(op==='back')return go(backTarget(previewDriver,id,id==='D40'?'S14':'D01'))
   go(op)
  }
  form.onsubmit=e=>{

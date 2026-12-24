@@ -30,8 +30,8 @@ console.log('Booking path and transition guard checks passed.')
 // Run the actual matching and pricing helpers with a fixed clock.
 const code=['sign-in.js','screens.js','timing.js','settings.js','account.js','support.js','orders.js','payment.js','driver-trip.js','driver-jobs.js','driver-listings.js','driver-review.js','admin-review.js','operations.js','admin-listings.js','admin-dispatch.js','admin-ledger.js','admin-cases.js','admin.js','driver-status.js','driver-work.js','request.js','carriers.js','quotes.js']
  .map(file=>readFileSync(join(__dirname,file),'utf8')).join('\n')
-const {listedRouteMatches,carrierRates,bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer}=runInNewContext(
- code+'\n;({listedRouteMatches,carrierRates,bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer})',
+const {newTerms,configValues,matchExpired,carrierResults,listedRouteMatches,carrierRates,bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer}=runInNewContext(
+ code+'\n;({newTerms,configValues,matchExpired,carrierResults,listedRouteMatches,carrierRates,bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer})',
  {paths:{},setInterval(){},document:{addEventListener(){}}})
 const load={quantity:6,weight:90}
 const start=1700000000000
@@ -131,3 +131,29 @@ assert.equal(carrierRates(search,'mini').base,555)
 assert.equal(carrierRates(search,'pickup').loading,150)
 assert.equal(carrierRates({...search,requestListing:custom,work:{}},'mini').base,555)
 console.log('Published route, window, payload and price checks passed.')
+
+const customDraft={payload:'420',lengthCm:'180',widthCm:'120',heightCm:'100'}
+const submitted=submitDriver({...application,driverDraft:customDraft})
+const checked={...application,...submitted,inspected:[0,1,2,3]}
+const liveTruck={...checked,...decideDriver(checked,1,'Approved'),online:true,guided:true,driverDraft:customDraft}
+customDraft.payload='700'
+assert.equal(liveTruck.submittedTruck.kg,420)
+const findTruck=(overrides={},query='Imran')=>carrierResults({...liveTruck,...load,...overrides},{query}).eligible.includes('mini')
+assert(findTruck({weight:420,boxLength:120,boxWidth:180,boxHeight:100}))
+for(const invalid of [{weight:421},{boxLength:181},{boxWidth:181},{boxHeight:101},{bodyType:'Open'},
+ {online:false},{application:'pending'},{application:'rejected'},{application:'fix'},{revision:2},
+ {slot:liveTruck.documentUntil[2]-3600000},{documentUntil:[1,2,3]},{requestListing:{payload:89}}]){
+ assert(!findTruck(invalid),JSON.stringify(invalid))
+}
+assert(carrierResults({...liveTruck,...load,weight:421},{query:'Saba'}).eligible.includes('saba'))
+console.log('Approved truck limits, orientation, validity, availability and other carriers passed.')
+
+const originalTerms=newTerms()
+configValues.A30.validity='18'
+configValues.A30.timeout='7'
+const policyDraft={...load,terms:newTerms(),step:'request',requestedAt:start}
+assert.equal(originalTerms.rules.validity,'10')
+assert.equal(bookingOffers(policyDraft,start)[0].until,start+18*60000)
+assert(!matchExpired(policyDraft,start+7*60000-1))
+assert(matchExpired(policyDraft,start+7*60000))
+console.log('Request snapshot, quote validity and matching cutoff passed.')

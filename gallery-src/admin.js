@@ -1,12 +1,37 @@
 // Configuration versions live only in the gallery session. Existing records retain their terms.
 const configPages=['A27','A28','A29','A30','A31','A32','A33']
 const configValues={
- A28:{vehicle:'Mini truck',payload:'750',lengthCm:'220',widthCm:'145',body:'covered',archive:false},
+ A28:{vehicle:'Mini truck',payload:'750',lengthCm:'210',widthCm:'145',body:'covered',archive:false},
  A29:{photo:true,expiry:true},
  A30:{validity:'10',timeout:'5',waiting:'15',attempts:'3'},
  A31:{cash:true,upi:true},
  A32:{event:'assigned',message:'{driver} is on the way. View {booking}.'},
  A33:{review:true,corrections:true}
+}
+function newTerms(){
+ return {vehicle:{...configValues.A28},rules:{...configValues.A30},methods:{...configValues.A31},notice:{...configValues.A32}}
+}
+function bookingTerms(s){
+ return s.terms||newTerms()
+}
+function matchExpired(s,now=Date.now()){
+ return s.step==='request'&&s.terms&&Number.isFinite(s.requestedAt)&&now>=s.requestedAt+Number(s.terms.rules.timeout)*60000
+}
+function startGalleryOrder(draft){
+ const p=previewDriver
+ p.terms=newTerms();p.assignment=null;p.arrived=false
+ draft.terms=p.terms
+ p.tries=0
+ p.orderRef='J'+(++office.sequence)
+ p.ledger=null;p.paymentStep=null;p.method=null;p.received=null;p.rating=null;p.paymentReview=null;p.transaction=null
+}
+function assignedNotice(s,driver){
+ const t=bookingTerms(s).notice
+ if(t.event==='arrival'&&!s.arrived&&!['pickup','moving','delivery','due','paid','issue','done'].includes(s.step))return 'Driver assigned'
+ return t.message.replaceAll('{driver}',driver).replaceAll('{booking}',s.orderRef||'J017')
+}
+function reviewerCan(action){
+ return office.roleView!=='Reviewer'||configValues.A33[action]
 }
 const configVersions={},configChoices={body:{covered:'Covered',open:'Open'},event:{assigned:'Driver assigned',arrival:'Driver arrived'}}
 const configLabels={A28:'vehicle type',A29:'checklist',A30:'booking rules',A31:'methods',A32:'template',A33:'permissions'}
@@ -78,5 +103,6 @@ function bindConfig(form,go,fail){
   configValues[id]=d;configVersions[id]=revision+1
   logOffice(id,'Revision '+(revision+1),describe(d),id)
   go('A27')
+  showSaved('Settings saved')
  })
 }

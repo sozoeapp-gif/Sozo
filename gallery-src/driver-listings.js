@@ -1,6 +1,6 @@
 // One current listing for the demo truck. A saved draft never changes a published fare.
 const listingPages=['D16','D17','D18','D19','D20','D21']
-const draftLimit=s=>Math.min(750,Number(s.driverDraft?.payload)||750)
+const draftLimit=s=>(s===previewDriver?galleryDriver:s).submittedTruck?.kg??Math.min(750,Number(s.driverDraft?.payload)||750)
 function listingDraft(s,route){
  return {route:{...route},payload:draftLimit(s),base:450,loading:150,unloading:100}
 }
@@ -47,7 +47,7 @@ function listingView(id,s,empty){
   const card=(x,action,label)=>workRow(action,'truck',workLabel(x.route),label+' · ₹'+listingTotal(x)+' · '+workDayLabel(x.route))
   const listing=tab==='Published'?(empty||live.closed||(!w.listing&&s!==previewDriver)?'':card(live,'showListing',status)):
    tab==='Drafts'?(w.draft?card(d,'resumeListing','Draft'):''):(w.archive||[]).map((x,i)=>card(x,'archive-'+i,'Closed')).join('')
-  return workPage(id,'Listings',bar+(listing||art()+h(tab==='Drafts'?'No drafts':tab==='Closed'?'No closed listings':'No listings yet')+small('Choose a route to offer your truck.'))+
+  return workPage(id,'Listings',bar+(listing||div('emptyArt',art())+h(tab==='Drafts'?'No drafts':tab==='Closed'?'No closed listings':'No listings yet')+small('Choose a route to offer your truck.'))+
    workRow('myRoutes','route','My routes',w.routes.length+' saved routes'),'Create listing',tabs(true,'Listings',workBtn))
  }
  if(id==='D17')return workPage(id,'New listing',h('Choose route')+w.routes.map(r=>

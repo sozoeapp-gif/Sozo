@@ -4,7 +4,42 @@
 
 Welcome and Google sign-in lead both mobile galleries. Use **Screen map** to jump by name or screen ID. The 131 distinct app previews comprise 23 shared and sign-in screens, 32 customer screens, 40 driver screens and 36 admin screens. Shared IDs appear in more than one role. The role switcher, screen map, scenario controls and history belong to the review environment.
 
+## Loading skeletons
+
+The first four tiles in [Assets](gallery/index.html#assets) replay Customer home, Driver home, List and Card skeletons. The examples are part of the offline prototype.
+
+| Screens | Data regions |
+| --- | --- |
+| C01, D11 | Home artwork or map, recent places, active booking, driver earnings and vehicle or job |
+| C02, C04, C08, C10, C14, C27 | Address suggestions, carrier results, map, listing, quotes and orders |
+| D01, D04, D12, D16–D17, D20, D22, D28, D38, D40 | Setup status, document rows, routes, listings, requests, loads, jobs and earnings |
+| A01–A03, A05, A07–A08, A11–A12, A15–A17, A20–A21, A23–A24, A26–A27, A34–A36 | Counts, records, queues, documents, history, routes, trips, payments, settings, audit and support |
+| S12, S14, S21, S23 | Notifications, profile details, cases and replies |
+
+## Phone feedback
+
+Choose **Animations** above the live phone or open [Assets](gallery/index.html#assets). Tap a tile to replay it. Each label gives an example screen or app area. Forward navigation slides in from the right and Back from the left. Reduced motion disables these transitions.
+
+- S01–S05 and S08–S09 show welcome, account entry, signing in and local confirmation.
+- C06 and C09 slide panels in and out. C08 reveals list and map results. C16, C30 and S20 use a short confirmation entrance.
+- D06 returns to D04 with a sample document confirmation. S22 checks a selected photo locally.
+- S12 introduces notification rows in sequence. S17 slides each preference switch.
+
+| Screens | What to look for |
+| --- | --- |
+| C04–C06, D03, S15 | Consistent label gaps, readable values and inline errors. Open a picker to see the bottom panel. |
+| C08, C09, C27 | A brief shimmer on local results, a search icon with no matches and cartons on empty orders. Filters open as a bottom panel. |
+| C12, C13 | Hold the send button to see press feedback. During matching, rings surround the cartons. The timer and matching window have separate lines. |
+| C17, C19, C25 | Assignment and receipt checks. The sample truck moves briefly on current tracking and stops when the location is stale. |
+| D11, D16, D22, D28, D38 | Spaced dashboard header and empty listings, jobs and receipts. |
+| S15, A27–A33 | Save the profile or confirm a configuration change to see a short message on the destination page. |
+
 ## Home and navigation
+
+- S12 returns to the dashboard or Account that opened it. S20 Cancel returns to Security when opened from S19. Recovery help returns to the relevant sign-in step.
+- C01 → C04 → Back returns home. C17 → C18 and C28 → C19 return to the originating booking page. C17 offers simulated call feedback only.
+- D11 New request opens D26. Jobs still opens D28. D16 → D12 and D20 → D26 return to their listings.
+- A20 → A21 or A22 returns to Live trips. A27 → A34 returns to Configuration. A23 → A24 → A18 unwinds through the payment record to the ledger.
 
 | Role | Home screen | Always available on main screens |
 |---|---|---|
@@ -86,6 +121,8 @@ In **Map**, the map fills the space below the tabs. Each matching driver has a n
 For a static copy, open [Assets](gallery/index.html#assets) and choose **Maps → C08 Carrier map**. It shows all ten sample drivers at simulated positions. C09 filters apply only to the interactive results.
 
 On taller screens the C10 map expands to fill spare space. C10 shows the driver’s first name, vehicle capacity, body, pickup time, load and separate helper fees. Mill Lane to Lake Road uses the sample map. Other routes show the entered stops. **Request booking** opens C12 for review before sending. Back returns to C10, then to the same C08 search. In the gallery, toggle **Listing closed** and use **Back to results** to try a different driver.
+
+D03–D07 → A07–A11 → D11 · The submitted truck appears after approval and going online. C08 cards, map details and C10 show usable kg and bed dimensions. C09 searches the same eligible set. See the [vehicle walkthrough](gallery-src/README.md#vehicle-walkthrough).
 
 On C08, select a vehicle in **List** or tap its price on **Map**. Switch views to check the selection. **View details** opens C10 in both the gallery and Try flow. **Filters** lets you narrow by vehicle and maximum total. From [No matches](gallery/index.html#role=customer&id=C08&states=C08&focus=1), clear filters or choose **Post a load** to continue with the same booking details.
 
@@ -221,17 +258,17 @@ Start at D01. Confirm the sample contact on D02 and check DEMO 17 on D03. From D
 
 ### Admin
 
-A22 → A21 → A36 → S23 · A failed handover remains open. Only public updates appear in the customer preview.
+A22 → A21 → A36 → S23 · A failed handover remains open until simulated receiver verification or a separate return receipt. Only public updates appear in the customer preview.
 
 A16 · Tap a date to inspect scheduled vehicles. The sample J017 reservation belongs to today.
 
-A27–A33 · Configuration previews cover vehicle units, checklists, booking rules, direct payments, notification copy and reviewer permissions. Each change requires review and creates a revision in A34.
+A27–A33 · New booking and application settings cover vehicle units, checklists, booking rules, direct payments, notification copy and reviewer permissions. Each change requires review and creates a revision in A34.
 
-A35–A36 · Support staff can claim cases, add private notes, request details, inspect public S23 messages and resolve a case with a reason.
+A35–A36 · Support staff can claim cases, add private notes, request details, inspect shared customer and driver S23 messages and resolve a case with a reason.
 
-A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. J017 remains unpaid.
+A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. Direct payment reports also link C22–C26 to D36–D39.
 
-A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and documented handover follow-ups.
+A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and J020 replacement responses and J017 handover outcomes.
 
 A12–A16 · Staff can search sample listings and loads, preview moderation notices, check route maps and review today’s reserved times.
 

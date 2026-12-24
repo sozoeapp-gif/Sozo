@@ -76,6 +76,7 @@ function bindPickupSearch(page,draft,back,preview,changed,focus){
   matches.forEach((place,index)=>{
    // Insert manually typed addresses as text, never as markup.
    results.insertAdjacentHTML('beforeend',pickupRow(index,query?'pin':'time','',' '))
+   results.lastElementChild.dataset.skeleton='row'
    results.lastElementChild.querySelector('b').textContent=place.name
    results.lastElementChild.querySelector('small').textContent=place.note
   })
@@ -301,6 +302,7 @@ function bindDelivery(form,data,pickup,back,accept,changed=()=>{}){
    const item=document.createElement('button')
    item.type='button'
    item.className='tool'
+   item.dataset.skeleton='row'
    item.innerHTML=icon('pin')+split(place.name,place.note)+icon('right')
    item.onclick=()=>choose(place)
    results.append(item)
@@ -363,7 +365,7 @@ function bindPicker(trigger,options,onPick){
   const sheet=shade.firstElementChild
   const cancel=sheet.querySelector('button')
   function close(){
-   shade.remove()
+   dismissSheet(shade)
    for(const child of background)child.inert=false
    trigger.setAttribute('aria-expanded','false')
    trigger.focus({preventScroll:true})
@@ -556,9 +558,9 @@ function accessText(s){
  const {pickupAccess:a,dropAccess:b,narrow}=handlingValues(s)
  return (a===b?a:'Pickup · '+a+' / Drop-off · '+b)+(narrow?' · Narrow lane':'')
 }
-function vehicleFit(load,type,stackable){
+function vehicleFit(load,type,stackable,limits=vehicleTypes[type]){
  const {quantity,weight,boxLength:l,boxWidth:w,boxHeight:h}=loadValues(load)
- const {name,kg,bed}=vehicleTypes[type]
+ const {name}=vehicleTypes[type],{kg,bed}=limits
  const [length,width,height]=bed
  if(load.review||!Number.isSafeInteger(+quantity)||+quantity<1||![weight,l,w,h].every(n=>Number.isFinite(+n)&&+n>0))
   return {error:'Finish the measurements in Load details first.'}
@@ -660,6 +662,7 @@ function connectBookingGallery(scope,focus=false){
  for(const form of scope.querySelectorAll('.workPage'))connectWork(form)
  for(const form of scope.querySelectorAll('.driverSetup'))connectDriverSetup(form)
  connectCarrierGallery(scope)
+ for(const phone of scope.querySelectorAll('article.current .device>.app'))markRecords(phone)
  const editing=postEdit
  const pickup=editing?.pickup||galleryPickup
  const loadData=editing?.load||galleryLoad
@@ -669,7 +672,7 @@ function connectBookingGallery(scope,focus=false){
  if(confirm)bindPickupMap(confirm,pickup,()=>inspect('C02'),()=>{Object.assign(galleryPickup,pickup);returnOrContinue('C04')})
  const delivery=scope.querySelector('.deliveryScreen')
  if(delivery)bindDelivery(delivery,galleryDelivery,()=>galleryPickup.point?.name||pickupPlaces[0].name,
-  ()=>returnOrContinue('C03'),details=>{Object.assign(galleryDelivery,details);returnOrContinue('C05')})
+  ()=>returnOrContinue(backTarget(previewDriver,'C04','C03')),details=>{Object.assign(galleryDelivery,details);returnOrContinue('C05')})
  const vehicle=scope.querySelector('.vehicleScreen')
  if(vehicle)bindVehicle(vehicle,galleryLoad,editing?{vehicleType:'any',...galleryVehicle,...editing.preference}:galleryVehicle,()=>returnOrContinue('C05'),settings=>{
   Object.assign(galleryVehicle,settings)
@@ -698,7 +701,8 @@ function connectBookingGallery(scope,focus=false){
  }
 }
 const place=(id,i,t,n)=>tool(i,t,n,id)
-const contacts=(d=false)=>div('flex',avatar(d?'IR':'AK')+split(d?'Imran Raza':'Aarif Khan',d?'Mini truck · DEMO 17':'Sender · Mill Lane')+div('call',icon('phone')))
+const demoCall=()=>'<button type="button" class="call" data-local-action="call" aria-label="Call driver (demo)">'+icon('phone')+'</button>'
+const contacts=(d=false)=>div('flex',avatar(d?'IR':'AK')+split(d?'Imran Raza':'Aarif Khan',d?'Mini truck · DEMO 17':'Sender · Mill Lane')+demoCall())
 const entryForm=(name,txt,button,to)=>app(div('detail',div('head flex',jump('back',icon('back'),'backBtn','Back')+logo)+div('sheet stack',title(name)+txt+(button?jump(to,button,'action'):''))),'login')
 function customerHome(go=jump,current=null,when='Now'){
  const active=current&&current.active
@@ -711,22 +715,27 @@ function customerHome(go=jump,current=null,when='Now'){
  const direct=div('directSearch',search+go('C02',icon('search')+'Find a carrier','action findCarrier'))
  return app(dockHead(go)+div('scroller',hero+div('orderSheet stack',focus+(active?go('C27','View orders','plain'):header+direct+post+h('Recent')+recent)))+tabs(false,'Home',go),'start')
 }
-function driverHome(go=jump,online=false,jobInfo=null,earnings='₹1,450 today'){
+// These two preview maps have a fixed camera. Never treat the location icon as Back.
+function fixedMap(mode){
+ return map(mode).replace(div('circle',icon('aim')),'<button type="button" class="circle" data-local-action="center" aria-label="Recenter map">'+icon('aim')+'</button>')
+  .replace(div('circle',icon('back')),jump('C01',icon('back'),'circle','Back'))
+}
+function driverHome(go=jump,online=false,jobInfo=null,earnings='₹1,450 today',truckInfo){
  const change=go('toggle',icon(online?'pause':'play')+(online?'Go offline':'Go online'),'availability'+(online?' live':''))
  const titleRow=pair(title(online?'You’re online':'You’re offline'),jobInfo?.locked?tag('On job'):change)
- const jobLink=jobInfo?go('D28',icon('box')+split(jobInfo.title,jobInfo.route)+(jobInfo.fee==null?tag('Open load'):price(jobInfo.fee))+icon('right'),'openJob'):null
- const vehicle=div('vehicle flex',van()+split('Mini truck','DEMO 17 · 750 kg'))
+ const jobLink=jobInfo?go(jobInfo.target||'D28',icon('box')+split(jobInfo.title,jobInfo.route)+(jobInfo.fee==null?tag('Open load'):price(jobInfo.fee))+icon('right'),'openJob'):null
+ const vehicle=div('vehicle flex',van()+split('Mini truck','DEMO 17 · '+(truckInfo?.kg??750)+' kg'))
  const links=div('workLinks',go('D12',icon('route')+'My routes','shortcut')+go('D22',icon('search')+'Find jobs','shortcut'))
  const work=div('sheet stack',titleRow+(jobLink||vehicle)+links)
- return app(dockHead(go,earnings)+div('detail',map('work')+work)+tabs(true,'Work',go),'mapview driverHome')
+ return app(dockHead(go,earnings)+div('detail',fixedMap('work')+work)+tabs(true,'Work',go),'mapview driverHome')
 }
 function accountView(d,go=jump,profileName,s=previewDriver){
  const prefs=roleSettings(s,d?'Driver':'Customer')
  const profile=div('profile flex',avatar(profileInitials(profileName||sampleAccount(d).name))+split(bookingText(profileName||sampleAccount(d).name),d?'imran@example.com':'aarif@example.com'))
  const item=(i,label,n,to)=>tool(i,label,n,to,go)
- return app(dockHead(go)+content(title('Account')+profile+(prefs.saved?small('Profile saved'):'')+div('tools',item('user','Edit profile','','S15')+(d?item('truck','Vehicle and documents','Mini truck · DEMO 17','D40'):'')+item('bell','Notifications','','S12')+item('gear','Settings','','S16')+item('help','Help and support','','S21')+item('back','Sign out','','S20')))+tabs(d,'Account',go),'account')
+ return app(dockHead(go)+content(title('Account')+profile+div('tools',item('user','Edit profile','','S15')+(d?item('truck','Vehicle and documents','Mini truck · DEMO 17','D40'):'')+item('bell','Notifications','','S12')+item('gear','Settings','','S16')+item('help','Help and support','','S21')+item('back','Sign out','','S20')))+tabs(d,'Account',go),'account')
 }
-function emptyState(name,copy,to,action){return div('empty stack',art()+h(name)+small(copy)+jump(to,action,'action'))}
+function emptyState(name,copy,to,action){return div('empty stack',div('emptyArt',art())+h(name)+small(copy)+jump(to,action,'action'))}
 function screenView(id,v,r){
  if(workPages.includes(id))return workView(id,previewDriver,v,r==='admin'?'Admin':r==='driver'?'Driver':'Customer')
  if(driverStages.includes(id))return setupView(id,galleryDriver)
@@ -734,7 +743,7 @@ function screenView(id,v,r){
  const d=r==='driver'
  const page=(t,b,l,to=destination(id,r),cls)=>task(t,b,l,to,cls)
  const info=(label,body,action,to,mark)=>page(label,roundMark(mark)+body,action,to,'result')
- const mapPage=(name,mode,body,label)=>app(div('detail',map(mode)+sheet(title(name)+body+jump(destination(id,r),label,'action'))),'mapview')
+ const mapPage=(name,mode,body,label)=>app(div('detail',fixedMap(mode)+sheet(title(name)+body+jump(destination(id,r),label,'action'))),'mapview')
 
 
  switch(id){
@@ -781,7 +790,7 @@ function screenView(id,v,r){
  case 'C14':return galleryComparison()
  case 'C17':if(assignedQuote){
   const {s,offer}=assignedQuote,v=demoCarriers[offer.id]
-  const driver=div('flex',avatar(v.name[0])+split(v.name,v.vehicle+' · '+v.plate))
+  const driver=div('flex',avatar(v.name[0])+split(v.name,v.vehicle+' · '+v.plate)+demoCall())
   return mapPage('Driver assigned','track',driver+pair(h(s.slot?pickupLabel(s.slot):v.minutes+' min to pickup'),price(offer.amount))+
    place('C28','doc','Booking J017',bookingText(s.from+' → '+s.to)),'Pickup instructions')
  }

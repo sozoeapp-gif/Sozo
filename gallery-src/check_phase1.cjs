@@ -195,7 +195,9 @@ async function signInChecks(){
  const {tap,input,d,state,check}=app
  const waitForReturn=async()=>{await new Promise(resolve=>setTimeout(resolve,1000));check()}
  try{
-  tap('Get started',/Continue with Google/,'Cancel',/Continue with Google/,'Simulate error','Get help',/Recover account/,'Back to sign-in',/Continue with Google/,'Simulate error','Simulate restriction','Get help','Back','Try another account','Simulate error','Retry')
+  tap('Get started',/Continue with Google/,'Cancel',/Continue with Google/,'Simulate error','Get help',/Recover account/,'Back to sign-in',/Continue with Google/,'Simulate error','Simulate restriction','Get help','Back')
+  assert.match(d.querySelector('.journey').textContent,/Access restricted/)
+  tap('Switch account',/Continue with Google/,'Simulate error','Get help','Try another account','Simulate error','Retry')
   await waitForReturn()
   input('.profileEntry input','   ')
   tap('Continue')

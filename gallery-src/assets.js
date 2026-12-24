@@ -70,7 +70,7 @@ function loadLibrary(){
   }).join('')
   return div('collection collection'+index,'<h2>'+heading+' <span>'+items.length+'</span></h2>'+div('samples',tiles))
  }).join('')
- library.innerHTML='<div class="libraryTitle"><h1>Assets</h1><span>'+pictures.size+' files</span></div>'+indexes+
+ library.innerHTML='<div class="libraryTitle"><h1>Assets</h1><span>'+pictures.size+' files</span></div>'+motionLibrary()+indexes+
   div('collection','<h2>Type and interface marks</h2>'+div('marks',div('mark',logo+small('Wordmark'))+div('mark google','<b>G</b>'+small('Sign-in placeholder'))+div('mark',ribbon('Pickup','Drop-off')+small('Route endpoints'))))
  const css=getComputedStyle(root)
  for(const [id] of assetGroups[0][1]){
@@ -91,6 +91,8 @@ function setLibrary(on){
 const download=$('#assetDownload')
 let fileUrl
 library.addEventListener('click',e=>{
+ const sample=e.target.closest('[data-motion]')
+ if(sample)return replaySample(sample)
  const target=e.target.closest('[data-asset]')
  if(!target)return
  const key=target.dataset.asset,{scene,name}=pictures.get(key)

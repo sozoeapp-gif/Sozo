@@ -1,6 +1,7 @@
 // Session-only staff examples. Operations never changes real accounts.
 const officePages=['A01','A02','A03','A04','A05','A06','A34']
 const office={
+ sequence:100,
  customers:[
   {name:'Aarif Khan',id:'C104',email:'aarif@example.com',status:'Active',trip:'J017',completed:4},
   {name:'Sara Mir',id:'C103',email:'sara@example.com',status:'Active',completed:3},
@@ -55,9 +56,9 @@ function officeView(id){
   return page(small('Local demo · Staff queues')+officeGroup(
    officeRow('A02','Alerts',alerts+' need attention','bell'),
    officeRow('A07','Driver verification',waiting+' waiting','shield'),
-   officeRow('A17','Bookings','3 requests','box'),
-   officeRow('A20','Live trips','1 active trip','truck'),
-   officeRow('A23','Payments',staffCash.some(staffMismatch)?'1 discrepancy':'No discrepancies','cash'),
+   officeRow('A17','Bookings',dispatchJobs.filter(x=>x.tab==='Pending').length+' pending','box'),
+   officeRow('A20','Live trips',getJob('J017').tab==='Active'?'1 active trip':'No trips in transit','truck'),
+   officeRow('A23','Payments',staffCash.some(staffMismatch)?staffCash.filter(staffMismatch).length+' to review':'No discrepancies','cash'),
    officeRow('A35','Support',staffCaseList().filter(x=>!x.resolved).length+' open','help'))+
    h('People')+officeGroup(officeRow('A03','Customers',o.customers.length+' accounts','user'),officeRow('A05','Drivers',o.drivers.length+' accounts','truck'))+
    h('Manage')+officeGroup(officeRow('A12','Listings and loads','','box'),officeRow('A15','Routes','','route'),officeRow('A27','Configuration','','gear'),officeRow('A34','Audit log','','time')),'','Operations')
@@ -81,8 +82,8 @@ function officeView(id){
  const info=pair(avatar(profileInitials(user.name)),tag(user.status,restricted?'amber':''))+h(user.name)+small(user.id+' · '+(d?user.vehicle:user.email))
  if(o.confirm===id)return page(info+affected+workField('reason','Reason','','maxlength="180" placeholder="Explain the change"')+workBtn('cancel','Cancel','plain'),'Confirm change',label)
  return page(info+(d?pair(h('Capacity'),small(user.kg+' kg')):pair(h('Completed'),small(String(user.completed))))+
-  (user.trip?officeRow('trip',user.trip+' · Active delivery','Mill Lane → Lake Road','box'):'')+
-  (d?officeGroup(officeRow('application','Application','Review documents'),officeRow('history','Review history','','time'),officeRow('earnings','Earnings','','cash')):
+  (user.trip?officeRow('trip',user.trip+' · Active delivery',jobRoute(getJob(user.trip)),'box'):'')+
+  (d?officeGroup(user.sample?'':officeRow('application','Application','Review documents'),user.sample?'':officeRow('history','Review history','','time'),officeRow('earnings','Earnings','','cash')):
    user.trip?officeRow('case','H04 · Damaged carton','View case','help'):'')+
   workBtn('change',label,'plain')+officeRow('A34','Audit log','','time'))
 }
@@ -96,7 +97,7 @@ function bindOffice(form,go,fail){
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
   if(op==='cancel'||op==='back'&&o.confirm===id){o.confirm=null;return go(id)}
-  if(op==='back')return go(back[id]||'A01')
+  if(op==='back')return go(backTarget(previewDriver,id,back[id]||'A01'))
   if(op==='readAll'){o.alerts.forEach(a=>a.read=true);return go(id)}
   if(['All','Active','Restricted','Online','Offline'].includes(op)){o.filters[id]=op;return go(id)}
   const [type,index]=op.split('-')

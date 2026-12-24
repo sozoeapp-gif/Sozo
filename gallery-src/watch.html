@@ -8,10 +8,10 @@ main{overflow:auto;display:flex;padding:8px 8px 14px}
 section{flex:none;margin:auto;border-radius:28px;overflow:hidden;box-shadow:0 0 0 4px #14181e,0 4px 14px #10182033}
 iframe{display:block;transform-origin:top left;width:390px;height:844px;border:0;background:white}
 </style>
-<header><strong id="screen"></strong><span>390 × 844</span><button id="scale" type="button">Show 100%</button></header>
+<header><strong id="screen"></strong><span>390 × 844</span><button id="scale" type="button">Show 100%</button><button id="motions" type="button">Animations</button></header>
 <main><section><iframe title="Sozo app"></iframe></section></main>
 <script>
-const page='A22',frame=document.querySelector('iframe'),label=document.querySelector('strong')
+const page='D11',frame=document.querySelector('iframe'),label=document.querySelector('strong')
 label.textContent=page
 const container=document.querySelector('main'),toggle=document.querySelector('#scale')
 let actual=false
@@ -25,6 +25,19 @@ function sizePhone(){
 toggle.onclick=()=>{actual=!actual;sizePhone()}
 new ResizeObserver(sizePhone).observe(container)
 sizePhone()
+const motions=document.querySelector('#motions')
+let viewingAssets=false
+motions.onclick=()=>{
+ viewingAssets=!viewingAssets
+ motions.textContent=viewingAssets?'Back to phone':'Animations'
+ if(viewingAssets){
+  label.textContent='Assets'
+  frame.contentWindow.location.hash='assets'
+ }else{
+  label.textContent=frame.contentDocument.querySelector('#focusTitle')?.textContent.slice(0,3)||page
+  frame.contentWindow.history.back()
+ }
+}
 function loadPage(){
  frame.onload=()=>{
   const doc=frame.contentDocument
@@ -34,8 +47,10 @@ function loadPage(){
   const active=()=>doc.querySelector('#stage .workPage')?.dataset.workPage||doc.querySelector('#focusTitle')?.textContent.slice(0,3)||page
   let last=''
   function show(){
+   if(viewingAssets&&frame.contentWindow.location.hash==='#assets')return
+   if(viewingAssets){viewingAssets=false;motions.textContent='Animations'}
    const id=active()
-   if(id===last||!id)return
+   if((id===last&&label.textContent===id)||!id)return
    last=id;label.textContent=id
    if(/^[A-Z]\d\d$/.test(id))fetch('/check/step/'+id+'/0',{method:'POST'}).catch(()=>{})
   }

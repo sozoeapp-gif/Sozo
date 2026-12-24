@@ -33,7 +33,7 @@ function orderView(id,owner,empty){
    div('miniMap',workMap(s,'route'))+listingRoute(s)+rule+pair(small(bookingText(requestDetails(s).cargo)),amount(s))+
    workBtn('detail','Order details','action')):''
   return workPage(id,'Orders',div('options',['Active','Upcoming','Past'].map(t=>workBtn(t,t,t===tab?'on':'')).join(''))+
-   (block+history||art()+h('No '+tab.toLowerCase()+' orders')+small(empty&&lastCancellation?'Request cancelled · '+lastCancellation:'Your bookings will appear here.')+
+   (block+history||div('emptyArt',art())+h('No '+tab.toLowerCase()+' orders')+small(empty&&lastCancellation?'Request cancelled · '+lastCancellation:'Your bookings will appear here.')+
     (empty||['draft','closed','done'].includes(s.step)?workBtn('start','Find a carrier','action'):'')),null,tabs(false,'Orders',workBtn))
  }
  const r=orderAt(s,owner.orderIndex),past=r!==s,paid=r.step==='done',closed=r.step==='closed'
@@ -58,7 +58,7 @@ function bindOrder(form,s,go){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back')return go(id==='C27'?home:'C27')
+  if(op==='back')return go(backTarget(s,id,id==='C27'?home:'C27'))
   if(op==='C01')return go(home)
   if(op==='start')return go(!demo&&['done','closed'].includes(s.step)?'newBooking':home)
   if(op==='C27'||op==='S14')return go(op)

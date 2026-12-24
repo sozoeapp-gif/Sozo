@@ -530,7 +530,7 @@ body.testing>:is(.bar,main,#mobile){display:none}
 .app button.bookingPicker{width:100%;justify-content:space-between;padding-block:10px}
 .app button.bookingPicker:focus-visible{background:var(--mint);outline:none}
 .app button.bookingPicker:focus-visible>.icon:last-child{color:var(--green);background:white;border-radius:50%}
-.pickerShade{position:absolute;inset:0;z-index:10;background:#10182066;display:flex;align-items:flex-end}
+.pickerShade,.leavingSheet{position:absolute;inset:0;z-index:10;background:#10182066;display:flex;align-items:flex-end}
 .app .pickerSheet{
  position:relative;display:grid;width:100%;max-height:94%;overflow:auto;overscroll-behavior:contain;
  gap:10px;padding-top:10px;box-shadow:0 -6px 24px #1018200d
@@ -1032,8 +1032,8 @@ body.testing>:is(.bar,main,#mobile){display:none}
 .workPage .pref{cursor:pointer}
 .workPage .prefSwitch{position:relative;flex:none;width:42px;height:24px}
 .workPage .prefSwitch input[role=switch]{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1}
-.workPage .prefSwitch>i{position:absolute;inset:0;border-radius:20px;background:#727e84;transition:background .16s}
-.workPage .prefSwitch>i>i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform .16s ease}
+.workPage .prefSwitch>i{position:absolute;inset:0;border-radius:20px;background:#727e84;transition:background .26s}
+.workPage .prefSwitch>i>i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform .26s ease}
 .workPage .prefSwitch input:checked+i{background:#16523c}
 .workPage .prefSwitch input:checked+i>i{transform:translateX(18px)}
 .workPage .prefSwitch input:focus-visible+i{outline:2px solid var(--ink);outline-offset:3px}
@@ -1175,6 +1175,251 @@ body.showLibrary .brand span{display:inline}
  .bar .group{padding:2px;gap:0}.bar .controls{gap:2px}
  .bar #launch,.bar #jump{width:32px}
 }
+
+/* Replays have their own small stage and never run in a loop. */
+.motionCollection h2{margin-bottom:6px}
+.motionCollection p{margin:0 0 18px;font-size:14px;color:var(--muted)}
+.motionQuiet{display:none}
+.motionCollection .sampleName{text-align:left}
+.motionStage{height:140px;position:relative;overflow:hidden;background:linear-gradient(150deg,#fcfdff,var(--mint))}
+.motionPlay{position:absolute;top:8px;right:10px;color:var(--green);font-size:20px;font-weight:500}
+.motionExample{display:grid;place-items:center;position:relative;width:100%;height:90px;line-height:1.2}
+.motionExample>.icon{width:38px;height:38px;color:var(--accent)}
+.motionExample>svg:not(.icon){max-height:76px;width:90%}
+.motionExample>.logo{font-size:32px}
+.motionExample .motionPill{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 13px;border-radius:13px;color:white;background:var(--ink);font-size:13px}
+.motionPill svg.icon{width:16px;height:16px;color:var(--gold)}
+.motionPanel,.motionLines{display:grid;gap:9px;background:white;width:86%;border-radius:16px;padding:12px;font-size:14px}
+.motionPanel{position:absolute;bottom:-23px;justify-items:center;box-shadow:0 -4px 12px #1329420a}
+.motionPanel i,.motionLines i{height:7px;border-radius:8px;background:var(--line)}
+.motionPanel i{width:32px;height:4px}
+.motionLines i:nth-child(1){background:var(--green);width:60%}
+.motionLines i:nth-child(3){width:76%}
+.motionWheel{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%}
+.motionSwitch{width:42px;height:24px;background:#16523c;padding:3px;border-radius:18px;display:flex}
+.motionSwitch i{width:18px;height:18px;border-radius:50%;background:white;transform:translateX(18px)}
+[data-motion=sozoRadar] .motionExample:before{content:"";width:82px;aspect-ratio:1;border-radius:50%;border:2px solid var(--gold);position:absolute}
+[data-motion=sozoCheck] path{stroke-dasharray:25}
+[data-motion=phoneProgress] .motionExample:after{content:"";position:absolute;bottom:0;width:72%;height:4px;border-radius:4px;background:var(--gold);transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+ .motionExample.playing{animation:var(--movement) var(--duration) var(--settle)}
+ :is([data-motion=sozoCheck],[data-motion=sozoRadar],[data-motion=skeletonSweep],[data-motion=phoneProgress],[data-motion=sozoDrive],[data-motion=phoneSwitch],[data-motion=turn],[aria-label="Replay Notifications"]) .motionExample.playing{animation:none}
+ [data-motion=sozoCheck] .playing path,[data-motion=phoneProgress] .playing:after,
+ [data-motion=sozoRadar] .playing:before,.playing .motionTruck,.playing .motionSwitch i,
+ [aria-label="Replay Notifications"] .playing i{animation:var(--movement) var(--duration) ease-out backwards}
+ [aria-label="Replay Notifications"] .playing i:nth-child(2){animation-delay:.09s}
+ [aria-label="Replay Notifications"] .playing i:nth-child(3){animation-delay:.18s}
+ .playing .motionWheel{animation:turn 1s linear 2}
+}
+@media(prefers-reduced-motion:reduce){.motionHelp,.motionPlay{display:none}.motionQuiet{display:block}}
+
+.motionStage [data-skeleton],.miniHome{width:100%;display:grid;place-items:center;overflow:hidden;border-radius:10px}
+.motionStage [data-skeleton=row]{height:56px}
+.motionStage [data-skeleton=summary]{height:78px}
+.motionStage [data-skeleton=scene]{height:54px}
+.motionStage [data-skeleton=line]{height:22px;font-size:12px}
+.motionStage [data-skeleton] svg:not(.icon){height:46px;max-width:88%}
+.miniHome{gap:5px;background:white;padding:5px}
+
+.motionCollection .motionStage{flex:none;height:140px}
+@media(max-width:760px){.motionCollection .motionStage{height:118px}}
+
+/* Shared type scale. Leave the original form controls, dock and action heights intact. */
+.app{--section-gap:16px;--label-gap:6px}
+.app :is(h1,h3){overflow-wrap:anywhere;text-wrap:pretty}
+.app:not(.welcome) :is(h1,.sheet h1,.task h1,.loadForm h1,.orderSheet h1){
+ font-size:28px;line-height:1.18;font-weight:720;letter-spacing:-1px
+}
+.app:not(.welcome) h3{font-size:18px;line-height:1.32;letter-spacing:-.4px;font-weight:650}
+.app .filterSheet h1,.app .pickerSheet h1{font-size:23px}
+.app :where(.task.stack:not(.accessTask):not(.listingDetail)){gap:var(--section-gap)}
+.app .task.stack>h1,.app .task.stack>h3,.app.start .orderSheet>h3{margin-block:0}
+.app .task .panel.stack{gap:10px}
+.app :is(.labeled,.measure,.reviewMeasure)>small:first-child,
+.app .task>.labeled>small:first-child{font-size:14px;line-height:1.4;font-weight:550;margin:0 0 var(--label-gap)}
+.app.loadScreen :is(.measure,.reviewMeasure){row-gap:0}
+.app :is(input:not([type=checkbox]):not([type=radio]),textarea):not(.stepper input){font-size:16px}
+.app .task>.flex:has(>.labeled){align-items:flex-start}
+.app .task .pair:has(>h3){gap:10px}
+.app .task :is(.price,.number,.pill),.app .waitTime{font-variant-numeric:tabular-nums}
+.app .scroller :is(input,textarea){scroll-margin:10px}
+.app .task>[role=alert]:empty,.app .task>[role=status]:empty{display:none}
+.app.start .orderSheet>.recent{margin-top:-6px}
+.app.start .orderSheet>.tool.post+h3{margin-top:1px}
+.app.driverHome>.head{justify-content:space-between}
+.app .empty{padding-top:min(3cqh,20px)}
+.app .task .noticeList:empty{display:none}
+.app .waitTime{flex-wrap:wrap;gap:4px 8px}
+.app .waitTime small{flex-basis:100%;text-align:center;font-weight:500}
+.app .waitSummary .illustration{height:clamp(74px,14cqh,126px)}
+.app .waitSummary .panel{gap:12px}
+.app .waitSummary .waitTime{margin-bottom:2px}
+.app .measure .metrics small{font-size:13px;font-weight:500}
+.app .task .labeled>textarea{display:block;resize:vertical}
+@container(max-height:690px){
+ .app{--section-gap:12px}
+ .app.start .orderSheet>.recent{margin-top:0}
+ .app .waitSummary .illustration{height:72px}
+}
+@container(max-width:359px){
+ .app:not(.welcome) :is(.loadForm h1,.sheet h1,.task h1,.orderSheet h1){font-size:26px}
+ .app.driverHome .sheet h1{font-size:23px}
+ .app .task .pair>h3{font-size:17px}
+ .app .task>.flex:has(>.labeled){gap:8px}
+}
+/* The states below use the existing Sozo artwork and palette. */
+:is(.app,.lab) .searchPulse{position:relative;align-self:center;display:grid;place-items:center;width:100%;isolation:isolate}
+:is(.app,.lab) .searchPulse:before,:is(.app,.lab) .searchPulse:after{
+ content:"";position:absolute;width:clamp(80px,14cqh,124px);aspect-ratio:1;border:2px solid var(--gold);border-radius:50%;opacity:.35;z-index:-1
+}
+:is(.app,.lab) .searchPulse:after{transform:scale(1.2);opacity:.15}
+.app .waitSummary .searchPulse .illustration{width:40%;max-height:116px}
+:is(.app,.lab) .statusCheck{display:inline-grid;place-items:center;vertical-align:middle;margin-right:9px;background:var(--mint);color:var(--green);width:28px;height:28px;border-radius:50%}
+:is(.app,.lab) .statusCheck .icon{width:20px;height:20px;stroke-width:2.6}
+.app .emptyArt{display:grid;place-items:center;position:relative;align-self:center;width:100%}
+.app .emptyArt .illustration{width:44%;max-height:150px}
+.app .emptyArt .icon{width:36px;height:36px;position:absolute;left:55%;bottom:8%;background:white;border-radius:50%;padding:5px;color:var(--accent)}
+:is(.app,.lab) .feedbackToast{position:absolute;bottom:calc(var(--safe) + 96px);inset-inline:var(--g);z-index:8;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:white;padding:12px 16px;font-size:14px;border-radius:14px}
+:is(.app,.lab) .connectionNote{order:-1;flex:none;padding:6px 12px;background:var(--ink);color:white;text-align:center;font-size:13px}
+:is(.app,.lab) .feedbackToast .icon{color:var(--gold);width:18px;height:18px}
+.app.reviewPage .foot .action{position:relative}
+.app.reviewPage .foot .action:active:after{content:"";position:absolute;right:10px;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
+.lab>.panel{position:relative;--g:16px;--safe:0px}
+.lab>.panel h1{font-size:28px;line-height:1.18;letter-spacing:-1px}
+.lab .ticket .searchPulse{width:86px;flex:none}
+.lab .ticket .searchPulse:before,.lab .ticket .searchPulse:after{width:62px}
+.lab>.panel .feedbackToast{bottom:12px;margin:0}
+.lab>.panel .connectionNote{border-radius:10px}
+@media(prefers-reduced-motion:no-preference){
+ :is(#stage,.demoPhone,.lab,article.current) .searchPulse:before,
+ :is(#stage,.demoPhone,.lab,article.current) .searchPulse:after{animation:sozoRadar 1.8s ease-out 3}
+ :is(#stage,.demoPhone,.lab,article.current) .searchPulse:after{animation-delay:.75s}
+ :is(.app,.lab) .statusCheck path{stroke-dasharray:25;animation:sozoCheck .45s ease-out}
+ .app .emptyArt .icon{animation:sozoScan 2.8s ease-in-out}
+ .app .emptyArt .illustration{animation:sozoFloat 3s ease-in-out}
+ .app :is(.pickerSheet,.filterSheet,.feedbackToast,.connectionNote){animation:sozoRise .36s ease-out}
+ .app [role=alert]:not(:empty):not([hidden]){animation:sozoInline .32s ease-out}
+ .app.reviewPage .foot .action:active:after{animation:turn .8s linear infinite}
+ :is(#stage,.demoPhone) .app[data-work-page="C19"] .routeVehicle{animation:sozoDrive 2.6s ease-out}
+}
+@keyframes sozoRadar{from{opacity:.65;transform:scale(.65)}to{opacity:0;transform:scale(1.32)}}
+@keyframes sozoCheck{from{stroke-dashoffset:25}to{stroke-dashoffset:0}}
+@keyframes sozoRise{from{opacity:.4;transform:translateY(10px)}}
+@keyframes sozoInline{from{opacity:.4;transform:translateY(-3px)}}
+@keyframes sozoScan{0%,100%{transform:translateX(0)}35%{transform:translateX(-18px)}70%{transform:translateX(6px)}}
+@keyframes sozoFloat{50%{transform:translateY(-5px)}}
+@keyframes sozoDrive{from{transform:translate(176px,220px) rotate(26deg)}to{transform:translate(193px,186px) rotate(26deg)}}
+
+
+/* One set of movements for phones and the replay tiles in Assets. */
+:root{--settle:cubic-bezier(.2,.75,.22,1)}
+@keyframes phoneForward{from{opacity:.35;translate:32px 0}}
+@keyframes phoneBack{from{opacity:.35;translate:-32px 0}}
+@keyframes phoneReveal{from{opacity:.18;translate:0 12px}}
+@keyframes phoneBrand{from{opacity:.1;scale:.8;translate:0 -14px}70%{scale:1.035}}
+@keyframes phoneConfirm{from{opacity:.25;scale:.93}}
+@keyframes phoneTap{35%{scale:.948}75%{scale:1.012}}
+@keyframes phoneChoose{from{scale:.9;opacity:.48}65%{scale:1.035}}
+@keyframes phoneTab{from{translate:0 5px;scale:.72}55%{translate:0 -3px;scale:1.16}}
+@keyframes phoneSheetIn{from{translate:0 55%;opacity:.25}}
+@keyframes phoneSheetOut{to{translate:0 100%;opacity:.2}}
+@keyframes phoneFade{from{opacity:0}}
+@keyframes phoneProgress{from{scale:0 1}80%{scale:1 1}to{opacity:0}}
+@keyframes phoneSwitch{from{transform:translateX(0)}to{transform:translateX(18px)}}
+.leavingSheet{pointer-events:none!important}
+.leavingSheet *{pointer-events:none!important}
+.app .leavingSheet .filterSheet{width:100%;max-height:92%;display:flex;flex-direction:column;gap:14px;padding-top:12px}
+@media(prefers-reduced-motion:no-preference){
+ :is(#stage,.demoPhone,article.current) .app[data-arrival="next"],.lab>.panel[data-arrival="next"]{animation:phoneForward .42s var(--settle)}
+ [data-arrival="back"]{animation:phoneBack .4s var(--settle)}
+ [data-arrival="confirm"]{animation:phoneConfirm .4s var(--settle)}
+ [data-arrival="refresh"]{animation:phoneFade .32s ease-out}
+ [data-arrival="filter"]{animation:phoneFade .25s ease-out}
+ :is(#stage,.demoPhone,article.current) .welcome .logo{animation:phoneBrand .76s var(--settle) both}
+ :is(#stage,.demoPhone,article.current) .welcome h1{animation:phoneReveal .55s .12s var(--settle) both}
+ :is(#stage,.demoPhone,article.current) :is(.login .sheet,.accessBody)>:is(.tool,.google,.profile,h1),
+ :is(#stage,.demoPhone,article.current) :is(.documentPreview,.profileEntry .photo){animation:phoneReveal .48s .06s var(--settle) backwards}
+ :is(#stage,.demoPhone,article.current) .app[data-work-page="S12"] .noticeList>*{animation:phoneReveal .45s var(--settle) backwards}
+ .app[data-work-page="S12"] .noticeList>:nth-child(2){animation-delay:.09s}
+ .app[data-work-page="S12"] .noticeList>:nth-child(n+3){animation-delay:.18s}
+ :is(#stage,.demoPhone,.lab,article.current) button:enabled:active{scale:.965}
+ :is(#stage,.demoPhone,.lab,article.current) button:enabled{transition-property:scale,background-color,color;transition-duration:.16s,.22s,.22s}
+ :is(#stage,.demoPhone,article.current) .tab.on .icon{animation:phoneTab .5s var(--settle)}
+ :is(#stage,.demoPhone,article.current) :is(.options button.on,.options button[aria-pressed=true],.filterSheet label:has(input:checked),.offer.selected .radio,.handlingCheck input:checked){animation:phoneChoose .36s var(--settle)}
+ :is(#stage,.demoPhone,article.current) :is(.carrierRows,.resultMap):not([hidden]){animation:phoneReveal .42s var(--settle)}
+ :is(#stage,.demoPhone,.lab,article.current) button:enabled:active:not(.tab){animation:phoneTap .3s var(--settle)}
+ .app .tabs .tab.on{animation:phoneChoose .38s var(--settle)}
+ .app [data-pick=center]:active .icon{animation:phoneTab .38s var(--settle)}
+ .app .pickerShade{animation:phoneFade .28s ease-out}
+ .app .pickerShade :is(.pickerSheet,.filterSheet){animation:phoneSheetIn .44s var(--settle)}
+ .app .leavingSheet{animation:phoneFade .28s ease-in reverse both}
+ .app .leavingSheet > .sheet{animation:phoneSheetOut .28s ease-in both}
+ .app .feedbackToast .icon path{stroke-dasharray:25;animation:sozoCheck .58s ease-out}
+ .app .feedbackToast[data-file-saved]:after,.app .supportPhoto[aria-busy=true]:after{
+  content:"";position:absolute;bottom:0;left:5%;height:3px;width:90%;border-radius:4px;
+  background:var(--gold);transform-origin:left;animation:phoneProgress .86s ease-out both
+ }
+ .app .supportPhoto{position:relative}
+ .app [data-file]{animation:phoneReveal .36s var(--settle)}
+}
+
+
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ body:not(:has(#viewer[open])) article.current .device>.app{animation:phoneForward .42s var(--settle)}
+}
+
+/* Skeletons borrow the final element's size. No timers hold up the local data. */
+@keyframes skeletonSweep{
+ from{background-position:105% 0,var(--bones);opacity:1}
+ 44%{background-position:-5% 0,var(--bones);opacity:1}
+ 45%{background-position:105% 0,var(--bones);opacity:1}
+ 83%{background-position:-5% 0,var(--bones);opacity:1}
+ to{background-position:-5% 0,var(--bones);opacity:0;visibility:hidden}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(#stage,.demoPhone,article.current) [data-skeleton],.motionExample.playing [data-skeleton]{position:relative;isolation:isolate}
+ :is(#stage,.demoPhone,article.current) [data-skeleton]::after,.motionExample.playing [data-skeleton]::after{
+  --bone:#d5dee7;
+  --bar:linear-gradient(var(--bone) 0 0);
+  --backdrop:var(--mist);
+  --bones:12px center,56px 34%,56px 66%;
+  --shapes:radial-gradient(circle closest-side,var(--bone) 96%,transparent 100%),var(--bar),var(--bar);
+  --sizes:32px 32px,37% 10px,55% 8px;
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background-color:var(--backdrop);
+  background-image:linear-gradient(106deg,transparent 40%,#ffffffde 50%,transparent 60%),var(--shapes);
+  background-size:240% 100%,var(--sizes);background-repeat:no-repeat;
+  animation:skeletonSweep 1.5s linear both
+ }
+ :is(#stage,.demoPhone,article.current,.motionStage) [data-skeleton="summary"]::after{
+  --bones:12px 27%,12px 54%,12px 78%,right 12px center;
+  --shapes:var(--bar),var(--bar),var(--bar),var(--bar);
+  --sizes:44% 12px,60% 8px,33% 8px,18% 24px
+ }
+ :is(#stage,.demoPhone,article.current,.motionStage) [data-skeleton="scene"]::after{
+  --bones:center,center,center;
+  --sizes:100% 100%,100% 100%,100% 100%;
+  --shapes:radial-gradient(circle at 50% 46%,#c4d1df 0 10px,white 11px 14px,transparent 15px),
+   linear-gradient(155deg,transparent 41%,#fff 41.4% 45%,transparent 45.4%),
+   repeating-linear-gradient(63deg,#e2e9ef 0 32px,#f5f7f9 33px 39px,#dbe4eb 40px 68px);
+  --backdrop:#e7edf3
+ }
+ :is(#stage,.demoPhone,article.current,.motionStage) [data-skeleton="value"]::after{
+  --bones:center;--shapes:var(--bar);--sizes:68% 9px;border-radius:12px
+ }
+ :is(#stage,.demoPhone,article.current) :is(.pickupResults,.dropMatches) [data-skeleton]::after{animation-duration:.7s}
+ :is(#stage,.demoPhone,article.current) [data-skeleton]:is(:focus-within,:active)::after{content:none}
+ :is(#stage,.demoPhone,article.current,.motionStage) [data-skeleton="line"]::after,
+ :is(#stage,.demoPhone,article.current) .noticeList small[data-skeleton]::after{
+  --bones:left center;--shapes:var(--bar);--sizes:64% 9px;border-radius:0
+ }
+ :is(#stage,.demoPhone,article.current) .panel [data-skeleton="line"]:nth-child(2)::after{--sizes:88% 8px}
+ :is(#stage,.demoPhone,article.current) .panel [data-skeleton="line"]:nth-child(3)::after{--sizes:48% 8px}
+ .driverHome [data-skeleton]>.maptools{z-index:3}
+ :is(#stage,.demoPhone,article.current) .app .resultMap[data-skeleton]::after{animation-duration:.85s}
+ .app .orderSheet{z-index:1}
+}
+
 </style>
 <header class="bar">
 <div class="brand"><b class="logo">Sozo</b><span>Screen gallery</span></div>
@@ -1255,7 +1500,7 @@ function art(file=false){
 const mapTruck='<rect x="-13" y="-23" width="26" height="46" rx="6" fill="#fff" stroke="#132131" stroke-width="1.5"/><rect x="-11" y="-21" width="22" height="42" rx="4" fill="#ffbf24"/><path d="M-9-17H9v8H-9Z" fill="#263847"/><path d="M-8-5H8v23H-8Z" fill="#ffe4a9" stroke="#805210"/><path d="M-8 6H8M0-5v23" stroke="#99652a"/>'
 function map(mode){
  const live=mode==='track'||mode==='stale'||mode==='route'||mode==='carriers',work=mode==='work'
- const marker='<g transform="translate(193 186) rotate(26)">'+mapTruck+'</g>'
+ const marker='<g class="routeVehicle" transform="translate(193 186) rotate(26)">'+mapTruck+'</g>'
  let blocks=''
  const margin=mode==='pin'||mode==='carriers'?4:0
  for(let i=-margin;i<12+margin;i++)for(let j=-margin;j<13+margin;j++){
@@ -1475,6 +1720,37 @@ for(const [id,name] of Object.entries(names)){
  card[3] ||= related[id]
 }
 const homeId=r=>r==='driver'?'D11':r==='admin'?'A01':'C01'
+// Return to the caller for screens shared by multiple paths. Keep this out of saved bookings.
+const entryPoints=new WeakMap()
+const callers={
+ S12:['C01','D11','S14','home','driver','account'],S20:['S19','S14','account'],
+ S21:['S06','S07','S10','S14','account','D08','D09','D10'],
+ S22:['C28','C32','D35','C19','C20','S21','S23'],
+ C04:['C01','C03'],C28:['C17','C27','S21','S23'],C19:['C28','C01'],C18:['C17'],
+ D12:['D11','D16','D22','D17'],D26:['D20','D11','S13'],D29:['D28','S13'],
+ D39:['D38','D37','S13'],D40:['S14','D10'],
+ A02:['A01'],A07:['A01','A05'],A08:['A02','A06','A07','A19'],A11:['A06','A08'],
+ A18:['A04','A06','A13','A16','A17','A24'],A21:['A18','A20','A22','A36'],
+ A22:['A02','A18','A20','A21','A36'],A24:['A18','A21','A23','A26','A36'],
+ A25:['A02','A24'],A26:['A06','A23'],A34:['A01','A04','A06','A24','A27'],A36:['A04','A21','A22','A35']
+}
+function rememberEntry(state,to,from){
+ if(to===from)return
+ const path=entryPoints.get(state)||[]
+ // Collapse reciprocal links instead of cycling between booking and payment details.
+ const source=path.lastIndexOf(from)
+ const next=source<0?(from?[from]:[]):path.slice(0,source+1)
+ const seen=next.indexOf(to)
+ if(seen>=0)next.length=seen
+ next.push(to)
+ entryPoints.set(state,next)
+}
+function backTarget(state,id,fallback){
+ const path=entryPoints.get(state)||[]
+ const from=path[path.lastIndexOf(id)-1]
+ if(id==='A02'&&/^A[0-9]{2}$/.test(from))return from
+ return callers[id]?.includes(from)?from:fallback
+}
 function previousScreen(id,r){
  if(reviewedQuote&&id==='C16')return 'C15'
  if(sentReview?.carrier&&(id==='C15'||id==='C16'&&!states.C16))return 'C13'
@@ -1568,6 +1844,7 @@ function confirmProfile(form,accept){
   return
  }
  accept(name)
+ showSaved('Profile confirmed')
 }
 
 // Account recovery is a local return path. The demo never asks for Google credentials.
@@ -1665,6 +1942,7 @@ function bindStaff(form,s,go,fail){
   }
   code.value=''
   go(demo?'A01':s.revision?'A08':'A07')
+  showSaved('Code verified')
  }
 }
 
@@ -1673,21 +1951,22 @@ const galleryDriver={}
 const driverStages=['D01','D02','D03','D04','D05','D06','D07']
 const setupFiles=['Driving licence','Vehicle registration','Insurance','Vehicle photo']
 function setupView(id,s){
- const form=s.driverDraft||{},files=s.docs||[],count=files.filter(Boolean).length
+ const form=s.driverDraft||{},files=s.docs||[],required=requiredFiles(s),count=files.slice(0,required).filter(Boolean).length
  const index=s.fileIndex??1,file=setupFiles[index],fix=s.application==='fix'
  const name=form.fullName??s.profiles?.Driver??'Imran Raza'
  const button=(to,label,cls='row',disabled=false)=>'<button type="button" data-setup="'+to+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
  const menu=(to,i,label,note,disabled=false)=>button(to,icon(i)+div('grow',label)+tag(note,disabled?'neutral':'')+icon('right'),'row',disabled)
  const input=(key,label,value,numeric=false)=>'<label class="labeled">'+small(label)+'<input class="field" autocomplete="off" name="'+key+'" maxlength="'+(numeric?4:60)+'" '+(numeric?'inputmode="numeric"':'')+' value="'+bookingText(form[key]??value).replaceAll('"','&quot;')+'"></label>'
  const action=(label,disabled=false)=>'<button class="action" type="submit" '+(disabled?'disabled':'')+'>'+label+'</button>'
- const ready=s.personalDone&&s.vehicleDone&&count===4
+ const truck=fix&&s.submittedTruck?s.submittedTruck:truckMeasurements(form)
+ const ready=!!truck&&s.personalDone&&s.vehicleDone&&count===required
  let body='',foot='',titleText=''
  switch(id){
  case 'D01':
   body=div('photo driver','')+div('pad stack setup',title('Driver setup')+small('Complete these steps to start taking jobs.')+
    menu('D02','user','Personal details',s.personalDone?'Complete':'Start')+
    menu('D03','truck','Vehicle',s.vehicleDone?'Complete':'Next',!s.personalDone)+
-   menu('D04','doc','Documents',count+' of 4',!s.vehicleDone)+
+   menu('D04','doc','Documents',count+' of '+required,!s.vehicleDone)+
    menu('D07','list','Review',ready?'Ready':'Locked',!ready))
   foot=action('Continue setup')
   break
@@ -1707,10 +1986,10 @@ function setupView(id,s){
   break
  case 'D04':
   titleText='Your documents'
-  body=art(true)+small('Use sample files only. No real uploads.')+pair(div('grow','<div class="progress" style="--pct:'+count*25+'%"></div>'),small(count+' of 4'))+
-   setupFiles.map((n,i)=>fix&&i!==(s.replaceIndex??1)?pair(n,tag('Retained')):
+  body=art(true)+(truck&&s.vehicleDone?small('DEMO 17 · '+truckSummary(truck)):'')+small('Use sample files only. No real uploads.')+pair(div('grow','<div class="progress" style="--pct:'+count*100/required+'%"></div>'),small(count+' of '+required))+
+   setupFiles.slice(0,required).map((n,i)=>fix&&i!==(s.replaceIndex??1)?pair(n,tag('Retained')):
     menu('file'+i,['card','doc','list','truck'][i],n,files[i]?'Added':'Add')).join('')
-  foot=action(fix?'Resubmit':'Review application',count!==4)
+  foot=action(fix?'Resubmit':'Review application',count!==required)
   break
  case 'D05':
   titleText=file
@@ -1726,9 +2005,9 @@ function setupView(id,s){
   break
  case 'D07':
   titleText='Review application'
-  body=carInfo()+menu('D02','user',bookingText(name),'Contact confirmed')+
+  body=carInfo('Mini truck',truck?'Covered · '+truck.kg+' kg':'Check measurements')+menu('D02','user',bookingText(name),'Contact confirmed')+
    menu('D03','truck','DEMO 17','Mini truck · Covered')+
-   small(bookingText(form.payload)+' kg · '+[form.lengthCm,form.widthCm,form.heightCm].map(bookingText).join(' × ')+' cm')+
+   small(truck?truckSummary(truck):'Review vehicle measurements on D03.')+
    menu('D04','doc',count+' documents',ready?'Ready':'Incomplete')+hint('time','You can take jobs after approval.')
   foot=action('Submit application',!ready)
  }
@@ -1745,7 +2024,7 @@ function bindSetup(form,s,visit,persist,submit){
   error.textContent=msg;error.hidden=false
   field?.focus();error.scrollIntoView({block:'nearest'})
  }
- const next=()=>!s.personalDone?'D02':!s.vehicleDone?'D03':s.docs?.filter(Boolean).length===4?'D07':'D04'
+ const next=()=>!s.personalDone?'D02':!s.vehicleDone?'D03':completeFiles(s.docs,s)?'D07':'D04'
  const back={D02:'D01',D03:'D02',D04:s.application==='fix'?'D01':'D03',D05:'D04',D06:'D05',D07:'D04'}
  form.oninput=()=>{
   form.querySelectorAll('[aria-invalid]').forEach(input=>input.removeAttribute('aria-invalid'))
@@ -1776,26 +2055,32 @@ function bindSetup(form,s,visit,persist,submit){
    if(!/\p{L}/u.test(name))return fail('Enter a sample name.',f.fullName)
    if(!f.contact.checked)return fail('Confirm the sample contact to continue.',f.contact)
    s.driverDraft={...s.driverDraft,fullName:name,contact:true}
+   s.checklist??={...configValues.A29}
    s.personalDone=true
    persist();return visit('D03')
   }
   if(id==='D03'){
    if(!s.personalDone)return visit('D02')
    if(f.plate.value.trim().toUpperCase()!=='DEMO 17')return fail('Use the sample registration DEMO 17.',f.plate)
-   for(const [key,max] of Object.entries({payload:750,lengthCm:210,widthCm:145,heightCm:150})){
+   for(const [key,max] of Object.entries(truckLimits)){
     if(!/^[1-9]\d*$/.test(f[key].value)||Number(f[key].value)>max)return fail(({payload:'Payload',lengthCm:'Length',widthCm:'Width',heightCm:'Height'})[key]+' must be a whole number from 1 to '+max+(key==='payload'?' kg.':' cm.'),f[key])
    }
    form.oninput()
    s.driverDraft.plate='DEMO 17';s.vehicleDone=true
+   const truck=truckMeasurements(s.driverDraft)
+   if(s.submittedTruck&&s.application!=='fix'&&truckSummary(truck)!==truckSummary(s.submittedTruck)){
+    s.application='draft';s.online=false;s.published=false;s.approvedRevision=null;s.inspected=[]
+   }
    persist();return visit('D04')
   }
   if(id==='D05')return visit('D06')
   if(id==='D06'){
    const files=s.docs||[false,false,false,false]
    files[s.fileIndex??1]=true;s.docs=files
-   persist();return visit('D04')
+   persist();visit('D04')
+   return showSaved('Sample document added',true)
   }
-  if(s.docs?.filter(Boolean).length!==4)return visit('D04')
+  if(!completeFiles(s.docs,s))return visit('D04')
   if(s.application==='fix')return submit()
   if(id==='D04'||next()!=='D07')return visit(next())
   submit()
@@ -1884,6 +2169,7 @@ function bindPickupSearch(page,draft,back,preview,changed,focus){
   matches.forEach((place,index)=>{
    // Insert manually typed addresses as text, never as markup.
    results.insertAdjacentHTML('beforeend',pickupRow(index,query?'pin':'time','',' '))
+   results.lastElementChild.dataset.skeleton='row'
    results.lastElementChild.querySelector('b').textContent=place.name
    results.lastElementChild.querySelector('small').textContent=place.note
   })
@@ -2109,6 +2395,7 @@ function bindDelivery(form,data,pickup,back,accept,changed=()=>{}){
    const item=document.createElement('button')
    item.type='button'
    item.className='tool'
+   item.dataset.skeleton='row'
    item.innerHTML=icon('pin')+split(place.name,place.note)+icon('right')
    item.onclick=()=>choose(place)
    results.append(item)
@@ -2171,7 +2458,7 @@ function bindPicker(trigger,options,onPick){
   const sheet=shade.firstElementChild
   const cancel=sheet.querySelector('button')
   function close(){
-   shade.remove()
+   dismissSheet(shade)
    for(const child of background)child.inert=false
    trigger.setAttribute('aria-expanded','false')
    trigger.focus({preventScroll:true})
@@ -2364,9 +2651,9 @@ function accessText(s){
  const {pickupAccess:a,dropAccess:b,narrow}=handlingValues(s)
  return (a===b?a:'Pickup · '+a+' / Drop-off · '+b)+(narrow?' · Narrow lane':'')
 }
-function vehicleFit(load,type,stackable){
+function vehicleFit(load,type,stackable,limits=vehicleTypes[type]){
  const {quantity,weight,boxLength:l,boxWidth:w,boxHeight:h}=loadValues(load)
- const {name,kg,bed}=vehicleTypes[type]
+ const {name}=vehicleTypes[type],{kg,bed}=limits
  const [length,width,height]=bed
  if(load.review||!Number.isSafeInteger(+quantity)||+quantity<1||![weight,l,w,h].every(n=>Number.isFinite(+n)&&+n>0))
   return {error:'Finish the measurements in Load details first.'}
@@ -2468,6 +2755,7 @@ function connectBookingGallery(scope,focus=false){
  for(const form of scope.querySelectorAll('.workPage'))connectWork(form)
  for(const form of scope.querySelectorAll('.driverSetup'))connectDriverSetup(form)
  connectCarrierGallery(scope)
+ for(const phone of scope.querySelectorAll('article.current .device>.app'))markRecords(phone)
  const editing=postEdit
  const pickup=editing?.pickup||galleryPickup
  const loadData=editing?.load||galleryLoad
@@ -2477,7 +2765,7 @@ function connectBookingGallery(scope,focus=false){
  if(confirm)bindPickupMap(confirm,pickup,()=>inspect('C02'),()=>{Object.assign(galleryPickup,pickup);returnOrContinue('C04')})
  const delivery=scope.querySelector('.deliveryScreen')
  if(delivery)bindDelivery(delivery,galleryDelivery,()=>galleryPickup.point?.name||pickupPlaces[0].name,
-  ()=>returnOrContinue('C03'),details=>{Object.assign(galleryDelivery,details);returnOrContinue('C05')})
+  ()=>returnOrContinue(backTarget(previewDriver,'C04','C03')),details=>{Object.assign(galleryDelivery,details);returnOrContinue('C05')})
  const vehicle=scope.querySelector('.vehicleScreen')
  if(vehicle)bindVehicle(vehicle,galleryLoad,editing?{vehicleType:'any',...galleryVehicle,...editing.preference}:galleryVehicle,()=>returnOrContinue('C05'),settings=>{
   Object.assign(galleryVehicle,settings)
@@ -2506,7 +2794,8 @@ function connectBookingGallery(scope,focus=false){
  }
 }
 const place=(id,i,t,n)=>tool(i,t,n,id)
-const contacts=(d=false)=>div('flex',avatar(d?'IR':'AK')+split(d?'Imran Raza':'Aarif Khan',d?'Mini truck · DEMO 17':'Sender · Mill Lane')+div('call',icon('phone')))
+const demoCall=()=>'<button type="button" class="call" data-local-action="call" aria-label="Call driver (demo)">'+icon('phone')+'</button>'
+const contacts=(d=false)=>div('flex',avatar(d?'IR':'AK')+split(d?'Imran Raza':'Aarif Khan',d?'Mini truck · DEMO 17':'Sender · Mill Lane')+demoCall())
 const entryForm=(name,txt,button,to)=>app(div('detail',div('head flex',jump('back',icon('back'),'backBtn','Back')+logo)+div('sheet stack',title(name)+txt+(button?jump(to,button,'action'):''))),'login')
 function customerHome(go=jump,current=null,when='Now'){
  const active=current&&current.active
@@ -2519,22 +2808,27 @@ function customerHome(go=jump,current=null,when='Now'){
  const direct=div('directSearch',search+go('C02',icon('search')+'Find a carrier','action findCarrier'))
  return app(dockHead(go)+div('scroller',hero+div('orderSheet stack',focus+(active?go('C27','View orders','plain'):header+direct+post+h('Recent')+recent)))+tabs(false,'Home',go),'start')
 }
-function driverHome(go=jump,online=false,jobInfo=null,earnings='₹1,450 today'){
+// These two preview maps have a fixed camera. Never treat the location icon as Back.
+function fixedMap(mode){
+ return map(mode).replace(div('circle',icon('aim')),'<button type="button" class="circle" data-local-action="center" aria-label="Recenter map">'+icon('aim')+'</button>')
+  .replace(div('circle',icon('back')),jump('C01',icon('back'),'circle','Back'))
+}
+function driverHome(go=jump,online=false,jobInfo=null,earnings='₹1,450 today',truckInfo){
  const change=go('toggle',icon(online?'pause':'play')+(online?'Go offline':'Go online'),'availability'+(online?' live':''))
  const titleRow=pair(title(online?'You’re online':'You’re offline'),jobInfo?.locked?tag('On job'):change)
- const jobLink=jobInfo?go('D28',icon('box')+split(jobInfo.title,jobInfo.route)+(jobInfo.fee==null?tag('Open load'):price(jobInfo.fee))+icon('right'),'openJob'):null
- const vehicle=div('vehicle flex',van()+split('Mini truck','DEMO 17 · 750 kg'))
+ const jobLink=jobInfo?go(jobInfo.target||'D28',icon('box')+split(jobInfo.title,jobInfo.route)+(jobInfo.fee==null?tag('Open load'):price(jobInfo.fee))+icon('right'),'openJob'):null
+ const vehicle=div('vehicle flex',van()+split('Mini truck','DEMO 17 · '+(truckInfo?.kg??750)+' kg'))
  const links=div('workLinks',go('D12',icon('route')+'My routes','shortcut')+go('D22',icon('search')+'Find jobs','shortcut'))
  const work=div('sheet stack',titleRow+(jobLink||vehicle)+links)
- return app(dockHead(go,earnings)+div('detail',map('work')+work)+tabs(true,'Work',go),'mapview driverHome')
+ return app(dockHead(go,earnings)+div('detail',fixedMap('work')+work)+tabs(true,'Work',go),'mapview driverHome')
 }
 function accountView(d,go=jump,profileName,s=previewDriver){
  const prefs=roleSettings(s,d?'Driver':'Customer')
  const profile=div('profile flex',avatar(profileInitials(profileName||sampleAccount(d).name))+split(bookingText(profileName||sampleAccount(d).name),d?'imran@example.com':'aarif@example.com'))
  const item=(i,label,n,to)=>tool(i,label,n,to,go)
- return app(dockHead(go)+content(title('Account')+profile+(prefs.saved?small('Profile saved'):'')+div('tools',item('user','Edit profile','','S15')+(d?item('truck','Vehicle and documents','Mini truck · DEMO 17','D40'):'')+item('bell','Notifications','','S12')+item('gear','Settings','','S16')+item('help','Help and support','','S21')+item('back','Sign out','','S20')))+tabs(d,'Account',go),'account')
+ return app(dockHead(go)+content(title('Account')+profile+div('tools',item('user','Edit profile','','S15')+(d?item('truck','Vehicle and documents','Mini truck · DEMO 17','D40'):'')+item('bell','Notifications','','S12')+item('gear','Settings','','S16')+item('help','Help and support','','S21')+item('back','Sign out','','S20')))+tabs(d,'Account',go),'account')
 }
-function emptyState(name,copy,to,action){return div('empty stack',art()+h(name)+small(copy)+jump(to,action,'action'))}
+function emptyState(name,copy,to,action){return div('empty stack',div('emptyArt',art())+h(name)+small(copy)+jump(to,action,'action'))}
 function screenView(id,v,r){
  if(workPages.includes(id))return workView(id,previewDriver,v,r==='admin'?'Admin':r==='driver'?'Driver':'Customer')
  if(driverStages.includes(id))return setupView(id,galleryDriver)
@@ -2542,7 +2836,7 @@ function screenView(id,v,r){
  const d=r==='driver'
  const page=(t,b,l,to=destination(id,r),cls)=>task(t,b,l,to,cls)
  const info=(label,body,action,to,mark)=>page(label,roundMark(mark)+body,action,to,'result')
- const mapPage=(name,mode,body,label)=>app(div('detail',map(mode)+sheet(title(name)+body+jump(destination(id,r),label,'action'))),'mapview')
+ const mapPage=(name,mode,body,label)=>app(div('detail',fixedMap(mode)+sheet(title(name)+body+jump(destination(id,r),label,'action'))),'mapview')
 
 
  switch(id){
@@ -2589,7 +2883,7 @@ function screenView(id,v,r){
  case 'C14':return galleryComparison()
  case 'C17':if(assignedQuote){
   const {s,offer}=assignedQuote,v=demoCarriers[offer.id]
-  const driver=div('flex',avatar(v.name[0])+split(v.name,v.vehicle+' · '+v.plate))
+  const driver=div('flex',avatar(v.name[0])+split(v.name,v.vehicle+' · '+v.plate)+demoCall())
   return mapPage('Driver assigned','track',driver+pair(h(s.slot?pickupLabel(s.slot):v.minutes+' min to pickup'),price(offer.amount))+
    place('C28','doc','Booking J017',bookingText(s.from+' → '+s.to)),'Pickup instructions')
  }
@@ -2825,7 +3119,7 @@ function settingsSheet(form,titleText,copy,actions){
  form.append(shade)
  const buttons=[...shade.querySelectorAll('button')]
  function close(){
-  shade.remove();for(const el of children)el.inert=false
+  dismissSheet(shade);for(const el of children)el.inert=false
   old?.focus()
  }
  shade.onclick=e=>{
@@ -2856,7 +3150,7 @@ function bindSettings(form,s,go,fail,p,role){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back'||op==='cancel')return go(['S16','S20'].includes(id)?'S14':'S16')
+  if(op==='back'||op==='cancel')return go(backTarget(s,id,['S16','S20'].includes(id)?'S14':'S16'))
   if(settingsPages.includes(op)){p.savedPrefs=false;return go(op)}
   if(op==='expire'){if(!demo)s.signedOut=role;return go('S11')}
   if(op==='terms')return sheet('Terms of service','Prototype preview. Bookings are examples. No transport or payment is arranged.')
@@ -2896,10 +3190,11 @@ function profileInitials(name){
 function inboxEvents(s,role){
  const demo=s===previewDriver,driver=role==='Driver'
  if(demo)return [
-  {name:driver?'New request':'Driver assigned',time:'10:42',to:driver?'D26':'C17'},
+  {name:driver?'New request':s.terms?assignedNotice(s,demoCarriers[s.assignment?.carrier]?.name||'Imran'):'Driver assigned',time:'10:42',to:driver?'D26':'C17'},
   {name:driver?'Quote accepted':'New quote',time:'09:25',to:driver?'D29':'C17'},
   {name:'Payment confirmed',time:'Yesterday',to:driver?'D39':'C25'}]
  const items=(s.log||[]).filter(event=>event!=='New booking').slice(0,20)
+ if(s.terms&&hasAssignment(s)&&!driver)items.unshift(assignedNotice(s,requestDetails(s).carrier.name))
  return items.map((name,i)=>({name,time:i?'Earlier':'Latest',to:orderStatus[s.step]?'booking':null}))
 }
 function unreadEvents(s,role){
@@ -2918,7 +3213,7 @@ function accountPage(id,s,role){
    return workRow('open'+i,'bell',unread?'<b class="newEvent">'+bookingText(ev.name)+'</b>':bookingText(ev.name),ev.time)
   })
   return page('Notifications',rows.length?pair(h(demo?'Today':'Recent'),unreadEvents(s,role)?workBtn('read','Mark all read','plain'):small('All read'))+
-   div('tools noticeList',rows.slice(0,2).join(''))+(rows.length>2?h('Earlier')+div('tools noticeList',rows.slice(2).join('')):''):art()+h('No updates yet')+small('Booking and payment updates will appear here.'))
+   div('tools noticeList',rows.slice(0,2).join(''))+(rows.length>2?h('Earlier')+div('tools noticeList',rows.slice(2).join('')):''):div('emptyArt',art())+h('No updates yet')+small('Booking and payment updates will appear here.'))
  }
  if(id==='S13'){
   const ev=events.find(item=>item.name===p.message)||(!p.message&&events[0])
@@ -2937,7 +3232,7 @@ function bindAccount(form,s,go,fail){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back'||op==='cancel')return go(id==='S13'?'S12':'S14')
+  if(op==='back'||op==='cancel')return go(backTarget(s,id,id==='S13'?'S12':'S14'))
   if(op==='read'){p.read=events.map(ev=>ev.name);return go(id)}
   if(op.startsWith('open')){
    const ev=events[Number(op.slice(4))]
@@ -2956,8 +3251,9 @@ function bindAccount(form,s,go,fail){
   if(phone&&!/^\d{10}$/.test(phone))return fail('Enter a 10-digit sample number or leave it blank.')
   if(demo)galleryProfiles[role.toLowerCase()]=name
   else{s.profiles??={};s.profiles[role]=name}
-  p.phone=phone;p.saved=true
+  p.phone=phone
   go('S14')
+  showSaved('Profile saved')
  }
 }
 
@@ -2967,12 +3263,14 @@ const supportTopics={damage:'Damaged item',delay:'Delivery delay',handover:'Hand
 const supportTime=at=>new Date(at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
 function supportContext(s,role){
  const guest=role==='Guest',demo=s===previewDriver
- const cases=s.supportCases?.[role]||(demo&&['Admin','Customer'].includes(role)?staffCaseList():[])
+ const pool=demo?staffCases:roleCases(s)
+ const cases=guest?s.supportCases?.Guest||[]:role==='Admin'?staffCaseList():pool.filter(c=>c.job||c.author===role||s.supportCases?.[role]?.includes(c))
  const active=cases.find(c=>c.id===s.caseId)||cases[0]
  const booking=!guest&&(demo||!!orderStatus[s.step])
  return {guest,demo,cases,active,booking,route:booking?demo?'Mill Lane → Lake Road':workLabel(s):'Account access'}
 }
 function supportView(id,s,role){
+ if(s.guestHelp)role='Guest'
  if(id==='S23'&&s===previewDriver&&office.previewCase)role='Admin'
  const {cases,active,booking,route,guest,demo}=supportContext(s,role)
  const page=(title,body,action)=>workPage(id,title,body,action).replace('<form ','<form data-actor="'+role+'" ')
@@ -2981,7 +3279,7 @@ function supportView(id,s,role){
   h('What do you need?')+div('tools',(booking?workRow('damage','truck','A delivery problem','')+workRow('payment','cash','Payments',''):'')+
    workRow('access','user','Account access','')+workRow('urgent','phone','Urgent help',''))+
   '<small data-call hidden role="status">Sample call only. This demo cannot reach a support agent.</small>'+
-  (cases.length?h('My support cases')+cases.map(c=>workRow('case'+c.id,'doc',c.id+' · '+supportTopics[c.topic],c.resolved?'Resolved':'Under review')).join(''):demo?workRow('caseH04','doc','My support cases','H04 · Under review'):''),
+  (cases.length?h('My support cases')+cases.map(c=>workRow('case'+c.id,'doc',c.id+' · '+supportTopics[c.topic],c.resolved?'Resolved':c.waiting?'Waiting for reply':'Under review')).join(''):demo&&!guest?workRow('caseH04','doc','My support cases','H04 · Under review'):''),
   'Contact support')
  if(id==='S22'){
   const adding=s.addInfo&&active
@@ -2990,12 +3288,12 @@ function supportView(id,s,role){
    '<label class="labeled">'+small(adding?'New information':'What happened?')+
    '<textarea class="field" name="note" maxlength="500" placeholder="Describe what happened"></textarea></label>'+
    '<label class="row supportPhoto">'+icon('add')+'<span class="grow">Attach photo · Optional<small data-file>JPEG or PNG · Up to 5 MB</small></span><input type="file" name="photo" accept="image/jpeg,image/png"></label>'+
-   small('Use sample details only. The demo keeps the file name and size, without uploading the photo.'),
+   (booking?small('Booking issues are shared with the driver, customer and support. Account access issues stay private to support.'):'')+small('Use sample details only. The demo keeps the file name and size, without uploading the photo.'),
    adding?'Add information':'Submit issue')
  }
- const c=active||(demo?sample:null)
- if(demo&&role==='Admin'&&c)return staffPage('S23',tag(c.resolved?'Resolved':c.waiting?'Waiting for you':'Under review')+h(supportTopics[c.topic])+c.updates.map(u=>div('panel stack',small(supportTime(u.at))+div('caseNote',bookingText(u.note)))).join('')+workBtn('return','Back to case','plain'),null,'Case '+c.id).replace('<form ','<form data-actor="Admin" ')
- if(!c)return page('Support cases',art()+h('No cases yet'),'Back to help')
+ const c=active||(demo&&!guest?sample:null)
+ if(demo&&role==='Admin'&&c)return staffPage('S23',tag(c.resolved?'Resolved':c.waiting?'Waiting for reply':'Under review')+h(supportTopics[c.topic])+c.updates.map(u=>div('panel stack',small(supportTime(u.at))+div('caseNote',bookingText(u.note)))).join('')+workBtn('return','Back to case','plain'),null,'Case '+c.id).replace('<form ','<form data-actor="Admin" ')
+ if(!c)return page('Support cases',div('emptyArt',art())+h('No cases yet'),'Back to help')
  return page('Case '+c.id,tag(c.resolved?'Resolved':c.waiting?'Waiting for you':'Under review',c.resolved?'':'amber')+h(supportTopics[c.topic])+
   (booking&&c.topic!=='access'?workRow('booking','box','Related booking',route):'')+
   small('Local demo · No report was sent.')+rule+
@@ -3020,7 +3318,7 @@ function bindSupport(form,s,go,fail){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back')return go(id==='S21'?guest?'S06':demo?'S14':'account':id==='S22'&&s.addInfo?'S23':'S21')
+  if(op==='back')return go(backTarget(s,id,id==='S21'?guest?'S06':demo?'S14':'account':id==='S22'&&s.addInfo?'S23':'S21'))
   if(op==='help')return go('S21')
   if(op==='booking'){s.orderIndex=null;return go(role==='Driver'?demo?'D29':'booking':'C28')}
   if(op==='urgent'){form.querySelector('[data-call]').hidden=false;return}
@@ -3033,7 +3331,7 @@ function bindSupport(form,s,go,fail){
   if(sent)return
   if(id==='S21')return start(booking?'other':'access')
   if(id==='S23'){
-   if(!active&&!demo)return go('S21')
+   if(active?.resolved||!active&&!demo)return go('S21')
    if(demo&&!active){
     s.supportCases??={}
     s.supportCases[role]=[{id:'H04',topic:'damage',updates:[{note:'One carton was dented at delivery.',at:Date.now()}]}]
@@ -3042,25 +3340,28 @@ function bindSupport(form,s,go,fail){
   }
   if(note.value.trim().length<5)return fail('Add a description of at least five characters.')
   const file=photo.files[0]
-  const update={note:note.value.trim(),at:Date.now()}
+  const update={note:role+' · '+note.value.trim(),at:Date.now()}
   sent=true
   if(file){
    if(!['image/jpeg','image/png'].includes(file.type)||!file.size||file.size>5*1024*1024){
     sent=false;return fail('Choose a JPEG or PNG up to 5 MB.')
    }
    try{
+    photo.closest('label').setAttribute('aria-busy','true')
     const image=await createImageBitmap(file)
     image.close()
    }catch{sent=false;return fail('Choose a readable photo.')}
+   finally{photo.closest('label').removeAttribute('aria-busy')}
    if(!form.isConnected||photo.files[0]!==file){sent=false;return}
    update.file={name:file.name,size:file.size}
   }
   s.supportCases??={}
-  const list=s.supportCases[role]??=(demo&&role==='Customer'?staffCases:[])
+  const list=demo&&!guest?staffCases:(s.supportCases[role]??=[])
+  if(s.addInfo&&active?.resolved){sent=false;return fail('This case is resolved. Start a new issue.')}
   if(s.addInfo&&active){active.waiting=false;active.updates.push(update);s.caseId=active.id}
   else{
-   s.caseId='H'+String(Number(list[0]?.id.slice(1)||3)+1).padStart(2,'0')
-   list.unshift({id:s.caseId,job:demo&&booking&&topic?.value!=='access'?'J017':null,topic:topic?.value||'access',updates:[update]})
+   s.caseId=guest?'G'+(list.length+1):nextCaseId()
+   list.unshift({id:s.caseId,author:role,job:booking&&topic?.value!=='access'?s.orderRef||'J017':null,topic:topic?.value||'access',updates:[update]})
   }
   s.addInfo=false;go('S23')
  }
@@ -3101,7 +3402,7 @@ function orderView(id,owner,empty){
    div('miniMap',workMap(s,'route'))+listingRoute(s)+rule+pair(small(bookingText(requestDetails(s).cargo)),amount(s))+
    workBtn('detail','Order details','action')):''
   return workPage(id,'Orders',div('options',['Active','Upcoming','Past'].map(t=>workBtn(t,t,t===tab?'on':'')).join(''))+
-   (block+history||art()+h('No '+tab.toLowerCase()+' orders')+small(empty&&lastCancellation?'Request cancelled · '+lastCancellation:'Your bookings will appear here.')+
+   (block+history||div('emptyArt',art())+h('No '+tab.toLowerCase()+' orders')+small(empty&&lastCancellation?'Request cancelled · '+lastCancellation:'Your bookings will appear here.')+
     (empty||['draft','closed','done'].includes(s.step)?workBtn('start','Find a carrier','action'):'')),null,tabs(false,'Orders',workBtn))
  }
  const r=orderAt(s,owner.orderIndex),past=r!==s,paid=r.step==='done',closed=r.step==='closed'
@@ -3126,7 +3427,7 @@ function bindOrder(form,s,go){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back')return go(id==='C27'?home:'C27')
+  if(op==='back')return go(backTarget(s,id,id==='C27'?home:'C27'))
   if(op==='C01')return go(home)
   if(op==='start')return go(!demo&&['done','closed'].includes(s.step)?'newBooking':home)
   if(op==='C27'||op==='S14')return go(op)
@@ -3249,9 +3550,9 @@ const paymentPages=['C22','C23','C24','C25','C26','C32','D36','D37','D38','D39']
 const payPage=(step,driver)=>(driver?{paid:'D36',issue:'D37',done:'D37'}:{paid:'C24',issue:'C24',done:'C25'})[step]
 function paySample(owner,id,variant){
  if(owner!==previewDriver)return owner
- const step=id==='D38'||id==='D39'?owner.paymentStep||(id==='D38'?'due':'done'):
-  ['C24','D37'].includes(id)&&variant?'issue':id==='C24'?'paid':'done'
- return {...jobState(owner,'D28'),method:owner.method,step,received:step==='issue'?owner.received??600:700,rating:owner.rating,paymentReview:owner.paymentReview}
+ const step=owner.paymentStep||(id==='D38'?'due':
+  ['C24','D37'].includes(id)&&variant?'issue':id==='C24'?'paid':'done')
+ return {...jobState(owner,'D28'),method:owner.method,step,received:step==='issue'?owner.received??600:owner.assignment?.fee??700,rating:owner.rating,paymentReview:owner.paymentReview}
 }
 function earningsRows(s,week=false){
  const now=Date.now(),day=t=>Math.floor((t+19800000)/86400000)
@@ -3260,14 +3561,16 @@ function earningsRows(s,week=false){
  return rows
 }
 function paymentView(id,owner,variant){
- const demo=owner===previewDriver,s=paySample(owner,id,variant),fee=s.fee,method=s.method||'Cash',cash=method==='Cash'
+ const demo=owner===previewDriver,s=paySample(owner,id,variant),fee=s.fee,methods=bookingTerms(owner).methods,method=s.method||(methods.cash?'Cash':'UPI'),cash=method==='Cash'
  const name=requestDetails(s).carrier.name
  const page=(title,body,action,nav)=>workPage(id,title,body,action,nav)
  const conflict=s.step==='issue',confirmed=s.step==='done'
  const bill=jobSummary(s)+(s.acceptedOffer?quotePrices(s.acceptedOffer):demo?quotePrices(carrierRates({},'mini')):'')+pair('Total',price(fee))
  const help=workRow('review','help',s.paymentReview?'View payment issue':'Get payment help','')
- const note=small('Direct payment · '+method)
- if(id==='C22')return page('Pay ₹'+fee,jobSummary(s)+h('Payment method')+workChoice('Cash',icon('cash')+'Cash',cash)+workChoice('UPI',icon('card')+'UPI',!cash)+hint('user','Pay '+name+' directly. This demo cannot transfer money.'),'Continue')
+ const note=small((owner.orderRef?owner.orderRef+' · ':'')+'Direct payment · '+method)
+ if(demo&&owner.paymentStep==='done'&&['C22','C23','C24','D36'].includes(id))return page('Payment confirmed',note+bill+small('Already recorded. No further payment is needed.'),id==='D36'?'View earnings':'View receipt')
+ if(demo&&owner.paymentStep&&(!confirmed&&['C25','C26'].includes(id)||id==='C26'&&s.rating))return page('Payment status',note+small(confirmed?'Rating already recorded.':'Waiting for payment confirmation.'),'View status')
+ if(id==='C22')return page('Pay ₹'+fee,jobSummary(s)+h('Payment method')+(methods.cash?workChoice('Cash',icon('cash')+'Cash',cash):'')+(methods.upi?workChoice('UPI',icon('card')+'UPI',!cash):'')+hint('user','Pay '+name+' directly. This demo cannot transfer money.'),'Continue')
  if(id==='C23')return page('Confirm payment',note+bill+hint('shield','Only confirm after paying '+name+'.'),'I paid ₹'+fee+(cash?' in cash':' by UPI'))
  if(id==='C24')return page(conflict?'Amounts differ':'Waiting for '+name,note+pair('You reported',price(fee))+(conflict?pair('Driver reported',price(s.received||0)):'')+hint('shield','Don’t pay again. Check with the driver first.')+help,conflict?'Reconfirm report':'Continue as Driver')
  if(id==='C32')return page('Payment issue',note+pair('Total',price(fee))+(s.paymentReview?tag('Review requested')+small(bookingText(s.paymentReview.details))+small('Saved locally. No message was sent.'):
@@ -3278,19 +3581,20 @@ function paymentView(id,owner,variant){
   workField('comment','Comment · Optional','','maxlength="200"')+small('Saved privately on this device.')+workBtn('orders','Skip','plain'),'Submit rating')
  if(id==='D36')return page(cash?'Cash collection':'UPI collection',bill+workField('amount','Amount received (₹)',fee,'inputmode="numeric" maxlength="7"')+
   small('Only confirm the amount you received.')+workBtn('missing',cash?'Report missing cash':'Report missing payment','plain'),'Confirm ₹'+fee+' received')
+ if(demo&&id==='D37'&&owner.paymentStep==='paid')return page('Payment pending',note+bill,'Enter amount received')
  if(id==='D37')return page(conflict?'Amounts differ':'Payment confirmed',note+pair('Customer reported',price(fee))+pair('You reported',price(conflict?s.received||0:fee))+
   (conflict?hint('shield','Check the difference together. This amount stays outstanding.')+help:pair('Balance',price(0))+small('Included in confirmed earnings.')+workBtn('asCustomer','Continue as Customer','plain')+workBtn('new','New booking','plain')),conflict?'Continue as Customer':'View transaction')
  if(id==='D38'){
-  const rows=demo&&variant?[]:earningsRows(s,owner.week)
+  const rows=demo?variant?[]:driverReceipts(owner.week,owner):earningsRows(s,owner.week)
   const total=rows.reduce((a,r)=>a+r.paid,0)
   const outstanding=rows.reduce((a,r)=>a+(r.paid?0:r.fee),0)
   return page('Earnings',div('options',workBtn('today','Today',owner.week?'':'on')+workBtn('week','Last 7 days',owner.week?'on':''))+
    div('totals',div('',h('Confirmed')+div('number','₹'+total))+div('',h('Outstanding')+div('number','₹'+outstanding)))+
-   (rows.length?rows.map((r,i)=>workRow('transaction'+i,'truck',workLabel(r),(r.paid?'Confirmed':'Outstanding')+' · ₹'+(r.paid||r.fee))).join(''):art()+h('No receipts yet')+small('Your collections will appear here.')),null,tabs(true,'Earnings',workBtn))
+   (rows.length?rows.map((r,i)=>workRow('transaction'+i,'truck',workLabel(r),(r.paid?'Confirmed':'Outstanding')+' · ₹'+(r.paid||r.fee))).join(''):div('emptyArt',art())+h('No receipts yet')+small('Your collections will appear here.')),null,tabs(true,'Earnings',workBtn))
  }
- const item=owner.transaction||s
+ const item=demo&&owner.transaction?.id?driverReceipts(true,owner).find(x=>x.id===owner.transaction.id)||s:owner.transaction||s
  return page('Transaction',tag(item.paid||!owner.transaction&&confirmed?'Confirmed':'Outstanding')+small('Direct payment · '+(item.method||'Cash'))+
-  (owner.transaction?listingRoute(item)+pair('Total',price(item.paid)):bill+help),owner.transaction?null:confirmed?'View earnings':'View payment')
+  (owner.transaction?listingRoute(item)+pair('Total',price(item.paid||item.fee)):bill+help),owner.transaction?null:confirmed?'View earnings':'View payment')
 }
 function bindPayment(form,s,go,persist,fail){
  const id=form.dataset.workPage,demo=s===previewDriver,customer=id.startsWith('C')
@@ -3300,11 +3604,13 @@ function bindPayment(form,s,go,persist,fail){
  const back={C22:'C21',C23:'C22',C25:orders,C26:'C25',D39:'D38',C32:s.paymentReviewReturn||home}
  function record(next,event){
   if(demo){
+   if(!paymentReport(s,sample,next))return go('C25')
    s.paymentStep=next
    states.C24=states.D37=next==='issue'
    return go(next==='paid'?'C24':'D37')
   }
   if(!canMoveBooking(s,next))return go('booking')
+  if(!paymentReport(s,sample,next))return go('booking')
   s.step=next;s.log.unshift(event)
   if(next==='done')s.collectedAt=Date.now()
   go('booking')
@@ -3316,17 +3622,17 @@ function bindPayment(form,s,go,persist,fail){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back')return go(back[id]||home)
+  if(op==='back')return go(backTarget(s,id,back[id]||home))
   if(op==='orders'){s.orderTab='Past';return go(orders)}
   if(op==='new')return go(demo?'C01':'newBooking')
   if(op==='asCustomer')return go(demo?'C25':'asCustomer')
   if(['S14','D11','D28','D16','D38'].includes(op))return go(op)
-  if(op==='Cash'||op==='UPI'){s.method=op;return go(id)}
+  if(op==='Cash'||op==='UPI'){if(demo&&s.paymentStep)return;s.method=op;return go(id)}
   if(op==='review'){s.paymentReviewReturn=id;return go('C32')}
   if(op==='missing'){s.received=0;return record('issue','Driver · Missing payment')}
   if(op==='today'||op==='week'){s.week=op==='week';return go(id)}
   if(op.startsWith('transaction')){
-   const row=earningsRows(sample,s.week)[Number(op.slice(11))]
+   const row=(demo?driverReceipts(s.week,s):earningsRows(sample,s.week))[Number(op.slice(11))]
    s.transaction=row?.current?null:row
    return go('D39')
   }
@@ -3338,14 +3644,24 @@ function bindPayment(form,s,go,persist,fail){
  }
  form.onsubmit=e=>{
   e.preventDefault();e.stopPropagation()
+  if(demo&&s.paymentStep==='done'&&['C22','C23','C24','D36'].includes(id))return go(id==='D36'?'D38':'C25')
+  if(demo&&s.paymentStep&&['C25','C26'].includes(id)&&s.paymentStep!=='done')return go('C24')
+  if(id==='C26'&&s.rating)return go('C25')
   switch(id){
-  case 'C22':if(demo){s.paymentStep='due';s.rating=null;s.paymentReview=null} s.method||='Cash';return go('C23')
-  case 'C23':return record('paid','Customer · Reported '+s.method+' payment')
+  case 'C22':if(demo&&s.paymentStep)return go('C24'); s.terms??=newTerms();s.method=s.terms.methods.cash&&s.method!=='UPI'?'Cash':s.terms.methods.upi?'UPI':'Cash';return go('C23')
+  case 'C23':s.terms??=newTerms();s.method||=s.terms.methods.cash?'Cash':'UPI';return record('paid','Customer · Reported '+s.method+' payment')
   case 'C24':return go(sample.step==='issue'?'C23':demo?'D36':'asDriver')
   case 'C32':
    if(s.paymentReview)return go(back.C32)
    if(!form.elements.details.value.trim())return fail('Describe what happened first.')
    s.paymentReview={details:form.elements.details.value.trim(),at:Date.now()}
+   s.supportCases??={}
+   const cases=demo?staffCases:(s.supportCases[customer?'Customer':'Driver']??=[])
+   const job=s.orderRef||'J017'
+   const issue=cases.find(c=>c.job===job&&c.topic==='payment'&&!c.resolved)
+   const update={at:s.paymentReview.at,note:s.paymentReview.details}
+   if(issue)issue.updates.push(update)
+   else cases.unshift({id:nextCaseId(),job,author:customer?'Customer':'Driver',topic:'payment',updates:[update]})
    return go(id)
   case 'C25':return go(s.rating?demo?'C01':'newBooking':'C26')
   case 'C26':
@@ -3358,7 +3674,7 @@ function bindPayment(form,s,go,persist,fail){
    s.received=Number(amount.value)
    return s.received===fee?record('done','Driver · Confirmed payment'):record('issue','Driver · Payment mismatch')
   }
-  case 'D37':s.transaction=null;return go(sample.step==='issue'?demo?'C24':'asCustomer':'D39')
+  case 'D37':if(demo&&s.paymentStep==='paid')return go('D36');s.transaction=null;return go(sample.step==='issue'?demo?'C24':'asCustomer':'D39')
   case 'D39':return go(sample.step==='done'?'D38':demo?'D36':'booking')
   }
  }
@@ -3380,7 +3696,7 @@ function tripView(id,owner,variant){
  const cancel=preview?'':workBtn('cancel','Cancel booking','plain')
  const issue=label=>workRow('issue','help',label,'')
  const screen=(name,body,action)=>workPage(id,name,body,action)
- if(id==='D29')return screen(preview?'Job J017':'Assigned job',tag('Assigned')+jobSummary(s)+pair('Collect',price(s.fee))+issue('Report a problem')+cancel,'Head to pickup')
+ if(id==='D29')return screen(preview?'Job J017':'Assigned job',tag('Assigned')+jobSummary(s)+small('Free waiting · '+bookingTerms(owner).rules.waiting+' min')+pair('Collect',price(s.fee))+issue('Report a problem')+cancel,'Head to pickup')
  if(['D30','D32','C19'].includes(id)){
   const stale=customer&&(preview?variant:s.signalPaused)
   const base=workMap(s,stale?'stale':'track').replace(div('circle',icon('back')),()=>workBtn('back',icon('back'),'circle','Back')).replace(div('circle',icon('aim')),'')
@@ -3393,13 +3709,14 @@ function tripView(id,owner,variant){
  }
  if(id==='D35'){
   const resume=preview?owner.tripResume:s.resume
+  if(preview&&getJob('J017').tab==='Past'&&!['booked','pickup'].includes(resume))return screen('Handover complete',h(getJob('J017').state)+workRow('D28','truck','My jobs',''))
   const reason=({booked:'Replacement requested',pickup:'Load does not fit',moving:'Delay on route'})[resume]||'Receiver unavailable'
   return screen('Handover on hold',jobSummary(s)+[reason,'Goods damaged','Other problem'].map((t,i)=>workChoice('reason'+i,t,(owner.tripReason||0)===i)).join('')+
    hint('shield',owner.reported?'Demo support notified. Keep the goods safe until the issue is resolved.':'Stay with the load. Reporting a problem pauses this trip.'),owner.reported?'Resume after resolution':'Contact support')
  }
- if(id==='C21'||id==='D34')return screen(customer?'Delivered':'Delivery verified',art(true)+stop+pair(customer?'Still to pay':'Collect in cash',price(s.fee))+small('Payment is pending.'),customer?'Pay ₹'+s.fee:'Continue as Customer')
+ if(id==='C21'||id==='D34')return screen(customer?'Delivered':'Delivery verified',art(true)+stop+pair(customer?'Still to pay':'Collect directly',price(s.fee))+small('Payment is pending.'),customer?'Pay ₹'+s.fee:'Continue as Customer')
  const phase=pickup?'Pickup':'Delivery'
- if(owner.tries>=3)return screen('Verification paused',hint('shield','Three wrong codes. Keep the goods safe until support reviews the handover.'),customer?'Continue as Driver':'Simulate support reopening')
+ if(owner.tries>=Number(bookingTerms(owner).rules.attempts))return screen('Verification paused',hint('shield','Attempt limit reached. Keep the goods safe until support reviews the handover.'),customer?'Continue as Driver':'Simulate support reopening')
  if(customer)return screen(pickup?'Pickup handover':'At delivery',truckInfo+stop+h(phase+' code')+
   '<div class="pinCode code" hidden>'+tripCode(pickup)+'</div>'+
   hint('shield',pickup?'Share only after checking the truck and loading the goods.':'The receiver should check the goods before sharing the delivery code.')+
@@ -3447,7 +3764,8 @@ function bindTrip(form,s,go,persist,fail){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back')return go(id==='D30'?'D29':home)
+  if(op==='back')return go(backTarget(s,id,id==='D30'?'D29':home))
+  if(op==='D28')return go(op)
   if(op==='help')return go(preview?'S22':'help')
   if(op==='cancel')return move('cancel','Requested cancellation')
   if(op==='issue'){
@@ -3465,13 +3783,19 @@ function bindTrip(form,s,go,persist,fail){
  form.onsubmit=e=>{
   e.preventDefault();e.stopPropagation()
   if(id==='D29')return go('D30')
-  if(id==='D30')return move('pickup','Reached pickup')
+  if(id==='D30'){s.arrived=true;return move('pickup','Reached pickup')}
   if(id==='D32')return move('delivery','Reached delivery address')
   if(id==='D34')return go(preview?'D36':'asCustomer')
   if(id==='C21')return go('C22')
   if(id==='D35'){
    if(!s.reported){
     s.reported=true
+    if(preview){
+     const before=['booked','pickup'].includes(s.tripResume)
+     selectRecord(before?'J020':'J017')
+     if(!before)linkHandover('J017','Driver · '+form.querySelector('[aria-pressed=true]').textContent)
+     return go(before?'A18':'A22')
+    }
     if(!preview)s.log.unshift('Driver · '+form.querySelector('[aria-pressed=true]').textContent+' · Demo support notified')
     return go(id)
    }
@@ -3487,7 +3811,7 @@ function bindTrip(form,s,go,persist,fail){
    }
    return go(preview?({C18:'D31',C19:'D32',C20:'D33'})[id]:'asDriver')
   }
-  if(s.tries>=3){
+  if(s.tries>=Number(bookingTerms(s).rules.attempts)){
    if(!preview&&!canMoveBooking(s,s.step))return
    s.tries=0
    if(!preview)s.log.unshift('Driver · Simulated review completed')
@@ -3498,8 +3822,8 @@ function bindTrip(form,s,go,persist,fail){
   if(!/^\d{4}$/.test(code.value))return fail('Enter four digits.')
   if(code.value!==tripCode(pickup)){
    s.tries=(s.tries||0)+1;persist();code.value=''
-   if(s.tries>=3)return go(id)
-   return fail('Wrong code. Attempts left '+(3-s.tries)+'.')
+   if(s.tries>=Number(bookingTerms(s).rules.attempts))return go(id)
+   return fail('Wrong code. Attempts left '+(Number(bookingTerms(s).rules.attempts)-s.tries)+'.')
   }
   s.tries=0
   move(pickup?'moving':'due',pickup?'Pickup verified':'Delivery verified')
@@ -3511,6 +3835,7 @@ const jobPages=['D22','D23','D24','D25','D26','D27','D28']
 function jobState(s,id){
  if(s!==previewDriver)return s
  const w=workData(s)
+ if(id==='D28'&&s.assignment)return {...s.assignment,work:w,step:'booked'}
  const second=w.jobIndex===1&&['D23','D24','D25'].includes(id)
  return {from:second?'North Gate':'Mill Lane',to:second?'Depot':'Lake Road',
   quantity:second?4:6,weight:second?55:90,carrier:'mini',mode:w.quoteMode||'open',
@@ -3549,8 +3874,8 @@ function jobView(id,owner,empty){
   const choice=w.jobFilter||'all'
   const shown=jobs.map((job,i)=>({job,i})).filter(({job})=>choice==='all'||w.routes.some(r=>String(r.id)===choice&&addressKey(job.from)===addressKey(r.from)&&addressKey(job.to)===addressKey(r.to)))
   const list=!ready?h('You’re offline')+small('Go online from Work to see new loads.')+workBtn('D11','Open Work','plain'):
-   w.offlineDemo?art()+h('Couldn’t refresh jobs')+workBtn('retryJobs','Retry','action'):
-   !shown.length?art()+h('No loads nearby')+small('Try another route or check again later.')+workRow('D12','route','View routes',''):
+   w.offlineDemo?div('emptyArt',art())+h('Couldn’t refresh jobs')+workBtn('retryJobs','Retry','action'):
+   !shown.length?div('emptyArt',art())+h('No loads nearby')+small('Try another route or check again later.')+workRow('D12','route','View routes',''):
    shown.map(({job,i})=>div('panel stack',pair(h(workLabel(job)),tag('Open'))+small(bookingText(requestDetails(job).cargo)+' · '+pickupLabel(job.slot))+small(quoteHelp(job))+workBtn('load-'+i,'View load','action'))).join('')
   return workPage(id,'Find jobs',workPick('jobFilter','Route')+list+(preview&&!w.offlineDemo?workBtn('offline','Simulate connection error','plain'):''),'',jobTabs)
  }
@@ -3563,7 +3888,7 @@ function jobView(id,owner,empty){
   const label=({booked:'Assigned',pickup:'At pickup',moving:'In transit',delivery:'At delivery',hold:'On hold',done:'Payment confirmed',closed:'Closed',request:'Requested',offer:'Offer sent',cancel:'Cancellation pending'})[s.step]||'Payment pending'
   return workPage(id,'Jobs',menu+(show?div('panel stack',pair(h('J017'),tag(label))+listingRoute(s)+small(bookingText(cargo)+' · '+pickupLabel(s.slot))+
    workBtn('openJob',s.step==='done'?'View receipt':'Open job','action')):'')+(tab==='Past'?past:'')+
-   (!show&&!(tab==='Past'&&past)?art()+h('No jobs here')+workRow('D22','search','Find jobs',''):''),
+   (!show&&!(tab==='Past'&&past)?div('emptyArt',art())+h('No jobs here')+workRow('D22','search','Find jobs',''):''),
    '',jobTabs)
  }
  if(w.declining&&['D23','D26','D27'].includes(id))return workPage(id,'Decline request?',summary+
@@ -3622,6 +3947,7 @@ function bindJob(form,owner,go,persist,eligible,fail){
   bindPicker(filter,choices,()=>{w.jobFilter=filter.value.replace(/^r/,'');go('D22')})
  }
  function send(d){
+  if(!preview&&matchExpired(s))return go('booking')
   if(!ready())return fail('Go online with valid documents before quoting.')
   const amount=listingTotal(d),now=Date.now()
   const revised=s.step==='offer'
@@ -3650,6 +3976,7 @@ function bindJob(form,owner,go,persist,eligible,fail){
  function action(op){
   if(op==='back'){
    if(w.declining||w.withdrawing){w.declining=w.withdrawing=false;return go(id)}
+   if(id==='D26')return go(backTarget(owner,id,'D11'))
    return go(({D22:'D11',D23:'D22',D24:s.step==='offer'?'D25':s.mode==='direct'?'D27':'D23',D25:'D28',D26:'D11',D27:'D26',D28:'D11'})[id])
   }
   if(op==='decline'||op==='keepJob'){w.declining=op==='decline';return go(id)}
@@ -3702,7 +4029,7 @@ function bindJob(form,owner,go,persist,eligible,fail){
 
 // One current listing for the demo truck. A saved draft never changes a published fare.
 const listingPages=['D16','D17','D18','D19','D20','D21']
-const draftLimit=s=>Math.min(750,Number(s.driverDraft?.payload)||750)
+const draftLimit=s=>(s===previewDriver?galleryDriver:s).submittedTruck?.kg??Math.min(750,Number(s.driverDraft?.payload)||750)
 function listingDraft(s,route){
  return {route:{...route},payload:draftLimit(s),base:450,loading:150,unloading:100}
 }
@@ -3749,7 +4076,7 @@ function listingView(id,s,empty){
   const card=(x,action,label)=>workRow(action,'truck',workLabel(x.route),label+' · ₹'+listingTotal(x)+' · '+workDayLabel(x.route))
   const listing=tab==='Published'?(empty||live.closed||(!w.listing&&s!==previewDriver)?'':card(live,'showListing',status)):
    tab==='Drafts'?(w.draft?card(d,'resumeListing','Draft'):''):(w.archive||[]).map((x,i)=>card(x,'archive-'+i,'Closed')).join('')
-  return workPage(id,'Listings',bar+(listing||art()+h(tab==='Drafts'?'No drafts':tab==='Closed'?'No closed listings':'No listings yet')+small('Choose a route to offer your truck.'))+
+  return workPage(id,'Listings',bar+(listing||div('emptyArt',art())+h(tab==='Drafts'?'No drafts':tab==='Closed'?'No closed listings':'No listings yet')+small('Choose a route to offer your truck.'))+
    workRow('myRoutes','route','My routes',w.routes.length+' saved routes'),'Create listing',tabs(true,'Listings',workBtn))
  }
  if(id==='D17')return workPage(id,'New listing',h('Choose route')+w.routes.map(r=>
@@ -3861,7 +4188,18 @@ function bindListing(form,s,go,persist,eligible,fail){
 
 // Fictional attachments only. Each submission freezes the four file versions.
 const driverFiles=['Driving licence','Vehicle registration','Insurance','Vehicle photo']
-function completeFiles(files){
+const truckLimits={payload:750,lengthCm:210,widthCm:145,heightCm:150}
+function truckMeasurements(draft={}){
+ const values=Object.entries(truckLimits).map(([key,max])=>Number(draft[key]??(key==='heightCm'?140:max)))
+ if(values.some((n,i)=>!Number.isSafeInteger(n)||n<1||n>Object.values(truckLimits)[i]))return null
+ return {kg:values[0],bed:values.slice(1)}
+}
+const truckSummary=truck=>truck.kg+' kg · '+truck.bed.join(' × ')+' cm'
+function requiredFiles(s){
+ return s.checklist?.photo===false?3:4
+}
+function completeFiles(files,s={}){
+ if(requiredFiles(s)===3)return !!files&&[0,1,2].every(i=>files[i]===true)
  return Array.isArray(files)&&files.length===driverFiles.length&&driverFiles.every((_,i)=>files[i]===true)
 }
 // Exclusive midnight cutoffs in India time. The sample vehicle photo has no expiry.
@@ -3882,7 +4220,7 @@ function documentLabel(s,i,now=Date.now()){
  return (until<=now+14*pickupDay?'Due soon · ':'Valid to ')+pickupDate.format(until-1)
 }
 function reviewedDriver(s){
- return s.application==='approved'&&completeFiles(s.docs)&&Number.isSafeInteger(s.revision)&&
+ return s.application==='approved'&&completeFiles(s.docs,s)&&Number.isSafeInteger(s.revision)&&
   s.revision>0&&s.approvedRevision===s.revision
 }
 function currentApproval(s,at=Date.now()){
@@ -3896,7 +4234,9 @@ function hasAssignment(s){
   (s.step==='cancel'&&['booked','pickup'].includes(s.resume))
 }
 function submitDriver(s){
- if(!['draft','fix'].includes(s.application||'draft')||!completeFiles(s.docs))return null
+ if(!['draft','fix'].includes(s.application||'draft')||!completeFiles(s.docs,s))return null
+ const truck=s.application==='fix'&&s.submittedTruck?s.submittedTruck:truckMeasurements(s.driverDraft)
+ if(!truck)return null
  const revision=(s.revision||0)+1
  const versions=driverFiles.map((_,i)=>!s.versions||s.replaceIndex===i?revision:s.versions[i])
  const now=Date.now()
@@ -3905,20 +4245,20 @@ function submitDriver(s){
   if(i!==s.replaceIndex)return s.documentUntil[i]
   return Math.max(s.documentUntil[i]||0,pickupMidnight(now)+365*pickupDay)
  })
- return {application:'pending',revision,versions,documentUntil,approvedRevision:null,online:false,published:false,
-  inspected:[],replaceIndex:null,reviewHistory:[...(s.reviewHistory||[]),{revision,versions,documentUntil,outcome:'Submitted'}]}
+ return {checklist:s.checklist||{photo:true,expiry:true},submittedTruck:truck,application:'pending',revision,versions,documentUntil,approvedRevision:null,online:false,published:false,
+  inspected:[],replaceIndex:null,reviewHistory:[...(s.reviewHistory||[]),{revision,truck,versions,documentUntil,outcome:'Submitted'}]}
 }
 function decideDriver(s,revision,outcome,index){
- if(s.application!=='pending'||revision!==s.revision||!completeFiles(s.docs))return null
+ if(s.application!=='pending'||revision!==s.revision||!completeFiles(s.docs,s))return null
  const approve=outcome==='Approved',fix=outcome==='Correction requested'
- if(approve&&(invalidDocument(s)!==-1||!driverFiles.every((_,i)=>s.inspected?.includes(i))))return null
+ if(approve&&(s.checklist?.expiry!==false&&invalidDocument(s)!==-1||!driverFiles.slice(0,requiredFiles(s)).every((_,i)=>s.inspected?.includes(i))))return null
  if(fix&&(!Number.isInteger(index)||!driverFiles[index]))return null
  if(!approve&&!fix&&outcome!=='Rejected')return null
  const reason=fix?driverFiles[index]+(invalidDocument(s)===index?' needs renewal.':' needs a clearer image.'):approve?'':'Vehicle details do not match the application.'
  return {application:approve?'approved':fix?'fix':'rejected',approvedRevision:approve?revision:null,
   online:false,published:false,replaceIndex:fix?index:null,reason,
   docs:s.docs.map((attached,i)=>fix&&i===index?false:attached),
-  reviewHistory:[...(s.reviewHistory||[]),{revision,versions:s.versions,documentUntil:s.documentUntil,outcome,reason}]}
+  reviewHistory:[...(s.reviewHistory||[]),{revision,truck:s.submittedTruck,versions:s.versions,documentUntil:s.documentUntil,outcome,reason}]}
 }
 
 // A07–A11 use the same decision checks as the guided driver application.
@@ -3948,8 +4288,9 @@ function reviewSelection(s){
  return reviewUI.get(s)
 }
 const reviewerName=r=>bookingText(r.driverDraft?.fullName||'Imran Raza')
+const reviewTruck=(r,t=r.submittedTruck)=>t&&(!r.plate||r.plate===17)?small(truckSummary(t)):''
 function reviewSummary(r){
- return div('panel stack',pair(h(reviewerName(r)),tag(reviewTab(r)))+small('DEMO '+(r.plate||17)+' · Submission '+r.revision))
+ return div('panel stack',pair(h(reviewerName(r)),tag(reviewTab(r)))+small('DEMO '+(r.plate||17)+' · Submission '+r.revision)+reviewTruck(r))
 }
 function adminFilters(tabs,selected){
  return div('options',tabs.map(t=>workBtn(t,t,t===selected?'on':'').replace('<button','<button aria-pressed="'+(t===selected)+'"')).join(''))
@@ -3961,16 +4302,17 @@ function reviewView(id,s,empty){
  const list=reviewList(s),ui=reviewSelection(s),r=list[ui.index]
  const tab=ui.tab||(r?reviewTab(r):'Waiting')
  const page=(heading,body,action)=>workPage(id,heading,body,action)
+ if(!reviewerCan('review'))return page('Review unavailable',hint('shield','Document review access is disabled.')+workBtn('A27',s===previewDriver?'Back to configuration':'Back to roles','plain'))
  if(id==='A07'||!r){
   const rows=list.map((row,i)=>reviewTab(row)!==tab||empty?'':workRow('review-'+i,'user',reviewerName(row),
-    'DEMO '+(row.plate||17)+' · '+(row.application==='pending'?row.revision>1?'Resubmitted':'New application':row.reviewHistory?.at(-1)?.outcome||row.application))).join('')
-  return page('Verification queue',adminFilters(reviewTabs,tab)+(rows?div('tools noticeList',rows):art()+h(tab==='Waiting'?'All caught up':'No applications')+small('No files in this section.')))
+    'DEMO '+(row.plate||17)+(i===0&&row.submittedTruck?' · '+row.submittedTruck.kg+' kg':'')+' · '+(row.application==='pending'?row.revision>1?'Resubmitted':'New application':row.reviewHistory?.at(-1)?.outcome||row.application))).join('')
+  return page('Verification queue',adminFilters(reviewTabs,tab)+(rows?div('tools noticeList',rows):div('emptyArt',art())+h(tab==='Waiting'?'All caught up':'No applications')+small('No files in this section.')))
  }
  const pending=r.application==='pending',i=ui.file
  const history=r.reviewHistory||[],snap=history[ui.snapshot]
  const details=reviewSummary(r)
  if(id==='A08'){
-  const rows=driverFiles.map((name,n)=>{
+  const rows=driverFiles.slice(0,requiredFiles(r)).map((name,n)=>{
    const checked=r.inspected?.includes(n)
    const label=!r.docs[n]?'Requested':invalidDocument(r)===n?'Expired':checked?'Checked':'Review'
    return workBtn('file-'+n,icon('doc')+div('grow',name)+tag(label,checked?'':'amber')+icon('right'),'tool')
@@ -3982,10 +4324,10 @@ function reviewView(id,s,empty){
  if(id==='A09'){
   const version=(snap||r).versions?.[i]||(snap||r).revision
   const status=snap?'Historical copy · Read only':!r.docs[i]?'Replacement requested':'Sample file'
-  const canCheck=!snap&&pending
+  const canCheck=!snap&&pending&&i<requiredFiles(r)
   return page(driverFiles[i],div('documentPreview',art(true)+h('Version '+version))+h(reviewerName(r))+
-   small(status)+small(documentLabel(snap||r,i))+
-   (canCheck?workBtn('correct',invalidDocument(r)===i?'Request renewal':'Request clearer image','plain'):''),
+   (snap?reviewTruck(r,snap.truck||null):reviewTruck(r))+small(status)+small(documentLabel(snap||r,i))+
+   (canCheck&&reviewerCan('corrections')?workBtn('correct',invalidDocument(r)===i?'Request renewal':'Request clearer image','plain'):''),
    canCheck?'Mark checked':snap?'Back to history':'Back to application')
  }
  if(id==='A10'){
@@ -3993,17 +4335,17 @@ function reviewView(id,s,empty){
   const choice=ui.choice??0
   const labels=['Approve driver','Request correction','Decline application']
   const defaults=['The driver can now go online.',driverFiles[i]+(invalidDocument(r)===i?' needs renewal.':' needs a clearer image.'),'Vehicle details do not match the application.']
-  return page('Driver decision',details+labels.map((label,n)=>workChoice('choose-'+n,label,n===choice)).join('')+
+  return page('Driver decision',details+labels.map((label,n)=>n===1&&!reviewerCan('corrections')?'':workChoice('choose-'+n,label,n===choice)).join('')+
    (choice===1?workPick('document','Document'):'')+
-   (choice?workField('reason','Reason',ui.reason??defaults[choice],'maxlength="180"'):hint('shield',approvalReady(r)?'All four files checked.':'Review all files and check expiry before approval.'))+
+   (choice?workField('reason','Reason',ui.reason??defaults[choice],'maxlength="180"'):hint('shield',approvalReady(r)?'All four files checked.':'Review all required files before approval.'))+
    div('panel stack',small('Message to driver')+'<div data-note>'+bookingText(ui.reason??defaults[choice])+'</div>'),
    'Confirm decision').replace('<button type="submit"',!choice&&!approvalReady(r)?'<button disabled type="submit"':'<button type="submit"')
  }
  const rows=history.map((item,index)=>{
-  const files=driverFiles.map((name,n)=>ui.filter==='all'||Number(ui.filter)===n?
+  const files=driverFiles.slice(0,requiredFiles(r)).map((name,n)=>ui.filter==='all'||Number(ui.filter)===n?
    workRow('snapshot-'+index+'-'+n,'doc',name,'Version '+(item.versions?.[n]||item.revision)):'').join('')
   return div('panel stack',h('Submission '+item.revision+' · '+bookingText(item.outcome))+
-   small(item.outcome==='Submitted'?'Driver':'Sozo Reviewer')+(item.reason?small(bookingText(item.reason)):'')+div('tools',files))
+   reviewTruck(r,item.truck||null)+small(item.outcome==='Submitted'?'Driver':'Sozo Reviewer')+(item.reason?small(bookingText(item.reason)):'')+div('tools',files))
  }).reverse().join('')
  return page('Review history',h(reviewerName(r))+(s===previewDriver&&ui.index===0?workBtn('driverStatus','View driver status','plain'):'')+workPick('document','Document')+(rows||small('No recorded decisions yet.')))
 }
@@ -4011,10 +4353,10 @@ function bindReview(form,s,go,fail){
  const ui=reviewSelection(s),id=form.dataset.workPage,demo=s===previewDriver
  const r=reviewList(s)[ui.index],revision=r?.revision
  const toQueue=()=>go('A07')
- const start=choice=>{ui.choice=choice;delete ui.reason;go('A10')}
+ const start=choice=>{if(choice===1&&!reviewerCan('corrections'))return fail('Corrections disabled.');ui.choice=choice;delete ui.reason;go('A10')}
  const picker=form.elements.document
  if(picker){
-  const options=Object.fromEntries(driverFiles.map((name,i)=>[String(i),name]))
+  const options=Object.fromEntries(driverFiles.slice(0,requiredFiles(r)).map((name,i)=>[String(i),name]))
   picker.value=id==='A11'?ui.filter:String(ui.file)
   bindPicker(picker,id==='A11'?{...options,all:'All files'}:options,()=>{
    if(id==='A11')ui.filter=picker.value
@@ -4028,9 +4370,11 @@ function bindReview(form,s,go,fail){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
+  if(!reviewerCan('review'))return go(demo?'A27':'roles')
   if(op==='back'){
-   if(id==='A07'||!r)return go(demo?'A01':'roles')
-   if(id==='A08')return toQueue()
+   if(id==='A07'||!r)return go(backTarget(s,id,demo?'A01':'roles'))
+   if(id==='A08')return go(backTarget(s,id,'A07'))
+   if(id==='A11')return go(backTarget(s,id,'A08'))
    return go(id==='A09'&&ui.snapshot!=null?'A11':'A08')
   }
   if(reviewTabs.includes(op)){ui.tab=op;return toQueue()}
@@ -4051,7 +4395,7 @@ function bindReview(form,s,go,fail){
  }
  form.onsubmit=e=>{
   e.stopPropagation();e.preventDefault()
-  if(!r)return
+  if(!r||!reviewerCan('review'))return
   if(id==='A09'){
    if(ui.snapshot!=null)return go('A11')
    if(r.application==='pending')r.inspected=Array.from(new Set([...(r.inspected||[]),ui.file]))
@@ -4060,14 +4404,20 @@ function bindReview(form,s,go,fail){
   if(id!=='A10')return
   if(r.application!=='pending')return go('A11')
   const choice=ui.choice??0
+  if(choice===1&&(!reviewerCan('corrections')||ui.file>=requiredFiles(r)))return fail('Choose a required file with correction access.')
   const patch=decideDriver(r,revision,reviewChoices[choice],ui.file)
-  if(!patch)return fail('Check the current submission and all four documents first.')
+  if(!patch)return fail('Check the current submission and all required documents first.')
   if(choice){
    if(!reason?.value.trim())return fail('Enter a reason for the driver.')
    patch.reason=reason.value.trim()
    patch.reviewHistory.at(-1).reason=patch.reason
   }
   Object.assign(r,patch)
+  if(demo&&ui.index===0){
+   if(!galleryDriver.revision)connectApplication(r)
+   if(currentApproval(r)&&r.submittedTruck)office.drivers[0].kg=r.submittedTruck.kg
+   states.D11=false;previewDriver.published=false
+  }
   if(demo)logOffice('DEMO '+r.plate,reviewChoices[choice],patch.reason||'All files checked','A11')
   ui.tab=reviewTab(r)
   go(demo?'A11':'decision')
@@ -4077,6 +4427,7 @@ function bindReview(form,s,go,fail){
 // Session-only staff examples. Operations never changes real accounts.
 const officePages=['A01','A02','A03','A04','A05','A06','A34']
 const office={
+ sequence:100,
  customers:[
   {name:'Aarif Khan',id:'C104',email:'aarif@example.com',status:'Active',trip:'J017',completed:4},
   {name:'Sara Mir',id:'C103',email:'sara@example.com',status:'Active',completed:3},
@@ -4131,9 +4482,9 @@ function officeView(id){
   return page(small('Local demo · Staff queues')+officeGroup(
    officeRow('A02','Alerts',alerts+' need attention','bell'),
    officeRow('A07','Driver verification',waiting+' waiting','shield'),
-   officeRow('A17','Bookings','3 requests','box'),
-   officeRow('A20','Live trips','1 active trip','truck'),
-   officeRow('A23','Payments',staffCash.some(staffMismatch)?'1 discrepancy':'No discrepancies','cash'),
+   officeRow('A17','Bookings',dispatchJobs.filter(x=>x.tab==='Pending').length+' pending','box'),
+   officeRow('A20','Live trips',getJob('J017').tab==='Active'?'1 active trip':'No trips in transit','truck'),
+   officeRow('A23','Payments',staffCash.some(staffMismatch)?staffCash.filter(staffMismatch).length+' to review':'No discrepancies','cash'),
    officeRow('A35','Support',staffCaseList().filter(x=>!x.resolved).length+' open','help'))+
    h('People')+officeGroup(officeRow('A03','Customers',o.customers.length+' accounts','user'),officeRow('A05','Drivers',o.drivers.length+' accounts','truck'))+
    h('Manage')+officeGroup(officeRow('A12','Listings and loads','','box'),officeRow('A15','Routes','','route'),officeRow('A27','Configuration','','gear'),officeRow('A34','Audit log','','time')),'','Operations')
@@ -4157,8 +4508,8 @@ function officeView(id){
  const info=pair(avatar(profileInitials(user.name)),tag(user.status,restricted?'amber':''))+h(user.name)+small(user.id+' · '+(d?user.vehicle:user.email))
  if(o.confirm===id)return page(info+affected+workField('reason','Reason','','maxlength="180" placeholder="Explain the change"')+workBtn('cancel','Cancel','plain'),'Confirm change',label)
  return page(info+(d?pair(h('Capacity'),small(user.kg+' kg')):pair(h('Completed'),small(String(user.completed))))+
-  (user.trip?officeRow('trip',user.trip+' · Active delivery','Mill Lane → Lake Road','box'):'')+
-  (d?officeGroup(officeRow('application','Application','Review documents'),officeRow('history','Review history','','time'),officeRow('earnings','Earnings','','cash')):
+  (user.trip?officeRow('trip',user.trip+' · Active delivery',jobRoute(getJob(user.trip)),'box'):'')+
+  (d?officeGroup(user.sample?'':officeRow('application','Application','Review documents'),user.sample?'':officeRow('history','Review history','','time'),officeRow('earnings','Earnings','','cash')):
    user.trip?officeRow('case','H04 · Damaged carton','View case','help'):'')+
   workBtn('change',label,'plain')+officeRow('A34','Audit log','','time'))
 }
@@ -4172,7 +4523,7 @@ function bindOffice(form,go,fail){
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
   if(op==='cancel'||op==='back'&&o.confirm===id){o.confirm=null;return go(id)}
-  if(op==='back')return go(back[id]||'A01')
+  if(op==='back')return go(backTarget(previewDriver,id,back[id]||'A01'))
   if(op==='readAll'){o.alerts.forEach(a=>a.read=true);return go(id)}
   if(['All','Active','Restricted','Online','Offline'].includes(op)){o.filters[id]=op;return go(id)}
   const [type,index]=op.split('-')
@@ -4329,7 +4680,7 @@ const dispatchJobs=[
  {id:'J015',tab:'Past',state:'Delivered',route:1,fare:600,driver:0,customer:1,events:['09:30 · Delivery verified']}
 ]
 const getJob=ref=>dispatchJobs.find(x=>x.id===ref)
-const jobRoute=j=>j.route===2?'Depot → Old Town':staffRouteLabel(j.route)
+const jobRoute=j=>j.stops||(j.route===2?'Depot → Old Town':staffRouteLabel(j.route))
 const dispatchJob=id=>id==='A20'||id==='A22'?getJob('J017'):getJob(office.selected.J)||getJob(id==='A19'?'J020':'J017')
 const staffStream=items=>div('stack',items.slice().reverse().map(line=>div('panel',small(bookingText(line)))).join(''))
 function bindAdminActions(form,go,back,click,submit){
@@ -4339,20 +4690,52 @@ function bindAdminActions(form,go,back,click,submit){
   e.stopPropagation()
   const op=e.target.closest('[data-work]')?.dataset.work
   if(!op)return
-  if(op==='back')return go(back)
+  if(op==='back')return go(backTarget(previewDriver,id,back))
   if(/^A\d\d$/.test(op))return go(op)
   click(op)
  }
  form.onsubmit=e=>{e.preventDefault();e.stopPropagation();submit?.()}
 }
+function replacementActions(j){
+ if(j.state!=='Replacement pending')return ''
+ const ready=currentApproval(reviewList(previewDriver)[1])&&office.drivers[1].status!=='Restricted'
+ return officeGroup(small('Adil Shah · ₹800 · Sample response'),
+  ready?workBtn('acceptReplacement','Simulate driver acceptance','action'):officeRow('reviewAdil','Review Adil’s documents','Approval required','shield'),
+  workBtn('declineReplacement','Simulate driver decline','plain'))
+}
+function recordDispatch(j,label,reason,to){
+ j.events.push(supportTime(Date.now())+' · '+label+' · '+reason)
+ logOffice(j.id,label,reason,to)
+}
+function completeCustody(j,returned,note){
+ const state=returned?'Returned to sender':'Delivered'
+ j.state=state;j.tab='Past'
+ const receipt=(returned?'Return receipt · '+j.returnRef:'Receiver receipt · '+j.id)
+ recordDispatch(j,state,receipt,'A21')
+ const incident=linkHandover(j.id,note)
+ incident.resolved=true;incident.waiting=false
+ incident.updates.push({at:Date.now(),note:'Support · '+state+'. '+receipt+'. Payment is tracked separately.'})
+ const alert=office.alerts.find(a=>a.ref===j.id)
+ if(alert){alert.closed=alert.read=true;alert.note=state;alert.to='A21'}
+ for(const user of [...office.drivers,...office.customers])if(user.trip===j.id)delete user.trip
+ const cash=staffCash.find(x=>x.id===j.id)
+ cash.events.push(receipt+' · Balance still pending')
+ if(!returned&&!previewDriver.orderRef){
+  previewDriver.orderRef=j.id
+  previewDriver.terms=newTerms()
+  previewDriver.terms.methods={cash:true,upi:false}
+ }
+ previewDriver.reported=false
+}
 function dispatchView(id,stale){
  const o=office,j=dispatchJob(id),active=j.tab==='Active',driver=o.drivers[j.driver],customer=o.customers[j.customer]
  const page=(body,action,heading)=>staffPage(id,body,action,heading)
  const info=h(j.id+' · '+j.state)+small(jobRoute(j))
- const payment=j.tab!=='Pending'?officeRow('A24','Payment record','Cash · ₹'+j.fare,'cash'):''
- const incident=active&&handoverCase(j.id)
+ const ledger=staffCash.find(x=>x.id===j.id)
+ const payment=ledger?officeRow('A24','Payment record',(ledger.method||'Cash')+' · ₹'+j.fare+' · '+staffCashStatus(ledger),'cash'):''
+ const incident=staffCaseList().find(c=>c.job===j.id&&c.topic==='handover')
  const support=incident?officeRow('incident',incident.id+' · Handover support',caseState(incident),'help'):''
- const exception=active?officeRow('A22','Review exception','Goods with '+driver.name,'help'):''
+ const exception=active&&j.id==='J017'?officeRow('A22','Review exception','Goods with '+driver.name,'help'):''
  const timeline=officeRow('A21','View trip events',j.id,'time')
  if(id==='A17'){
   if(o.phoneOrder)return page(small('Source · Phone order · Local demo')+workField('callback','Callback number','','type="tel" maxlength="15" placeholder="Customer number"')+hint('shield','Confirm the callback before opening the customer booking form.')+workChoice('verified','Callback verified',false)+workBtn('cancel','Cancel','plain'),'Continue to pickup','Assisted booking')
@@ -4362,30 +4745,38 @@ function dispatchView(id,stale){
  if(id==='A18')return page(info+lines(['Customer',customer.name],['Driver',driver?.name||'Unassigned'],['Load','Cartons'],['Total','₹'+j.fare])+
   workBtn('reveal',o.contact===j.id?'Hide contact':'Reveal contact','plain')+(o.contact===j.id?small(customer.email):'')+
   (j.tab==='Pending'?hint('shield',j.state==='Reassignment'?'Before pickup · Replacement requested.':'Awaiting acceptance. Staff cannot confirm on behalf of both parties.'):'')+
-  officeGroup(timeline,payment,exception),j.state==='Reassignment'?'Review replacement':null)
+  replacementActions(j)+officeGroup(timeline,payment,exception),j.state==='Reassignment'?'Review replacement':null)
  if(id==='A19'){
   if(j.state!=='Reassignment')return page(info+hint('shield','Replacement unavailable.')+exception+timeline)
-  return page(info+lines(['Original driver',driver.name],['Replacement','Adil Shah'],['Pickup','14 min'],['Price','₹800 · Unchanged'])+
+  return page(info+lines(['Original driver',driver?.name||'Released'],['Replacement','Adil Shah'],['Pickup','14 min'],['Price','₹800 · Unchanged'])+
    workField('reason','Reason','','maxlength="160" placeholder="Why change the driver?"')+workChoice('verified','Customer agreed',false)+
    hint('shield','Hina will lose access. Adil must accept before assignment.')+workBtn('back','Cancel','plain'),'Send replacement request')
  }
  if(id==='A20'){
+  if(!active)return page(info+small('No trips in transit.')+timeline)
   const mode=o.signal||(stale?'Stale':'Current')
   return page(adminFilters(['Current','Stale','No GPS'],mode)+(mode==='No GPS'?hint('shield','Location unavailable. Showing trip events only.'):
    div('miniMap',workMap(staffRoutes[0],mode==='Stale'?'stale':'track')+workBtn('A21','','staffMapTap','Open J017 on map'))+
    small(mode==='Stale'?'Last seen 10:42 · Location paused':'Sample location · Just updated'))+
-   officeRow('A21','J017 · On hold',driver.name+' · '+jobRoute(j),'truck')+small(bookingText(j.events.at(-1)))+exception,'Trip events')
+   officeRow('A21','J017 · '+(j.returnRef?'Returning':'On hold'),driver.name+' · '+jobRoute(j),'truck')+small(bookingText(j.events.at(-1)))+exception,'Trip events')
  }
- if(id==='A21')return page(info+(active?hint('shield','With Imran Raza · Awaiting receiver handover'):'')+staffStream(j.events)+officeGroup(exception,support,payment))
- return page(info+hint('shield','Goods remain with Imran Raza. No handover or payment is confirmed.')+small('Last contact attempt · 11:15')+
+ if(id==='A21')return page(info+(active?hint('shield',j.id==='J020'?'Before pickup · Adil accepted':j.returnRef?'With Imran Raza · Returning to sender':'With Imran Raza · Awaiting receiver handover'):'')+staffStream(j.events)+officeGroup(exception,support,payment))
+ if(!active)return page(info+hint('shield','Custody ended. Payment is separate.')+timeline+payment)
+ const outcomes=j.returnRef?['Follow up','Return']:['Follow up','Delivery','Start return']
+ const outcome=outcomes.includes(o.outcome)?o.outcome:'Follow up'
+ const follow=outcome==='Follow up'
+ const label=outcome==='Start return'?'Simulate sender approval':outcome==='Delivery'?'Simulate receiver verification':'Simulate sender receipt'
+ return page(info+adminFilters(outcomes,outcome)+(j.returnRef?small(j.returnRef+' · Lake Road → Mill Lane'):'')+hint('shield','Goods remain with Imran Raza. No handover or payment is confirmed.')+small('Last contact attempt · 11:15')+
   workField('evidence','Evidence','','maxlength="180" placeholder="Contact attempts or callback details"')+
   workField('reason','Reason','','maxlength="160" placeholder="Why is follow-up needed?"')+
-  workField('next','Next step','','maxlength="150" placeholder="Retry handover at 11:45"')+small('This adds a private note to handover support. The customer sees a delivery hold notice.')+officeGroup(timeline,support),'Record next step')
+  (follow?workField('next','Next step','','maxlength="150" placeholder="Retry handover at 11:45"')+small('This adds a private note to handover support. The customer sees a delivery hold notice.'):workChoice('verified',label,false)+small('Local simulation · No actual handover or transfer of funds.'))+officeGroup(timeline,support),follow?'Record next step':outcome==='Start return'?'Confirm return trip':outcome==='Delivery'?'Confirm delivery':'Confirm return receipt')
 }
 function bindDispatch(form,go,fail){
  const id=form.dataset.workPage,o=office,j=dispatchJob(id),fields=form.elements
 
  const back={A17:o.phoneOrder?'A17':'A01',A18:'A17',A19:'A18',A20:'A01',A21:'A18',A22:'A21'}
+ const version=j.events.length
+ const outcome=o.outcome||'Follow up'
  let verified=false
  bindAdminActions(form,to=>{
   if(id!=='A17')selectRecord(j.id)
@@ -4393,7 +4784,20 @@ function bindDispatch(form,go,fail){
   if(to==='A17'&&id==='A18')o.filters.A17=j.tab
   go(to)
  },back[id],op=>{
-  if(op==='incident'){selectRecord(handoverCase(j.id).id);o.caseMode=null;o.filters.A35='Open';return go('A36')}
+  if(['Follow up','Delivery','Start return','Return'].includes(op)){
+   o.outcome=op;return go(id)
+  }
+  if(op==='reviewAdil'){selectRecord('DEMO 24');return go('A08')}
+  if(op==='acceptReplacement'||op==='declineReplacement'){
+   if(j.state!=='Replacement pending'||j.events.length!==version)return fail('Reopen the booking.')
+   const accept=op==='acceptReplacement'
+   if(accept&&(!currentApproval(reviewList(previewDriver)[1])||o.drivers[1].status==='Restricted'||o.drivers[1].trip))return fail('Adil is unavailable. Review eligibility.')
+   j.driver=accept?1:null;j.state=accept?'Assigned before pickup':'Reassignment'
+   if(accept){j.tab='Active';o.drivers[1].trip=j.id}
+   recordDispatch(j,accept?'Adil accepted':'Adil declined','Replacement · ₹800','A18')
+   return go(id)
+  }
+  if(op==='incident'){selectRecord(staffCaseList().find(c=>c.job===j.id&&c.topic==='handover').id);o.caseMode=null;o.filters.A35='Open';return go('A36')}
   if(op==='verified'){
    verified=!verified
    const b=form.querySelector('[data-work=verified]')
@@ -4415,7 +4819,7 @@ function bindDispatch(form,go,fail){
   if(id==='A18'&&j.state==='Reassignment'){selectRecord(j.id);return go('A19')}
   if(id==='A20'){selectRecord(j.id);return go('A21')}
   const reason=fields.reason?.value.trim()
-  if(id==='A19'&&j.state==='Reassignment'){
+  if(id==='A19'&&j.state==='Reassignment'&&j.tab==='Pending'&&j.events.length===version){
    if(!reason||!verified)return fail('Enter a reason and confirm customer consent.')
    if(o.drivers[1].status==='Restricted')return fail('Adil cannot accept new work.')
    selectRecord(j.id);j.driver=null;j.state='Replacement pending'
@@ -4424,7 +4828,20 @@ function bindDispatch(form,go,fail){
    return go('A18')
   }
   if(id==='A22'){
-   const evidence=fields.evidence.value.trim(),next=fields.next.value.trim()
+   if(j.tab!=='Active'||version!==j.events.length)return fail('The trip changed. Reopen the latest trip.')
+   const evidence=fields.evidence.value.trim(),next=fields.next?.value.trim()
+   if(outcome!=='Follow up'){
+    if(!evidence||!reason||!verified)return fail('Add evidence, a reason and verification.')
+    if(!!j.returnRef!==(outcome==='Return'))return fail('Review the current trip before confirming.')
+    const note=evidence+' · '+reason
+    selectRecord(j.id);o.outcome=null
+    if(outcome==='Start return'){
+     j.returnRef='RT-'+j.id;j.state='Return in progress'
+     linkHandover(j.id,note)
+     recordDispatch(j,'Return authorized',j.returnRef+' · Lake Road → Mill Lane','A21')
+    }else completeCustody(j,outcome==='Return',note)
+    return go('A21')
+   }
    if(!reason||!evidence||!next)return fail('Enter evidence, a reason and the next step.')
    const note=[evidence,reason,next].join(' · ')
    selectRecord(j.id)
@@ -4453,8 +4870,9 @@ function staffTransactions(){
 function ledgerView(id){
  const o=office,r=staffCashRecord(),j=getJob(r.id),driver=o.drivers[o.payDriver??0],tab=o.filters.A23||'All'
  const page=(body,action)=>staffPage(id,body,action)
+ if(office.roleView==='Reviewer')return page(hint('shield','Payment access requires an administrator.'))
  const reports=x=>lines(['Expected',cashLabel(getJob(x.id).fare)],['Sender',cashLabel(x.payer)],['Driver',cashLabel(x.driver)])
- const row=x=>officeRow(x.id,x.id+' · '+cashLabel(getJob(x.id).fare)+' · '+staffCashStatus(x),x.day+' · Cash · '+o.drivers[getJob(x.id).driver].name,'cash')
+ const row=x=>officeRow(x.id,x.id+' · '+cashLabel(getJob(x.id).fare)+' · '+staffCashStatus(x),x.day+' · '+(x.method||'Cash')+' · '+o.drivers[getJob(x.id).driver].name,'cash')
  if(id==='A23'){
   const list=staffTransactions().filter(x=>tab==='All'||(tab==='Issues'?staffMismatch(x):staffCashStatus(x)==='Pending'))
   return page(adminFilters(['All','Pending','Issues'],tab)+
@@ -4465,27 +4883,28 @@ function ledgerView(id){
   const list=staffTransactions().filter(x=>o.drivers[getJob(x.id).driver]===driver)
   const confirmed=list.filter(x=>staffCashStatus(x)==='Confirmed'),pending=list.filter(x=>staffCashStatus(x)!=='Confirmed')
   const sum=items=>cashLabel(items.reduce((a,x)=>a+getJob(x.id).fare,0))
-  return page(h(driver.name)+small(driver.id+' · Direct cash')+adminFilters(['Today','Both days'],o.period||'Both days')+
+  return page(h(driver.name)+small(driver.id+' · Direct payments')+adminFilters(['Today','Both days'],o.period||'Both days')+
    (list.length?lines(['Confirmed',sum(confirmed)],['Unconfirmed',sum(pending)],['Completed',String(list.filter(x=>getJob(x.id).tab==='Past').length)])+officeGroup(...list.map(row)):small('No receipts for this driver.'))+
    officeRow('A05','Change driver','Choose a driver and tap Earnings','truck'),'Open ledger')
  }
- const header=h(r.id+' · Direct cash')+tag(staffCashStatus(r),staffMismatch(r)?'amber':'')+reports(r)
+ const header=h(r.id+' · Direct '+(r.method||'cash'))+tag(staffCashStatus(r),staffMismatch(r)?'amber':'')+reports(r)
  if(id==='A24'||!staffMismatch(r))return page(header+staffStream(r.events)+officeGroup(officeRow('A18','View booking',j.id,'box'),officeRow('A34','Audit log','','time')),staffMismatch(r)?'Review difference':null)
  return page(header+workField('evidence','Evidence','','maxlength="150" placeholder="Recount or receipt reference"')+
   workField('reason','Reason','','maxlength="160" placeholder="Explain the decision"')+
   workField('amount','Confirmed amount','','inputmode="numeric" placeholder="Amount in rupees"')+
-  hint('shield','Demo notice to sender and driver · Confirmed cash ₹'+j.fare+'. Both reports stay on file. No money moves.')+
+  hint('shield','Demo notice to sender and driver · Confirmed '+(r.method||'cash')+' ₹'+j.fare+'. Both reports stay on file. No money moves.')+
   (r.flag?'':workBtn('flag','Flag dispute','plain'))+workBtn('back','Keep open','plain'),'Record resolution')
 }
 function bindLedger(form,go,fail){
  const id=form.dataset.workPage,o=office,r=staffCashRecord(),j=getJob(r.id),version=r.events.length
 
  function record(flag){
+  if(office.roleView==='Reviewer')return fail('Administrator required.')
   if(!staffMismatch(r)||r.events.length!==version||flag&&r.flag)return fail('Record changed. Open the latest payment record.')
   const evidence=form.elements.evidence.value.trim(),reason=form.elements.reason.value.trim()
   if(!evidence||!reason)return fail('Enter evidence and a reason.')
   if(!flag&&form.elements.amount.value.trim()!==String(j.fare))return fail('Only the full agreed amount closes this case. Keep a difference open.')
-  const label=flag?'Dispute flagged':'Cash confirmed ₹'+j.fare
+  const label=flag?'Dispute flagged':(r.method||'Cash')+' confirmed ₹'+j.fare
   const note=evidence+' · '+reason
   if(flag)r.flag=true
   else{
@@ -4494,6 +4913,7 @@ function bindLedger(form,go,fail){
    if(a){a.closed=true;a.read=true;a.note='Resolved';a.to='A24'}
   }
   r.events.push(supportTime(Date.now())+' · Staff · '+label+' · '+note+' · Demo notices for sender and driver')
+  if(!flag&&!settleShared(r))return fail('The booking changed. Reopen the payment record.')
   logOffice(r.id,label,note,'A24')
   go('A24')
  }
@@ -4512,12 +4932,57 @@ function bindLedger(form,go,fail){
  })
 }
 
+function paymentReport(owner,s,next){
+ const id=owner.orderRef??='J'+(++office.sequence)
+ const method=owner.method||'Cash'
+ const vehicle=demoCarriers[s.carrier||'mini']
+ let driver=office.drivers.findIndex(x=>x.id===vehicle.plate)
+ if(driver<0)driver=office.drivers.push({id:vehicle.plate,name:vehicle.name,vehicle:vehicle.vehicle,kg:vehicleTypes[vehicle.type].kg,status:'Offline',sample:true})-1
+ let row=staffCash.find(x=>x.id===id)
+ if(!row){
+  row={id,day:'Today',events:[],method}
+  staffCash.push(row)
+  if(!getJob(id))dispatchJobs.push({id,driver,customer:0,tab:'Past',state:'Delivered',route:0,stops:workLabel(s),fare:s.fee,events:['Delivery verified']})
+ }
+ if(staffCashStatus(row)==='Confirmed')return false
+ owner.ledger=row
+ row.method=method
+ row.payer=s.fee
+ row.events.push(supportTime(Date.now())+' · '+(next==='paid'?'Sender reported ₹'+s.fee:'Driver reported ₹'+owner.received))
+ if(next!=='paid')row.driver=owner.received
+ if(next==='issue'&&!office.alerts.some(a=>a.ref===id&&!a.closed))office.alerts.unshift({name:'Payment mismatch',ref:id,note:method,to:'A25'})
+ if(next==='done')for(const a of office.alerts)if(a.ref===id){a.closed=true;a.read=true;a.to='A24';a.note='Resolved'}
+ return true
+}
+function driverReceipts(week,owner){
+ const index=Math.max(0,office.drivers.findIndex(x=>x.id===demoCarriers[owner.assignment?.carrier]?.plate))
+ return staffCash.filter(x=>getJob(x.id).driver===index&&(week||x.day==='Today')).map(x=>{
+  const j=getJob(x.id),confirmed=staffCashStatus(x)==='Confirmed'
+  return {id:x.id,from:x.id,to:jobRoute(j),fee:j.fare,paid:confirmed?j.fare:0,method:x.method||'Cash'}
+ }).reverse()
+}
+function settleShared(row){
+ const owner=previewDriver.ledger===row?previewDriver:office.guided?.ledger===row?office.guided:null
+ if(!owner)return true
+ if(owner===previewDriver){
+  owner.paymentStep='done';owner.transaction=null;states.C24=states.D37=false
+ }else{
+  owner.transaction=null;owner.step='done';owner.collectedAt=Date.now();owner.log.unshift('Admin · Payment confirmed')
+  if(office.saveGuided()===false)return false
+ }
+ return true
+}
+
 const caseAdminPages=['A35','A36']
 const staffCases=[
  {id:'H04',topic:'damage',job:'J017',updates:[{note:'One carton was dented at delivery.',at:Date.now()}]},
  {id:'H03',topic:'payment',job:'J016',updates:[{note:'The cash receipt and driver report differ.',at:Date.now()-86400000}]}
 ]
-const staffCaseList=()=>previewDriver.supportCases?.Customer||staffCases
+function roleCases(s){
+ return [...(s?.supportCases?.Customer||[]),...(s?.supportCases?.Driver||[])]
+}
+const staffCaseList=()=>[...roleCases(office.guided),...staffCases]
+const nextCaseId=()=>'H'+String(Math.max(4,...staffCaseList().map(c=>Number(c.id.slice(1))))+1).padStart(2,'0')
 const handoverCase=job=>staffCaseList().find(x=>x.job===job&&x.topic==='handover'&&!x.resolved)
 function linkHandover(job,note){
  const list=staffCaseList()
@@ -4525,7 +4990,7 @@ function linkHandover(job,note){
  if(!c){
   const next=Math.max(...list.map(x=>Number(x.id.slice(1))),0)+1
   c={id:'H'+String(next).padStart(2,'0'),topic:'handover',job,updates:[{note:'Delivery is on hold. Support is checking the handover.',at:Date.now()}]}
-  list.unshift(c)
+  staffCases.unshift(c)
   logOffice(c.id,'Handover case opened',job,'A36')
  }
  ;(c.notes??=[]).push(note)
@@ -4533,7 +4998,7 @@ function linkHandover(job,note){
 }
 const staffCase=()=>staffCaseList().find(x=>x.id===(office.selected.H||'H04'))||staffCaseList()[0]
 const caseTitle=c=>c.id+' · '+(c.id==='H04'?'Damaged carton':c.id==='H03'?'Missing cash':supportTopics[c.topic])
-const caseState=c=>c.resolved?'Resolved':c.waiting?'Waiting for customer':c.owner?'Under review':'Unassigned'
+const caseState=c=>c.resolved?'Resolved':c.waiting?'Waiting for reply':c.owner?'Under review':'Unassigned'
 function caseAdminView(id){
  const c=staffCase(),tab=office.filters.A35||'Open'
  if(id==='A35'){
@@ -4542,13 +5007,13 @@ function caseAdminView(id){
  }
  const blocked=c.topic==='handover'&&getJob(c.job)?.tab==='Active'
  const mode=blocked&&office.caseMode==='Resolve'?'Reply':office.caseMode||'Reply'
- const linked=c.job==='J016'?officeRow('cash','Payment review','J016','cash'):c.job==='J017'?officeGroup(officeRow('trip','Trip events','J017','time'),officeRow('issue','Delivery exception','Receiver unavailable','help')):''
- const details=h(caseTitle(c))+small('Aarif Khan · '+caseState(c))+
+ const linked=(c.topic==='payment'&&staffCash.some(x=>x.id===c.job))?officeRow('cash','Payment review',c.job,'cash'):c.job==='J017'?officeGroup(officeRow('trip','Trip events','J017','time'),officeRow('issue','Delivery exception','Receiver unavailable','help')):''
+ const details=h(caseTitle(c))+small((c.author||'Customer')+' · '+(c.job||'Account')+' · '+caseState(c))+
   c.updates.map(u=>div('panel stack',small(supportTime(u.at))+div('caseNote',bookingText(u.note))+(u.file?small(bookingText(u.file.name)):''))).join('')+
-  (c.notes||[]).map(n=>hint('shield','Internal · '+bookingText(n))).join('')+linked+officeRow('preview','Customer view','S23 · Public replies only','user')
+  (c.notes||[]).map(n=>hint('shield','Internal · '+bookingText(n))).join('')+linked+officeRow('preview',c.author==='Driver'?'Driver view':'Customer view','S23 · Public replies only','user')
  if(c.resolved||!c.owner)return staffPage(id,details,c.resolved?null:'Claim case')
  return staffPage(id,details+(blocked?hint('shield','Keep open until a verified handover or return.'):'')+adminFilters(blocked?['Reply','Note']:['Reply','Note','Resolve'],mode)+
-  workField('message',mode==='Note'?'Internal note':'Customer reply','','maxlength="300" placeholder="'+(mode==='Note'?'Only staff can see this':'Write a reply')+'"')+
+  workField('message',mode==='Note'?'Internal note':'Public reply','','maxlength="300" placeholder="'+(mode==='Note'?'Only staff can see this':'Write a reply')+'"')+
   (mode==='Resolve'?workField('reason','Resolution reason','','maxlength="180" placeholder="Explain the outcome"')+small('Closing support leaves the booking and cash records unchanged.'):''),
   ({Reply:'Request information',Note:'Save private note',Resolve:'Resolve case'})[mode])
 }
@@ -4562,7 +5027,7 @@ function bindCaseAdmin(form,go,fail){
   if(op==='preview'){office.previewCase=true;previewDriver.caseId=c.id;selectRecord(c.id);return go('S23')}
   if(['cash','issue','trip'].includes(op)){
    selectRecord(c.job)
-   return go(op==='cash'?staffMismatch(staffCash[1])?'A25':'A24':op==='trip'?'A21':'A22')
+   return go(op==='cash'?staffMismatch(staffCash.find(x=>x.id===c.job))?'A25':'A24':op==='trip'?'A21':'A22')
   }
   o.caseMode=op;go(id)
  },()=>{
@@ -4573,7 +5038,7 @@ function bindCaseAdmin(form,go,fail){
   else{
    if(!message||mode==='Resolve'&&!reason)return fail('Complete the required fields.')
    if(mode==='Resolve'&&c.topic==='handover'&&getJob(c.job)?.tab==='Active')return fail('Verify handover or return first.')
-   if(mode==='Resolve'&&c.job==='J016'&&staffMismatch(staffCash[1]))return fail('Review the cash mismatch first.')
+   if(mode==='Resolve'&&c.topic==='payment'&&staffCash.some(x=>x.id===c.job&&staffMismatch(x)))return fail('Review the cash mismatch first.')
    if(mode==='Note')(c.notes??=[]).push(message)
    else{
     c.resolved=mode==='Resolve';c.waiting=!c.resolved
@@ -4582,6 +5047,7 @@ function bindCaseAdmin(form,go,fail){
    }
    logOffice(c.id,mode==='Note'?'Private note added':c.resolved?'Case resolved':'Information requested',reason||'Staff update','A36')
   }
+  if(roleCases(o.guided).includes(c)&&o.saveGuided()===false)return fail('Case changed. Reopen the latest version.')
   o.caseMode=null;selectRecord(c.id);go(id)
  })
 }
@@ -4589,12 +5055,37 @@ function bindCaseAdmin(form,go,fail){
 // Configuration versions live only in the gallery session. Existing records retain their terms.
 const configPages=['A27','A28','A29','A30','A31','A32','A33']
 const configValues={
- A28:{vehicle:'Mini truck',payload:'750',lengthCm:'220',widthCm:'145',body:'covered',archive:false},
+ A28:{vehicle:'Mini truck',payload:'750',lengthCm:'210',widthCm:'145',body:'covered',archive:false},
  A29:{photo:true,expiry:true},
  A30:{validity:'10',timeout:'5',waiting:'15',attempts:'3'},
  A31:{cash:true,upi:true},
  A32:{event:'assigned',message:'{driver} is on the way. View {booking}.'},
  A33:{review:true,corrections:true}
+}
+function newTerms(){
+ return {vehicle:{...configValues.A28},rules:{...configValues.A30},methods:{...configValues.A31},notice:{...configValues.A32}}
+}
+function bookingTerms(s){
+ return s.terms||newTerms()
+}
+function matchExpired(s,now=Date.now()){
+ return s.step==='request'&&s.terms&&Number.isFinite(s.requestedAt)&&now>=s.requestedAt+Number(s.terms.rules.timeout)*60000
+}
+function startGalleryOrder(draft){
+ const p=previewDriver
+ p.terms=newTerms();p.assignment=null;p.arrived=false
+ draft.terms=p.terms
+ p.tries=0
+ p.orderRef='J'+(++office.sequence)
+ p.ledger=null;p.paymentStep=null;p.method=null;p.received=null;p.rating=null;p.paymentReview=null;p.transaction=null
+}
+function assignedNotice(s,driver){
+ const t=bookingTerms(s).notice
+ if(t.event==='arrival'&&!s.arrived&&!['pickup','moving','delivery','due','paid','issue','done'].includes(s.step))return 'Driver assigned'
+ return t.message.replaceAll('{driver}',driver).replaceAll('{booking}',s.orderRef||'J017')
+}
+function reviewerCan(action){
+ return office.roleView!=='Reviewer'||configValues.A33[action]
 }
 const configVersions={},configChoices={body:{covered:'Covered',open:'Open'},event:{assigned:'Driver assigned',arrival:'Driver arrived'}}
 const configLabels={A28:'vehicle type',A29:'checklist',A30:'booking rules',A31:'methods',A32:'template',A33:'permissions'}
@@ -4666,6 +5157,7 @@ function bindConfig(form,go,fail){
   configValues[id]=d;configVersions[id]=revision+1
   logOffice(id,'Revision '+(revision+1),describe(d),id)
   go('A27')
+  showSaved('Settings saved')
  })
 }
 // Direct gallery links offer independent examples until a driver actually submits.
@@ -4702,12 +5194,12 @@ function driverStatusView(id,online){
  const history=workRow('history','doc','View application','Submission '+r.revision)
  if(id==='D11'&&office.drivers[0].status==='Restricted')return page('New work paused',hint('shield','Existing deliveries remain available.')+workRow('D28','truck','My jobs','')+help)
  if(id==='D11'&&currentApproval(r)){
-  const home=driverHome(workBtn,online,online?{title:'New request',route:routeLine,fee:700}:null)
+  const home=driverHome(workBtn,online,online?{title:'New request',route:routeLine,fee:700,target:'D26'}:null,undefined,r.submittedTruck)
   return home.replace('<div class="app ','<form data-work-page="D11" class="app workPage ').replace(/<\/div>$/,'</form>')
  }
  if(id==='D40'){
   const expired=invalidDocument(r)
-  return page('Vehicle documents',carInfo('Mini truck · DEMO 17')+driverFiles.map((name,i)=>workRow('renew-'+i,'doc',name,documentLabel(r,i))).join('')+
+  return page('Vehicle documents',carInfo('Mini truck · DEMO 17',r.submittedTruck?truckSummary(r.submittedTruck):undefined)+driverFiles.map((name,i)=>workRow('renew-'+i,'doc',name,documentLabel(r,i))).join('')+
    small(reviewedDriver(r)?'Choose a document to replace. New work pauses during review.':'Wait for approval or follow the requested correction.')+(currentApproval(r)?workBtn('expire','Simulate expiry','plain'):'')+workRow('D11','truck','Work dashboard',''),reviewedDriver(r)?'Update '+driverFiles[expired<0?2:expired].toLowerCase():'View application status')
  }
  if(id==='D08'&&r.application==='pending')return page('Application in review',art(true)+tag('Under review','amber')+h('Documents submitted')+small('New work stays locked until approval.')+officeGroup(history,help),'Review as admin')
@@ -4743,7 +5235,7 @@ function bindDriverStatus(form,go){
   if(op==='history')return review('A11')
   if(op.startsWith('renew-'))return replace(Number(op.slice(6)))
   if(op==='toggle'){if(galleryEligible()){states.D11=!states.D11;galleryDriver.online=states.D11};return go('D11')}
-  if(op==='back')return go(id==='D40'?'S14':'D01')
+  if(op==='back')return go(backTarget(previewDriver,id,id==='D40'?'S14':'D01'))
   go(op)
  }
  form.onsubmit=e=>{
@@ -4904,7 +5396,7 @@ function bindWork(form,s,visit,persist,eligible){
   go(to)
  }
  function back(){
-  if(id==='D12')return go('D11')
+  if(id==='D12')return go(backTarget(s,id,'D11'))
   if(id==='D13'){delete w.edit;const target=w.returnToListing?'D17':'D12';delete w.returnToListing;return go(target)}
   if(id==='D14'){
    const to=w.previewBack||'D12'
@@ -5004,7 +5496,7 @@ const demoCarriers = {
  danish:listing('Danish','pickup',97,50,45,false,1300,'Open'),
  farah:listing('Farah','mini',98,65,60,true,1750,'Covered')
 }
-const listingBody=(s,id)=>id==='mini'&&s.work?.listing?'Covered':demoCarriers[id].body||s.bodyType||'Covered'
+const listingBody=(s,id)=>id==='mini'&&(s.work?.listing||searchApplication(s))?'Covered':demoCarriers[id].body||s.bodyType||'Covered'
 function carrierRates(s,id){
  const d=id==='mini'?(s.requestListing||s.work?.listing):null
  return {base:d?.base??demoCarriers[id].base,loading:s.loading===false?0:d?.loading??150,unloading:s.unloading===false?0:d?.unloading??100}
@@ -5165,7 +5657,7 @@ function customerRequest({root,s,screen,btn,visit,save,clean}){
    if(next!=='C13')return actions[next]()
    sending=true
    const event=open?'Posted a load for quotes':'Sent request to '+carrier.name
-   save({step:'request',requestListing:!open&&s.carrier==='mini'?s.work?.listing:null,requestedAt:Date.now(),fee:open?null:total(s.carrier),log:['Customer · '+event,...s.log]},'booking')
+   save({step:'request',terms:newTerms(),orderRef:'J'+(++office.sequence),requestListing:!open&&s.carrier==='mini'?s.work?.listing:null,requestedAt:Date.now(),fee:open?null:total(s.carrier),log:['Customer · '+event,...s.log]},'booking')
   }
   const actions={
    C02:()=>save({pickupReturn:screen,pickupDraft:{query:s.from,point:s.pickupPoint,recent:s.pickupRecent}},'pickupSearch'),
@@ -5221,16 +5713,41 @@ const defaultFilters={query:'',type:'',covered:false,helper:false,departure:0,li
 // Fixed sample positions stay put as filters hide other listings.
 const carrierPins={mini:[16,12],pickup:[74,12],auto:[45,10],zahid:[13,36],saba:[38,33],
  bilal:[61,34],hina:[18,60],javed:[12,85],danish:[35,82],farah:[58,86]}
+// Only DEMO 17 belongs to the editable driver. Other trucks keep their own limits.
+function searchApplication(s){
+ if(s.galleryTruck)return galleryDriver.revision?galleryDriver:reviewList(previewDriver)[0]
+ return s.guided||s.revision?s:null
+}
+function carrierTruck(s,id){
+ const type=vehicleTypes[demoCarriers[id].type]
+ if(id!=='mini')return type
+ const r=searchApplication(s)
+ const truck=r?.submittedTruck||(r?truckMeasurements(r.driverDraft):null)||type
+ const capacity=(s.requestListing||s.work?.listing)?.payload
+ const policy=bookingTerms(s).vehicle
+ return {kg:Math.min(truck.kg,capacity??truck.kg,+policy.payload),bed:[Math.min(truck.bed[0],+policy.lengthCm),Math.min(truck.bed[1],+policy.widthCm),truck.bed[2]]}
+}
+function truckAvailable(s){
+ const r=searchApplication(s)
+ if(!r)return true
+ if(s.galleryTruck&&office.drivers[0].status==='Restricted')return false
+ return eligibleForPickup({...r,slot:s.slot})&&!!(r.online||s.published||s.requestListing)
+}
 function matchingListings(s){
  const types=compatibleVehicles(s,s)
  return Object.keys(demoCarriers).filter(id=>{
   const v=demoCarriers[id]
-  if(id==='mini'&&s.work?.listing&&!s.requestListing&&!listedRouteMatches(s))return false
+  if(id==='mini'){
+   const policy=bookingTerms(s).vehicle
+   if(!truckAvailable(s)||policy.archive||searchApplication(s)&&policy.body!=='covered'||s.bodyType&&s.bodyType.toLowerCase()!==policy.body&&searchApplication(s))return false
+   if(vehicleFit(s,v.type,s.stackable,carrierTruck(s,id)).error)return false
+   if(s.work?.listing&&!s.requestListing&&!listedRouteMatches(s))return false
+  }
   return types.includes(v.type)&&(!s.bodyType||!v.body||s.bodyType===v.body)
  })
 }
 function gallerySearch(){
- return {...galleryLoad,...galleryVehicle,work:previewDriver.work,published:previewDriver.published,from:galleryPickup.point?.name||'Mill Lane',
+ return {...galleryLoad,...galleryVehicle,galleryTruck:true,work:previewDriver.work,published:previewDriver.published,from:galleryPickup.point?.name||'Mill Lane',
   to:galleryDelivery.to,slot:galleryTiming.slot}
 }
 function carrierResults(s,view,empty=false){
@@ -5238,7 +5755,7 @@ function carrierResults(s,view,empty=false){
  const words=(view.query||'').toLowerCase().split(/\s+/)
  const eligible=empty||s.review?[]:matchingListings(s).filter(id=>{
   const v=demoCarriers[id]
-  const text=(v.name+' '+v.vehicle+' '+listingBody(s,id)).toLowerCase()
+  const text=[v.name,v.vehicle,id==='mini'?bookingTerms(s).vehicle.vehicle:'',listingBody(s,id),truckSummary(carrierTruck(s,id))].join(' ').toLowerCase()
   return words.every(word=>text.includes(word))&&(!view.type||view.type===v.type)&&
    (!view.limit||total(id)<=view.limit)&&(!view.covered||listingBody(s,id)==='Covered')&&
    (!view.helper||v.extraHelper)&&(!view.departure||v.departIn<=view.departure)
@@ -5283,24 +5800,24 @@ function bindCarriers(root,s,view,{back,details,post,filters,reset,changed},empt
    vehicleArt(v.type)+'<span>'+v.name+'</span><b>₹'+total(id)+'</b></button>'
  }).join('')
  function carrierInfo(id){
-  const v=demoCarriers[id],fit=vehicleFit(s,v.type,s.stackable)
+  const v=demoCarriers[id],fit=vehicleFit(s,v.type,s.stackable,carrierTruck(s,id))
   const eta=s.slot?'Scheduled':v.minutes+' min'
   const note=fit.review?'Check fit':listingBody(s,id)
-  const extras=(view.helper?small('Extra helper available'):'')+
+  const extras=small(truckSummary(carrierTruck(s,id)))+(view.helper?small('Extra helper available'):'')+
    (view.departure?small('Departs in '+v.departIn+' min'+(s.slot?' from window start':'')):'')
   return {v,eta,note,extras}
  }
  rows.innerHTML=eligible.map(id=>{
   const {v,eta,note,extras}=carrierInfo(id)
-  const header=div('offerHeader flex',vehicleArt(v.type)+div('grow',h(v.vehicle)+small(v.name+' · '+note))+
+  const header=div('offerHeader flex',vehicleArt(v.type)+div('grow',h(id==='mini'?bookingText(bookingTerms(s).vehicle.vehicle):v.vehicle)+small(v.name+' · '+note))+
    '<span class="radio" aria-hidden="true"></span>')
   const service=div('serviceInfo',small(icon('time')+eta)+small(icon('box')+help))
-  return '<button class="offer" data-carrier="'+id+'">'+header+
+  return '<button class="offer" data-skeleton="summary" data-carrier="'+id+'">'+header+
    div('offerSummary',service+price(total(id)))+(extras?div('offerExtras',extras):'')+'</button>'
  }).join('')
  action.textContent=eligible.length?'View details':'Post a load'
  if(!eligible.length){
-  rows.innerHTML=art()+h('No matching carriers')+small(hasFilters?'Try fewer filters or post your load for quotes.':'Try another pickup time or post your load for quotes.')+
+  rows.innerHTML=div('emptyArt',art()+icon('search'))+h('No matching carriers')+small(hasFilters?'Try fewer filters or post your load for quotes.':'Try another pickup time or post your load for quotes.')+
    (hasFilters||empty?'<button class="plain clearResults">Clear filters</button>':'')
  }
  function closeInfo(restore=false){
@@ -5373,9 +5890,10 @@ function carrierFilters(s,view){
  const group=(key,heading,items)=>'<fieldset><legend>'+heading+'</legend>'+div('filterChoices',items.map(([value,label])=>
   '<label><input type="radio" name="'+key+'" value="'+value+'"'+(value===defaultFilters[key]?' checked':'')+'>'+label+'</label>').join(''))+'</fieldset>'
  const tick=(key,label)=>'<label class="flex handlingCheck"><input type="checkbox" name="'+key+'">'+label+'</label>'
- const types=compatibleVehicles(s,s).map(id=>[id,vehicleTypes[id].name])
+ const availableTypes=new Set(matchingListings(s).map(id=>demoCarriers[id].type))
+ const types=compatibleVehicles(s,s).filter(id=>availableTypes.has(id)).map(id=>[id,vehicleTypes[id].name])
  const body='<label class="field carrierSearch">'+icon('search')+
-  '<input type="search" aria-label="Search carriers" name="query" maxlength="60" placeholder="Driver or vehicle" autocomplete="off"></label>'+
+  '<input type="search" aria-label="Search carriers" name="query" maxlength="60" placeholder="Driver, vehicle or capacity" autocomplete="off"></label>'+
   group('type','Vehicle',[['','Any'],...types])+
   div('requirements',tick('covered','Covered body')+tick('helper','Extra helper available'))+
   group('departure',s.slot?'Depart within window':'Depart within',[[0,'Any time'],...[5,10,15,30,60].map(n=>[n,n+' min'])])+
@@ -5405,7 +5923,10 @@ function bindCarrierFilters(root,s,view,back,apply,empty=false){
  root.onclick=e=>{
   e.stopPropagation()
   if(e.target.closest('.closeFilters')||e.target.matches('.pickerShade'))return back()
-  if(e.target.closest('.clearResults'))show(defaultFilters)
+  if(e.target.closest('.clearResults')){
+   show(defaultFilters)
+   if(window.matchMedia?.('(prefers-reduced-motion:no-preference)').matches)form.querySelector('.scroller').animate([{opacity:.35},{opacity:1}],340)
+  }
  }
  root.onkeydown=e=>{
   e.stopPropagation()
@@ -5436,11 +5957,11 @@ function galleryPost(){
  return {...gallerySearch(),loadDraft:states.C11||states.C05}
 }
 function carrierDetail(s,id,closed,button=jump){
- const v=demoCarriers[id],{total,cargo}=requestDetails(s),{base,loading,unloading}=carrierRates(s,id)
+ const v=demoCarriers[id],{total,cargo}=requestDetails(s),{base,loading,unloading}=v?carrierRates(s,id):{}
  const available=v&&!closed&&matchingListings(s).includes(id)
  const head=div('head flex',button('C08',icon('back'),'backBtn','Back'))
  const routeMap=s.from==='Mill Lane'&&s.to==='Lake Road'?div('miniMap',map('route')):''
- const summary=v?div('listingDriver',vehicleArt(v.type)+split(v.name,listingBody(s,id)+' · '+(id==='mini'&&s.work?.listing?s.work.listing.payload:vehicleTypes[v.type].kg)+' kg')+tag('Verified')):''
+ const summary=v?div('listingDriver',vehicleArt(v.type)+split(v.name,listingBody(s,id)+' · '+truckSummary(carrierTruck(s,id)))+tag('Verified')):''
  const details=available?
   div('panel stack',routeMap+listingRoute(s)+rule+split(s.slot?pickupLabel(s.slot):v.minutes+' min to pickup',cargo))+
   lines(['Transport',price(base)],[loading?'Loading · 1 helper':'Loading',loading?price(loading):'No helper'],[unloading?'Unloading · 1 helper':'Unloading',unloading?price(unloading):'No helper'])+
@@ -5471,6 +5992,7 @@ function elapsedRequest(start){
 }
 setInterval(()=>{
  if(document.hidden)return
+ if(active==='C13'&&sentReview&&!states.C13&&Date.now()-waitingSince>=Number(bookingTerms(sentReview).rules.timeout)*60000)toggle('C13')
  updateQuoteClocks()
  document.querySelectorAll('[data-wait-start]').forEach(clock=>{
   if(clock.getClientRects().length)clock.textContent=elapsedRequest(Number(clock.dataset.waitStart))
@@ -5491,13 +6013,13 @@ function waitingReview(s,expired){
  const heading=expired?'Request expired':driver?'Waiting for the driver':'Waiting for offers'
  const timer='<span data-wait-start="'+waitingSince+'">'+elapsedRequest(waitingSince)+'</span>'
  const status=expired?small('No response in time. Review the details or try again.'):
-  div('waitTime',icon('time')+'Time elapsed '+timer)
+  div('waitTime',icon('time')+'Time elapsed '+timer+small('Match window · '+bookingTerms(s).rules.timeout+' min'))
  const details=driver?pair(split(driver.name,driver.vehicle),price(requestDetails(s).total(s.carrier))):''
  const actions=expired?
   jump('C12','Edit request','action reviseRequest')+jump('C13','Try again','action'):
   jump('C30','Cancel request','action cancelRequest')+jump(waitingDestination(),'View offers','action')
  return app(div('head flex',jump('C12',icon('back'),'backBtn','Back'))+
-  div('scroller pad stack task waitSummary',title(heading)+art()+status+waitingSummary(s)+details+
+  div('scroller pad stack task waitSummary',title(heading)+(expired?art():div('searchPulse',art()))+status+waitingSummary(s)+details+
    small('No booking or payment yet.'))+div('foot stack',actions),'waitingPage')
 }
 function refreshCarrierCard(id){
@@ -5532,7 +6054,7 @@ function makeQuote(s,id,start,amount,revision=1){
  const {total}=requestDetails(s)
  const {base,loading,unloading}=carrierRates(s,id)
  const extra=amount-total(id)
- return {id,amount,revision,until:start+quoteDuration,base,loading,unloading,extra,
+ return {id,amount,revision,until:start+(s.terms?Number(s.terms.rules.validity)*60000:quoteDuration),base,loading,unloading,extra,
   amountPaise:amount*100,reason:extra?'Extra distance':'',body:listingBody(s,id),
   route:[s.from,s.to],slot:s.slot??null,load:loadValues(s)}
 }
@@ -5671,6 +6193,130 @@ function galleryOfferScreen(id){
   confirmOffer(s,offer,back,decline,jump('C17',confirmLabel(offer),'action'))
 }
 
+// Feedback belongs to the visible phone only. Nothing here changes booking data.
+function visiblePhone(){
+ return document.querySelector('.journey:not([hidden]) .demoPhone .app, .lab:not([hidden]) > .panel') ||
+  document.querySelector('#viewer[open] #stage .app')
+}
+function showSaved(message,fileSaved=false){
+ const phone=visiblePhone()
+ if(!phone)return
+ phone.querySelector('.feedbackToast')?.remove()
+ const toast=document.createElement('div')
+ toast.className='feedbackToast'
+ if(fileSaved)toast.dataset.fileSaved=''
+ toast.setAttribute('role','status')
+ toast.innerHTML=icon('ok')
+ toast.append(message)
+ phone.append(toast)
+ setTimeout(()=>toast.remove(),2600)
+}
+function connectionStatus(phone){
+ if(!phone)return
+ const old=phone.querySelector('.connectionNote')
+ if(navigator.onLine!==false){old?.remove();return}
+ if(old)return
+ const note=document.createElement('div')
+ note.className='connectionNote'
+ note.setAttribute('role','status')
+ note.textContent='Offline · Demo only'
+ phone.prepend(note)
+}
+// The navigation handlers still run synchronously. Only the departing sheet is retained visually.
+function dismissSheet(shade,phone=shade.parentElement){
+ const scroll=shade.querySelector('.scroller')||shade.firstElementChild
+ const y=scroll.scrollTop
+ shade.remove()
+ if(!phone||!window.matchMedia?.('(prefers-reduced-motion:no-preference)').matches)return
+ const copy=shade.cloneNode(true)
+ copy.inert=true
+ copy.setAttribute('aria-hidden','true')
+ copy.classList.replace('pickerShade','leavingSheet')
+ for(const field of copy.querySelectorAll('button,input,select,textarea')){
+  field.removeAttribute('name')
+  field.tabIndex=-1
+ }
+ copy.firstElementChild.removeAttribute('role')
+ copy.firstElementChild.removeAttribute('aria-modal')
+ phone.append(copy)
+ ;(copy.querySelector('.scroller')||copy.firstElementChild).scrollTop=y
+ setTimeout(()=>copy.remove(),300)
+}
+let returnTap=false
+document.addEventListener('click',event=>{
+ const local=event.target.closest?.('[data-local-action]')
+ if(local){
+  event.stopPropagation()
+  showSaved(local.dataset.localAction==='call'?'Demo only · No call placed':'Map already centered')
+  return
+ }
+ returnTap=!!event.target.closest?.('.backBtn,[aria-label="Back"],[data-work="back"],[data-setup="back"],[data-do="prev"],.closeFilters')
+ setTimeout(()=>{returnTap=false},0)
+},true)
+const arrivals=new WeakMap()
+// Use the space already reserved for records. Keep search, filters, forms and navigation available.
+function markRecords(phone){
+ if(!phone||phone.classList.contains('carrierFilters'))return
+ const mark=(shape,selectors)=>{
+  for(const node of phone.querySelectorAll(selectors))node.dataset.skeleton=shape
+ }
+ const id=phone.dataset.workPage||phone.dataset.stage
+ mark('row',[
+  '.orderSheet .recent','.orderSheet>.stack>.flex','.driverHome .vehicle','.driverHome .openJob',
+  '.noticeList>button','.quoteSelect','.listingDriver','.account .profile',
+  '[data-work^="route-"]','[data-work^="past"]','[data-work^="transaction"]',
+  '[data-work^="renew-"]','[data-work^="caseH"]','[data-setup^="file"]',
+  '[data-work="request"]','.panel:has(>.caseNote)'
+ ].join(','))
+ mark('scene','.start .photo,.start .liveMap,.driverHome .detail>[data-map],.orderBlock .miniMap,.resultMap')
+ mark('value','.driverHome .today,.totals .number,.orderBlock>.pair:first-child,.matchCount')
+ if(id==='D01')mark('value','.row>.pill')
+ if(id==='D16')mark('row','.task>.row:not([data-work="myRoutes"])')
+ if(id==='D20')mark('row','.task>.route')
+ if(id==='D17')mark('row','[data-work^="choose-"]')
+ if(['D22','D28'].includes(id)){
+  mark('line','.task>.panel>:is(h3,.pair,small)')
+  mark('row','.task>.panel>.route')
+ }
+ mark('line','.officeResults:empty + [data-empty]')
+ if(id==='C27'){
+  mark('line','.orderBlock>.pair:last-of-type')
+  mark('row','.orderBlock>.route')
+ }
+ if(id==='A11')mark('line','.task>.panel>h3')
+ if(id==='A20')mark('scene','.miniMap')
+ if(['A11','A21','A24'].includes(id))mark('row','.task>.stack>.panel,.task>.panel>h3,.tools>.row')
+ if(['A08','A20','A26'].includes(id))mark('row','.task>.row,.task>.tools>button')
+ if(id==='A01'){
+  for(const row of phone.querySelectorAll('.noticeList button')){
+   delete row.dataset.skeleton
+   const total=row.querySelector('small')
+   if(total?.textContent)total.dataset.skeleton='value'
+  }
+ }
+}
+function presentPhone(container,screen){
+ const phone=container.querySelector('.app, .lab > .panel')
+ if(!phone)return
+ markRecords(phone)
+ const previous=arrivals.get(container)
+ const id=phone.dataset.workPage||phone.dataset.stage||screen||phone.querySelector('h1')?.textContent
+ const sheet=phone.querySelector('.filterSheet')?.parentElement
+ const confirmation=['C16','C30','S20'].includes(id)
+ phone.dataset.arrival=sheet?'filter':returnTap?'back':confirmation?'confirm':previous?.id===id?'refresh':'next'
+ if(previous?.sheet&&!sheet&&phone.classList.contains('carrierScreen')){
+  phone.dataset.arrival='refresh'
+  dismissSheet(previous.sheet,phone)
+ }
+ arrivals.set(container,{id,sheet})
+ const heading=phone.querySelector('h1')
+ if(heading&&['Truck booked','Driver assigned','Booking receipt','Payment confirmed','Delivery verified','You’re approved','Driver approved','Listing published'].includes(heading.textContent)){
+  heading.insertAdjacentHTML('afterbegin','<span class="statusCheck" aria-hidden="true">'+icon('ok')+'</span>')
+ }
+ connectionStatus(phone)
+}
+
+
 const root=document.documentElement,main=$('main'),viewer=$('#viewer'),picker=$('#picker'),phone=matchMedia('(max-width:760px)')
 const ids=r=>sections[r].flatMap(([,list])=>list.split(' '))
 const button=(attr,t)=>'<button '+attr+'>'+t+'</button>'
@@ -5776,6 +6422,8 @@ document.querySelectorAll('main article,main section').forEach(e=>e.classList.to
 }
 let signInTimer
 function inspect(id,origin){
+ rememberEntry(previewDriver,id,origin)
+ if(!supportPages.includes(id))delete previewDriver.guestHelp
  if(id!=='S23')office.previewCase=false
  clearTimeout(signInTimer)
  if(id==='S14')refreshCarrierCard('S14')
@@ -5815,6 +6463,8 @@ function inspect(id,origin){
   }
   if(id==='C17'){
    assignedQuote=structuredClone(current)
+   if(!previewDriver.terms)startGalleryOrder(assignedQuote.s)
+   previewDriver.assignment={...assignedQuote.s,acceptedOffer:assignedQuote.offer,fee:assignedQuote.offer.amount,carrier:assignedQuote.offer.id}
    refreshCarrierCard('C17')
   }else refreshCarrierCard('C16')
  }
@@ -5855,6 +6505,7 @@ function inspect(id,origin){
   id=reviewDestination(draft,galleryRequestId)
   if(id==='C13'){
    if(!sameReview(draft)){
+    startGalleryOrder(draft)
     sentReview=structuredClone(draft)
     waitingSince=Date.now()
     resetGalleryQuotes()
@@ -5895,6 +6546,7 @@ function inspect(id,origin){
 function select(id,scroll=true){
 if(!ids(role).includes(id)){role=owner(id);active=id;draw()}
 active=id;mobileNav()
+if(!viewer.open)markRecords($('#frame-'+id+' .app'))
 if(!viewer.open&&phone.matches&&['C02','C03','C04','C05','C06','C07','C08','C09'].includes(id))connectBookingGallery($('#frame-'+id),true)
 if(viewer.open)show()
 else if(scroll){
@@ -5913,6 +6565,8 @@ focusBar.innerHTML=prev+'<b id="focusTitle" aria-live="polite"></b>'+next+
  button('data-do="variant" class="variant"','')+
  button('id="closeFocus" class="outline" data-do="exit" aria-label="Exit focus" title="Exit focus"',icon('close')+'Exit focus')
 focusBar.prepend(focusDevice)
+window.addEventListener('offline',()=>connectionStatus(visiblePhone()))
+window.addEventListener('online',()=>{connectionStatus(visiblePhone());showSaved('Back online')})
 function show(){
  const returnToPost=postEdit&&['C03','C04','C05','C06'].includes(active)
  const to=returnToPost?postEdit.origin:active==='C07'?timingDestination():destination(active,role),variant=records[active][2]
@@ -5936,6 +6590,7 @@ function show(){
   $('#closeFocus').focus({preventScroll:true})
  }
  connectBookingGallery($('#stage'),true)
+ presentPhone($('#stage'),active)
  fitPhone()
 }
 function enter(id){
@@ -6146,6 +6801,61 @@ else if(location.hash)select(active)
 }
 window.onpopstate=restore
 phone.onchange=()=>{if(location.hash!=='#flow'&&location.hash!=='#assets')select(active)}
+// Reuse the app's keyframes, icons and illustrations. Replay never touches a booking.
+function motionLibrary(){
+ const pill=(text,symbol='')=>'<span class="motionPill">'+(symbol?icon(symbol):'')+text+'</span>'
+ const panel='<span class="motionPanel"><i></i>Filters'+pill('Show results')+'</span>'
+ const wheel='<span class="motionWheel"></span>'
+ const list='<span class="motionLines"><i></i><i></i><i></i></span>'
+ const track=svg('115 130','<path d="M4 100 40 90 81 9" fill="none" stroke="#173553" stroke-width="4"/><g transform="translate(-135 -130)"><g class="motionTruck" transform="translate(193 186) rotate(26)">'+mapTruck+'</g></g>')
+ const bone=(shape,body)=>'<span data-skeleton="'+shape+'">'+body+'</span>'
+ const home=driver=>'<span class="miniHome">'+bone('scene',driver?van():icon('pin'))+bone('line',driver?'Mini truck':'Recent places')+'</span>'
+ const rows=[
+  ['Customer home skeleton','C01','skeletonSweep',1500,home(false)],
+  ['Driver home skeleton','D11','skeletonSweep',1500,home(true)],
+  ['List skeleton','S12 · D16 · A07','skeletonSweep',1500,bone('row',pill('Imran Raza','user'))],
+  ['Card skeleton','C08 · C27 · D22','skeletonSweep',1500,bone('summary',van())],
+  ['Welcome logo','S01','phoneBrand',760,logo],
+  ['Account entry','S02–S05 · S08','phoneReveal',480,pill('Aarif Khan','user')],
+  ['Signing in','S04 · S08 · C12','turn',1000,wheel],
+  ['Page forward','All apps','phoneForward',420,list],
+  ['Go back','All apps','phoneBack',400,list],
+  ['Button press','All apps','phoneTap',300,pill('Continue')],
+  ['Active tab','C01 · D11','phoneTab',500,icon('home')],
+  ['Open panel','C06 · C09','phoneSheetIn',440,panel],
+  ['Close panel','C06 · C09','phoneSheetOut',280,panel],
+  ['Select filter','C09 · A07','phoneChoose',360,pill('Covered','ok')],
+  ['Clear filters','C09','phoneFade',340,list],
+  ['List and map','C08','phoneReveal',420,van()],
+  ['No matches','C08','sozoScan',2800,icon('search')],
+  ['Searching','C13','sozoRadar',1800,art()],
+  ['Route update','C19','sozoDrive',2600,track],
+  ['Success','C17 · C25 · S09','sozoCheck',580,icon('ok')],
+  ['Empty state','C27 · D38','sozoFloat',3000,art()],
+  ['Confirmation','C16 · C30 · S20','phoneConfirm',400,pill('Confirm','ok')],
+  ['Document added','D06 → D04','phoneProgress',860,art(true)],
+  ['Notifications','S12','phoneReveal',450,list],
+  ['Settings switch','S17','phoneSwitch',260,'<span class="motionSwitch"><i></i></span>'],
+  ['Saved message','S15 · A27–A33','sozoRise',360,pill('Saved','ok')],
+  ['Offline message','All apps','sozoRise',360,pill('Offline')],
+  ['Inline error','Forms','sozoInline',320,pill('Try again')]
+ ]
+ const tiles=rows.map(([name,where,key,ms,visual])=>
+  '<button type="button" aria-label="Replay '+name+'" data-motion="'+key+'" style="--movement:'+key+';--duration:'+ms+'ms">'+
+  '<span class="sample motionStage" aria-hidden="true"><span class="motionExample">'+visual+'</span><span class="motionPlay">↻</span></span>'+
+  '<span class="sampleName">'+name+small(where)+'</span></button>').join('')
+ return div('collection motionCollection','<h2>Animations <span>'+rows.length+'</span></h2>'+
+  '<p class="motionHelp">Tap a tile to replay. These samples use the same motion as the app.</p>'+
+  '<p class="motionQuiet">Reduced motion is on. Previews stay still.</p>'+div('samples',tiles))
+}
+function replaySample(button){
+ if(window.matchMedia?.('(prefers-reduced-motion:reduce)').matches)return
+ const example=button.querySelector('.motionExample')
+ const fresh=example.cloneNode(true)
+ fresh.classList.add('playing')
+ example.replaceWith(fresh)
+}
+
 // One visual index of the actual artwork used by the standalone gallery.
 const library=$('#library'),assetDialog=$('#assetDialog')
 // Freeze the default C08 search for exports, independent of the visitor's filters.
@@ -6218,7 +6928,7 @@ function loadLibrary(){
   }).join('')
   return div('collection collection'+index,'<h2>'+heading+' <span>'+items.length+'</span></h2>'+div('samples',tiles))
  }).join('')
- library.innerHTML='<div class="libraryTitle"><h1>Assets</h1><span>'+pictures.size+' files</span></div>'+indexes+
+ library.innerHTML='<div class="libraryTitle"><h1>Assets</h1><span>'+pictures.size+' files</span></div>'+motionLibrary()+indexes+
   div('collection','<h2>Type and interface marks</h2>'+div('marks',div('mark',logo+small('Wordmark'))+div('mark google','<b>G</b>'+small('Sign-in placeholder'))+div('mark',ribbon('Pickup','Drop-off')+small('Route endpoints'))))
  const css=getComputedStyle(root)
  for(const [id] of assetGroups[0][1]){
@@ -6239,6 +6949,8 @@ function setLibrary(on){
 const download=$('#assetDownload')
 let fileUrl
 library.addEventListener('click',e=>{
+ const sample=e.target.closest('[data-motion]')
+ if(sample)return replaySample(sample)
  const target=e.target.closest('[data-asset]')
  if(!target)return
  const key=target.dataset.asset,{scene,name}=pictures.get(key)
@@ -6471,7 +7183,7 @@ function showJourney(root,s,role,visit,persist,clean,screen,reviewCurrent){
     (assigned?summary():''),
     (assigned?link('Open current job','booking'):'')+link('Vehicle and documents','driverDocs',assigned?'secondary':'action'))
   }else if(approved){
-   ui=driverHome(go,s.online,hasJob?{title:s.step==='request'?'New job request':'Current job',route:href,fee:s.fee,locked}:null,'₹'+earningsRows(s).reduce((a,r)=>a+r.paid,0)+' today')
+   ui=driverHome(go,s.online,hasJob?{title:s.step==='request'?'New job request':'Current job',route:href,fee:s.fee,locked}:null,'₹'+earningsRows(s).reduce((a,r)=>a+r.paid,0)+' today',s.submittedTruck)
   }else if(pending){
    ui=layout('Application in review',art(true)+tag('Under review','amber')+small('New jobs are locked until approval.')+list(),link('Review as admin','S08','action','Admin'))
   }else if(rejected){
@@ -6494,6 +7206,7 @@ function showJourney(root,s,role,visit,persist,clean,screen,reviewCurrent){
  if(tripPages.includes(screen)||paymentPages.includes(screen))extra=link('‹ Home',driver?'driver':'home','return')+link(driver?'Customer':'Driver','booking','return',driver?'Customer':'Driver')
  if(recoveryPages.includes(screen)||s.guestHelp&&supportPages.includes(screen))extra=''
  root.innerHTML='<header>'+btn('‹ Gallery',()=>{location.hash=''},'return')+'<strong>Sozo demo</strong>'+extra+'</header><div class="preview"><div class="demoPhone">'+ui+'</div></div>'
+ presentPhone(root,screen)
  root.onclick=e=>{const b=e.target.closest('[data-j]');if(b&&!b.disabled)events[b.dataset.j]()}
  if(!unreadEvents(s,role))root.querySelector('.inbox i')?.remove()
  const work=root.querySelector('.workPage')
@@ -6588,11 +7301,11 @@ function showJourney(root,s,role,visit,persist,clean,screen,reviewCurrent){
 }
 
 function nextDemoBooking(previous={}){
- let {step,pastJobs=[],guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil,work}=previous
+ let {step,pastJobs=[],guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,supportCases,driverDraft,checklist,submittedTruck,personalDone,vehicleDone,fileIndex,documentUntil,work}=previous
  if(['done','closed'].includes(step))pastJobs=[pastOrder(previous),...pastJobs].slice(0,20)
  if(work){for(const key of ['declining','withdrawn','withdrawing','quoteDraft','jobsTab','quoteMode','declineIndex'])delete work[key]}
  return {pastJobs,step:'draft',from:'Mill Lane',to:'Lake Road',weight:90,fee:700,log:['New booking'],tries:0,
-  guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil,work}
+  guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,supportCases,driverDraft,checklist,submittedTruck,personalDone,vehicleDone,fileIndex,documentUntil,work}
 }
 ;(()=>{
 const root=document.createElement('div')
@@ -6617,6 +7330,17 @@ if(!currentApproval(s)){
 }
 const clean=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 // A second view may have accepted a quote while this one was editing.
+function shareGuided(){
+ office.guided=s;office.saveGuided=persist
+ if(s.orderRef)office.sequence=Math.max(office.sequence,Number(s.orderRef.slice(1))||0)
+ if(s.ledger&&!staffCash.includes(s.ledger)){
+  const old=staffCash.findIndex(x=>x.id===s.ledger.id)
+  if(old>=0)staffCash[old]=s.ledger
+  else staffCash.push(s.ledger)
+  if(!getJob(s.ledger.id))dispatchJobs.push({id:s.ledger.id,driver:Math.max(0,office.drivers.findIndex(x=>x.id===demoCarriers[s.carrier]?.plate)),customer:0,tab:'Past',state:'Delivered',route:0,stops:workLabel(s),fare:s.fee,events:['Delivery verified']})
+ }
+}
+shareGuided()
 function persist(){
  try{
   const saved=localStorage.getItem(key)
@@ -6631,6 +7355,7 @@ function persist(){
    renderFlow()
    return false
   }
+  shareGuided()
   const next=JSON.stringify(s)
   localStorage.setItem(key,next)
   lastSaved=next
@@ -6656,9 +7381,14 @@ function visit(next,r=role){
  if(next==='inbox')next='S12'
  if(next==='help')next='S21'
  if(next==='orders')next='C27'
+ rememberEntry(s,next,screen)
  role=r;screen=next;reveal=reset=false;renderFlow()
 }
 function renderFlow(){
+ if(matchExpired(s)&&!reset&&['booking','D22','D23','D24','D26','D27'].includes(screen)){
+  s.step='closed';s.log.unshift('Request expired · Matching window ended');screen='booking'
+  if(!persist())return
+ }
  if(s.guided&&reviewedDriver(s)&&!currentApproval(s)&&(s.online||s.published)){
   s.online=s.published=false;persist()
  }
@@ -6754,7 +7484,7 @@ function renderFlow(){
     act('Cancel request','cancel','Requested cancellation','cancelRequest')
    }
    else{
-    const respond=fee=>{if(s.guided&&primary==='mini'&&!eligibleForPickup(s))return visit('driver');s.fee=fee;s.quotedAt=Date.now();s.offers=driverOffers(s,fee,s.quotedAt);go('offer',carrier.name+' quoted ₹'+fee+(open?matches.slice(1).map(id=>' · '+demoCarriers[id].name+' also quoted ₹'+estimate(id)).join(''):''))}
+    const respond=fee=>{if(matchExpired(s))return renderFlow();if(s.guided&&primary==='mini'&&!eligibleForPickup(s))return visit('driver');s.fee=fee;s.quotedAt=Date.now();s.offers=driverOffers(s,fee,s.quotedAt);go('offer',carrier.name+' quoted ₹'+fee+(open?matches.slice(1).map(id=>' · '+demoCarriers[id].name+' also quoted ₹'+estimate(id)).join(''):''))}
     buttons=button((open?'Send quote · ₹':'Accept at ₹')+amount,()=>respond(amount),'primary')
     buttons+=button('Offer ₹'+(amount+50)+' for extra distance',()=>respond(amount+50))
     act('Decline request','closed','Declined job')
@@ -6868,9 +7598,10 @@ function renderFlow(){
  const vehicle=s.mode?(s.carrier?carrier.name+' · '+carrier.vehicle:'Open load'):'Covered truck'
  root.innerHTML='<header>'+(s.guided?button('‹ Home',()=>visit(c?'home':'driver')):button('‹ Gallery',()=>{location.hash=''}))+'<div class="group">'+tabs+'</div>'+button('Reset',()=>{reset=true;renderFlow()})+'</header>'+
  '<div class="panel"><div class="badge">Demo · '+phase+'</div><h1 tabindex="-1">'+title+'</h1><p>'+hint+'</p>'+
- (reset?'':'<div class="ticket">'+vehicleArt(carrier.type)+'<div><b>'+vehicle+'</b>'+(stage==='draft'?'Up to 750 kg':clean(cargo))+'</div></div>')+
+ (reset?'':'<div class="ticket">'+(stage==='request'&&c?div('searchPulse',vehicleArt(carrier.type)):vehicleArt(carrier.type))+'<div><b>'+vehicle+'</b>'+(stage==='draft'?'Up to 750 kg':clean(cargo))+'</div></div>')+
  '<div>'+route+'</div>'+body+'<div role="alert"></div>'+buttons+'</div><aside><h2>Booking history</h2><p>Sample data · '+(memory?'Session only':'Saved in this browser')+'</p><ol>'+s.log.map(x=>'<li>'+clean(x)+'</li>').join('')+'</ol></aside>'
  window.scrollTo(0,0)
+ presentPhone(root)
  root.querySelector('h1').focus({preventScroll:true})
 }
 root.addEventListener('input',e=>{
@@ -6892,6 +7623,7 @@ function sync(){
 }
 // A tab left open past midnight must stop advertising new work.
 setInterval(()=>{
+ if(!root.hidden&&matchExpired(s)&&screen==='booking')renderFlow()
  if(!root.hidden&&s.guided&&reviewedDriver(s)&&!currentApproval(s)&&(s.online||s.published))renderFlow()
 },30000)
 window.addEventListener('hashchange',sync)
