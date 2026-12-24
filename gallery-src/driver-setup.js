@@ -71,12 +71,14 @@ function bindSetup(form,s,visit,persist,submit){
  const f=form.elements
  const error=form.querySelector('[role=alert]')
  const fail=(msg,field)=>{
+  field?.setAttribute('aria-invalid','true')
   error.textContent=msg;error.hidden=false
   field?.focus();error.scrollIntoView({block:'nearest'})
  }
  const next=()=>!s.personalDone?'D02':!s.vehicleDone?'D03':s.docs?.filter(Boolean).length===4?'D07':'D04'
  const back={D02:'D01',D03:'D02',D04:s.application==='fix'?'D01':'D03',D05:'D04',D06:'D05',D07:'D04'}
  form.oninput=()=>{
+  form.querySelectorAll('[aria-invalid]').forEach(input=>input.removeAttribute('aria-invalid'))
   error.hidden=true
   const draft=s.driverDraft??={}
   for(const el of form.querySelectorAll('input'))draft[el.name]=el.type==='checkbox'?el.checked:el.value
@@ -111,7 +113,7 @@ function bindSetup(form,s,visit,persist,submit){
    if(!s.personalDone)return visit('D02')
    if(f.plate.value.trim().toUpperCase()!=='DEMO 17')return fail('Use the sample registration DEMO 17.',f.plate)
    for(const [key,max] of Object.entries({payload:750,lengthCm:210,widthCm:145,heightCm:150})){
-    if(!/^[1-9]\d*$/.test(f[key].value)||Number(f[key].value)>max)return fail('Enter a whole number from 1 to '+max+'.',f[key])
+    if(!/^[1-9]\d*$/.test(f[key].value)||Number(f[key].value)>max)return fail(({payload:'Payload',lengthCm:'Length',widthCm:'Width',heightCm:'Height'})[key]+' must be a whole number from 1 to '+max+(key==='payload'?' kg.':' cm.'),f[key])
    }
    form.oninput()
    s.driverDraft.plate='DEMO 17';s.vehicleDone=true
@@ -131,5 +133,5 @@ function bindSetup(form,s,visit,persist,submit){
 }
 
 function connectDriverSetup(form){
- bindSetup(form,galleryDriver,to=>inspect(to,form.dataset.stage),()=>{},()=>inspect('D08','D07'))
+ bindSetup(form,galleryDriver,to=>inspect(to,form.dataset.stage),()=>{},gallerySubmission)
 }

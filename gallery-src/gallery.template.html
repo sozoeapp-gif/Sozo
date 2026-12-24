@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Sozo · Screen gallery</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#101112;--green:#173553;--muted:#50565b;--mist:#f2f3f4;--line:#dfe3e4;--mint:#e6effa;--gold:#ffca52;--back:#eff1f3;--night:url("__NIGHT__");--day:url("__DAY__")}
+:root{--ink:#101112;--green:#173553;--muted:#50565b;--mist:#f2f3f4;--line:#dfe3e4;--mint:#e6effa;--gold:#ffca52;--back:#eff1f3;--admin:url("__ADMIN__");--night:url("__NIGHT__");--day:url("__DAY__")}
 body{margin:0;background:var(--back);font:15px/1.45 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 button,select,input{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button,select{font-size:14px;font-weight:600;border-radius:10px;padding:9px 13px;white-space:nowrap}
@@ -75,6 +75,8 @@ dialog::backdrop{background:#15232866}
 }
 #mobile{display:none}
 body:has(dialog[open]){overflow:hidden}
+html:has(#viewer[open]){overflow:hidden;overscroll-behavior:none}
+@media(max-width:760px){body:has(#viewer[open] [data-work-page="S06"]){height:100dvh;overflow:clip}#viewer[open]:has([data-work-page="S06"]){overflow:hidden}}
 @media(max-width:1050px){.brand span,.optional{display:none}.bar,.controls{gap:6px}.bar{padding:10px 16px}.bar button,.bar select{padding:8px 10px}}
 @media(max-width:760px){
 #scale,#preset,.heading,.brand span,#jump span{display:none}
@@ -413,15 +415,13 @@ const preview=screenView(id,v,role)
 if(preview)return preview
 switch(id){
 case 'S01':return app(div('pad stack scroller',logo+div('grow','')+div('',title(role==='driver'?'Drive with Sozo':v?'Move your goods':'Send a load')+jump('S02','Get started'+icon('arrow'),'action light'))),'welcome'+(v?' day':''))
-case 'C19':return app(div('detail',map(v?'stale':'track')+sheet(title(v?'Location paused':'On the way')+row('time',v?'Last update at 10:42':'12 min remaining',v?tag('Stale','amber'):small('Updated 10:42'))+timeline+row('user',h('Imran')+small(truck),div('call',icon('phone')))+div('green','Get help'))),'mapview tracking')
-case 'C22':return page('Pay ₹700',div('flex selected',div('grow',h('J017')+small(routeLine))+van())+h('Payment method')+choice(icon('cash')+div('grow','Cash'),true)+choice(icon('card')+div('grow','UPI'))+div('notice',icon('user')+'Pay the driver directly')+small('Confirm the payment after you’ve paid Imran.'),'Continue',false,'pay')
-case 'D08':return page('Application in review',art(true)+tag('Under review','amber')+h('Documents submitted')+small('We’ll notify you when the review is complete.')+row('doc','View application')+row('user','Get help'))
-case 'D09':return page('One file needs a fix',art(true)+h('Vehicle registration')+'<p>The plate number is blurred. Upload a clearer photo.</p>'+row('doc','Replace file')+small('Your other three documents are approved.'),'Resubmit',true)
-case 'D10':return page('You’re approved',div('photo driver','')+tag('Verified')+h('Welcome, Imran')+row('truck',truck,'')+small('You can go online when you’re ready to take jobs.'),'Open Work')
-case 'D22':return app(dockHead()+content(title('Find jobs')+row('filter','All routes')+[0,1].map(i=>div('panel stack',pair(h(i?'North Gate → Depot':routeLine),icon('right'))+small(i?'4 boxes · 55 kg':'6 boxes · 90 kg')+(i?'No helpers needed':'1 helper at each end')+small(i?'Today · 13:30':'Pickup now · Covered body')+(i?'':cta('View load')))).join(''))+tabs(true,'Work'))
-case 'D24':return page('Your quote',div('panel',route)+small(job+' · 1 helper at each end')+['Vehicle','Loading','Unloading','Arrival'].map((x,i)=>pair(x,field(['₹450','₹150','₹100','8 min'][i]))).join('')+rule+pair(h('Total'),price('700'))+small('Valid for 10 min · 15 min free waiting'),'Send quote')
-case 'D31':return page('Check the load',div('panel',h('Mill Lane · Blue gate')+small('J017 · '+job))+h('Before pickup')+row('ok','Load matches','')+small('1 helper at each end')+h('Pickup code')+field('Enter code')+small('Ask the sender for the code at handover.')+div('green','Report mismatch'),'Confirm pickup',true)
-case 'D38':return app(dockHead()+content(title('Earnings')+div('options','<b>Today</b><b>Week</b>')+div('totals',div('','<b>Confirmed</b>'+div('number','₹'+(v?'0':'1,450')))+div('','<b>Outstanding</b>'+div('number','₹'+(v?'0':'700'))))+h('Today’s trips')+(v?art()+h('No receipts yet')+small('Your collections will appear here.'):[['J017',routeLine,'700'],['J016','Depot → Old Town','850'],['J015','North Gate → Mill Lane','600']].map(([n,r,a],i)=>div('tripRow',van()+div('grow',h(n)+small(r))+div('',price(a)+'<br>'+tag(i?'Paid':'Pending',i?'':'amber')))).join('')))+tabs(true,'Earnings'))
+
+
+
+
+
+
+
 }}
 
 const records={
@@ -458,6 +458,25 @@ function fitPhone(){
 }
 new ResizeObserver(fitPhone).observe($('#review'))
 window.addEventListener('resize',fitPhone)
+// Scroll just the form when a phone keyboard reduces the visible area.
+let focusedFrame
+function revealPhoneField(){
+ if(!phone.matches||!window.requestAnimationFrame)return
+ window.cancelAnimationFrame?.(focusedFrame)
+ focusedFrame=requestAnimationFrame(()=>{
+  const input=document.activeElement
+  if(!phone.matches||!input?.matches('input:not([type=checkbox]):not([type=radio]),textarea'))return
+  const parent=input.closest('.scroller')
+  if(!parent)return
+  const b=input.getBoundingClientRect(),bounds=parent.getBoundingClientRect()
+  const viewport=window.visualViewport,top=Math.max(bounds.top,viewport?.offsetTop||0)
+  const bottom=Math.min(bounds.bottom,viewport?viewport.offsetTop+viewport.height:innerHeight)
+  if(bottom>top&&(b.top<top+4||b.bottom>bottom-4))parent.scrollTop+=(b.top+b.bottom-top-bottom)/2
+ })
+}
+window.addEventListener('resize',revealPhoneField)
+window.visualViewport?.addEventListener('resize',revealPhoneField)
+document.addEventListener('focusin',revealPhoneField)
 function changePhone(key){
  preset=readDevice(key)
  try{localStorage.setItem('sozo.device',preset)}catch{}
@@ -522,7 +541,16 @@ document.querySelectorAll('main article,main section').forEach(e=>e.classList.to
 }
 let signInTimer
 function inspect(id,origin){
+ if(id!=='S23')office.previewCase=false
  clearTimeout(signInTimer)
+ if(id==='S14')refreshCarrierCard('S14')
+ if(workPages.includes(id)){
+  const device=$('#frame-'+id+' .device')
+  if(device){
+   device.innerHTML=workView(id,previewDriver,states[id],role==='admin'?'Admin':role==='driver'?'Driver':'Customer')
+   connectWork(device.querySelector('.workPage'))
+  }
+ }
  if(driverStages.includes(id)){
   galleryDriver.profiles={Driver:galleryProfiles.driver}
   const device=$('#frame-'+id+' .device')
@@ -536,7 +564,7 @@ function inspect(id,origin){
   signInTimer=setTimeout(()=>{
    if(active==='S04'&&role===intended&&!states.S04&&location.hash!=='#flow')
     inspect(galleryProfiles[role]?destination('S05',role):'S05','S04')
-  },850)
+  },googleDelay)
  }
  if(id==='C14')refreshCarrierCard('C14')
  if(origin==='C14'&&id==='C15'){
@@ -700,7 +728,7 @@ active=id;states[id]=!states[id]
 if(id==='C10')closedListingId=states.C10?galleryListing():null
 if(id==='C14')reviewedQuote=null
 $('#frame-'+id).outerHTML=card(id);mobileNav();save()
-if(id==='C05'||id==='C08')connectBookingGallery($('#frame-'+id))
+if(workPages.includes(id)||id==='C05'||id==='C08')connectBookingGallery($('#frame-'+id))
 if(id==='C08')syncListing()
 if(id==='C16'){refreshCarrierCard('C15');$('#frame-C13').outerHTML=card('C13')}
 if(viewer.open)show()
@@ -762,6 +790,14 @@ if(!b){
  }
  if(e.target.closest('.tile')&&!phone.matches&&a)enter(a.dataset.id);return}
 let d=b.dataset
+if(b.matches('.toPage,.nextFrame')&&workPages.includes(id)){
+ const form=(viewer.open?$('#stage'):a).querySelector('.workPage')
+ if(id==='S08')return form?.querySelector('.google,[data-work=S04],[data-work=verify],[data-work=retrySignIn]')?.click()
+ const submit=form?.querySelector('.foot [type=submit],.accessTask [type=submit]')
+ if(submit){if(!submit.disabled)form.requestSubmit(submit)}
+ else if(!/^A/.test(id)&&b.dataset.link)inspect(b.dataset.link,id)
+ return
+}
 if(b.matches('.toPage,.nextFrame')&&driverStages.includes(id)){
  const form=(viewer.open?$('#stage'):a).querySelector('.driverSetup')
  if(!form.querySelector('.foot button').disabled)form.requestSubmit()

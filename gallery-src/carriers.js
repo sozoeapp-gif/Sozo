@@ -8,11 +8,12 @@ function matchingListings(s){
  const types=compatibleVehicles(s,s)
  return Object.keys(demoCarriers).filter(id=>{
   const v=demoCarriers[id]
+  if(id==='mini'&&s.work?.listing&&!s.requestListing&&!listedRouteMatches(s))return false
   return types.includes(v.type)&&(!s.bodyType||!v.body||s.bodyType===v.body)
  })
 }
 function gallerySearch(){
- return {...galleryLoad,...galleryVehicle,from:galleryPickup.point?.name||'Mill Lane',
+ return {...galleryLoad,...galleryVehicle,work:previewDriver.work,published:previewDriver.published,from:galleryPickup.point?.name||'Mill Lane',
   to:galleryDelivery.to,slot:galleryTiming.slot}
 }
 function carrierResults(s,view,empty=false){
@@ -218,14 +219,14 @@ function galleryPost(){
  return {...gallerySearch(),loadDraft:states.C11||states.C05}
 }
 function carrierDetail(s,id,closed,button=jump){
- const v=demoCarriers[id],{loading,unloading,total,cargo}=requestDetails(s)
+ const v=demoCarriers[id],{total,cargo}=requestDetails(s),{base,loading,unloading}=carrierRates(s,id)
  const available=v&&!closed&&matchingListings(s).includes(id)
  const head=div('head flex',button('C08',icon('back'),'backBtn','Back'))
  const routeMap=s.from==='Mill Lane'&&s.to==='Lake Road'?div('miniMap',map('route')):''
- const summary=v?div('listingDriver',vehicleArt(v.type)+split(v.name,listingBody(s,id)+' · '+vehicleTypes[v.type].kg+' kg')+tag('Verified')):''
+ const summary=v?div('listingDriver',vehicleArt(v.type)+split(v.name,listingBody(s,id)+' · '+(id==='mini'&&s.work?.listing?s.work.listing.payload:vehicleTypes[v.type].kg)+' kg')+tag('Verified')):''
  const details=available?
   div('panel stack',routeMap+listingRoute(s)+rule+split(s.slot?pickupLabel(s.slot):v.minutes+' min to pickup',cargo))+
-  lines(['Transport',price(v.base)],[loading?'Loading · 1 helper':'Loading',loading?price(loading):'No helper'],[unloading?'Unloading · 1 helper':'Unloading',unloading?price(unloading):'No helper'])+
+  lines(['Transport',price(base)],[loading?'Loading · 1 helper':'Loading',loading?price(loading):'No helper'],[unloading?'Unloading · 1 helper':'Unloading',unloading?price(unloading):'No helper'])+
   cashTotal('Estimated total',total(id))+small('The driver must confirm the request. No payment now.'):
   small(v?'This listing is closed. Return to your search to choose another carrier.':'Try another vehicle or change your filters.')
  return app(head+div('scroller pad stack task listingDetail',title(available?v.vehicle:v?'Listing closed':'No matching carriers')+summary+details)+

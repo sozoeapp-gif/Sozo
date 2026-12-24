@@ -1,49 +1,82 @@
-// Compact admin review layouts. These sample records never mutate the demo.
-function adminView(id,v){
- const hub=(to,label,note,i='doc')=>place(to,i,label,note)
- const group=(...items)=>div('tools',items.join(''))
- const ticket=()=>pair(h('Booking J017'),tag('In transit'))+route
- const vehicle=()=>carInfo('Imran Raza','DEMO 17 · Mini truck')
- const file=(name,status)=>jump('A09',icon('doc')+split(name)+tag(status,status==='Review'?'amber':'')+icon('right'),'tool')
- const stream=(...items)=>div('stream',items.map(([time,name])=>div('event',small(time)+split(name))).join(''))
- const report=lines(['Sender reported','₹700'],['Driver reported','₹600'],['Difference','₹100'])
- const scope=(body,cta='',to=nextPage[id],heading=names[id])=>app(div('head pair',id==='A01'?logo:jump('back',icon('back'),'backBtn','Back'))+div('adminTop',jump('A01','Operations','plain')+jump('A02',icon('bell'),'inbox','Alerts'))+content(title(heading)+body)+(cta?div('foot',jump(to,cta,'action')):''),'staff')
- switch(id){
- case 'A01':return scope(small('Today · 10:42')+group(hub('A02','Alerts','2 need attention','bell'),hub('A07','Driver verification','4 waiting','shield'),hub('A17','Bookings','3 requests','box'),hub('A20','Live trips','6 moving','truck'),hub('A23','Payments','1 discrepancy','cash'),hub('A35','Support','2 open cases','help'),hub('A27','Configuration','Rules and permissions','gear')),'','','Operations')
- case 'A02':return scope(h('Needs attention')+group(hub('A22','Delivery on hold','J017 · Receiver unavailable','box'),hub('A25','Cash mismatch','J016 · ₹100 difference','cash'))+h('Earlier')+hub('A08','Application updated','Imran Raza · 09:20','user'))
- case 'A03':return scope(field(icon('search')+'Name or customer ID')+segments('All','Active','Restricted')+group(hub('A04','Aarif Khan','C104 · 1 active order','user'),hub('A04','Sara Mir','C103 · 3 completed','user'),hub('A04','Tariq Ali','C102 · No bookings','user')))
- case 'A04':return scope(avatar('AK')+h('Aarif Khan')+small('C104 · aarif@example.com')+lines(['Account',tag('Active')],['Completed','4'],['Open cases','1'])+hub('A18','J017 · In transit',routeLine,'box')+hub('A36','H04 · Damaged item','Under review','help'))
- case 'A05':return scope(field(icon('search')+'Driver or plate')+segments('All','Online','Offline')+group(hub('A06','Imran Raza','DEMO 17 · Online','truck'),hub('A06','Adil Shah','DEMO 22 · Offline','truck'),hub('A07','Pending applications','4 to review','shield')))
- case 'A06':return scope(vehicle()+tag('Approved')+lines(['Status','Online'],['Capacity','750 kg'],['In transit','J017'])+hub('A08','Application','Version 2')+hub('A11','Review history','2 submissions','time')+hub('A26','Earnings','Today','cash'))
- case 'A07':return scope(segments('Waiting','Returned','Done')+(v?emptyState('All caught up','No files are waiting for review.','A01','Operations'):group(...['Imran Raza','Adil Shah','Hina Ali','Yasir Mir'].map((n,i)=>hub('A08',n,(i?'New application':'Resubmitted')+' · DEMO '+(17+i),'user')))))
- case 'A08':return scope(vehicle()+small('Revision 2 · 1 file left to review')+group(file('Licence','Checked'),file('Registration','Review'),file('Insurance','Checked'),file('Vehicle photo','Checked'))+hub('A11','History','Last review at 09:20','time'),'Inspect registration')
- case 'A09':return scope(div('documentPreview',art(true)+h('Registration · DEMO 17'))+lines(['Driver','Imran Raza'],['Plate matches','Yes'],['Legible','Yes'] )+hub('A10','Request a correction','Specify the affected document'),'Accept this file','A10')
- case 'A10':return scope(vehicle()+hint('shield','4 documents checked')+choice('Approve driver',true)+choice('Request correction')+choice('Reject application')+small('Approval allows the driver to go online.'),'Confirm decision')
- case 'A11':return scope(vehicle()+stream(['10:12','Approved by reviewer'],['10:08','Registration checked'],['09:58','New registration received'],['09:20','Clearer image requested'],['09:00','Application submitted']),'View registration')
- case 'A12':return scope(segments('Listings','Loads')+field(icon('search')+'Route or listing ID')+group(hub('A13','Mill Lane → Lake Road','L017 · Mini truck · ₹700','truck'),hub('A13','North Gate → Depot','L018 · Pickup · ₹920','truck')))
- case 'A13':return scope(tag('Published')+vehicle()+route+lines(['Payload','750 kg'],['Departure','10:00–14:00'],['Price','₹700'] )+hub('A18','J017 · Confirmed','View booking','box'),'Review visibility')
- case 'A14':return scope(h('L017 · '+routeLine)+choice('Pause listing',true)+choice('Remove listing')+labeled('Reason','Capacity needs verification')+hint('shield','Confirmed jobs will be preserved.'),'Confirm change')
- case 'A15':return scope(segments('List','Map')+group(hub('A16',routeLine,'2 listings · 1 active job','route'),hub('A16','North Gate → Depot','1 listing · No active jobs','route')))
- case 'A16':return scope(div('miniMap',map('track'))+route+hub('A13','L017 · Mini truck','Today · 10:00–14:00','truck')+hub('A18','J017 · In transit','Imran Raza','box'))
- case 'A17':return scope(segments('Pending','Active','Past')+field(icon('search')+'Booking ID')+group(hub('A18','J018 · Waiting for driver',routeLine,'box'),hub('A18','J019 · Offer sent','North Gate → Depot','box'),hub('A18','J020 · Reassignment','Depot → Old Town','box')),'Assisted booking','C02')
- case 'A18':return scope(ticket()+vehicle()+lines(['Customer','Aarif Khan'],['Agreed total','₹700'],['Payment','Due'] )+hub('A24','Payment record','Cash','cash')+hub('A22','Report exception','Goods already collected','help'),'View trip events')
- case 'A19':return scope(h('J020 · Before pickup')+small('Depot → Old Town')+labeled('Reason','Driver unavailable')+choice('Adil · Pickup · 14 min',true)+hint('shield','The previous assignment will lose access. The new driver must accept.'),'Send replacement request')
- case 'A20':return scope(div('miniMap',map(v?'stale':'track'))+pair(h('J017'),tag(v?'Last seen 10:42':'Moving',v?'amber':''))+vehicle()+route+small(v?'Location paused. Trip events remain available.':'Last update just now.'),'Trip events')
- case 'A21':return scope(ticket()+stream(['10:42','Pickup verified'],['10:31','Driver arrived'],['10:23','Imran assigned'],['10:22','Customer confirmed ₹700'])+hub('A24','Payment','₹700 due','cash'),'Review exception')
- case 'A22':return scope(h('J017 · Receiver unavailable')+tag('On hold','amber')+vehicle()+labeled('Evidence','Two contact attempts logged')+labeled('Next step','Retry handover at 11:45')+hint('shield','Goods remain with the driver.'),'Record next step')
- case 'A23':return scope(segments('All','Pending','Issues')+group(hub('A24','J017 · ₹700','Cash · Under review','cash'),hub('A24','J016 · ₹850','Cash · Confirmed','cash'),hub('A24','J015 · ₹600','Cash · Confirmed','cash'))+hub('A26','Driver earnings','Confirmed collections','earn'))
- case 'A24':return scope(pair(h('J017 · Cash'),tag('Disputed','amber'))+report+stream(['11:21','Driver reported ₹600'],['11:20','Sender reported ₹700'],['11:18','Delivery confirmed']),'Review difference')
- case 'A25':return scope(h('J017 · Cash')+report+labeled('Evidence','Both parties confirmed a recount.')+labeled('Confirmed amount','₹700')+small('Keep both reports and notify both parties.'),'Record resolution')
- case 'A26':return scope(vehicle()+small('Today · Cash received directly')+cashTotal('Confirmed','1,450')+lines(['J016','₹850'],['J015','₹600'],['Under review','₹700']),'Open ledger')
- case 'A27':return scope(group(...['A28','A29','A30','A31','A32','A33','A34'].map(x=>hub(x,names[x],'','gear'))))
- case 'A28':return scope(carInfo()+labeled('Vehicle type','Mini truck')+labeled('Weight limit','750 kg')+labeled('Dimensions','Centimetres')+labeled('Body type','Covered'),'Save vehicle type')
- case 'A29':return scope(h('Mini truck')+lines(['Driving licence','Required'],['Registration','Required'],['Insurance','Required'],['Vehicle photo','Required'])+hint('doc','4 pending applications use the current rules.'),'Publish for new applications')
- case 'A30':return scope(labeled('Offer validity','10 min')+labeled('Free waiting time','15 min')+labeled('Handover attempts','3')+small('Existing bookings keep their agreed terms.'),'Save new rules')
- case 'A31':return scope(row('cash','Direct cash',tag('On'))+row('card','Digital payments',tag('Off','neutral'))+small('Applies to new bookings only.'),'Save methods')
- case 'A32':return scope(labeled('Event','Driver assigned')+labeled('Channel','In-app')+labeled('Message','{driver} is on the way to {pickup}.')+h('Preview')+div('panel','Imran is on the way to Mill Lane.')+small('Preview only. No notification will be sent.'),'Save template')
- case 'A33':return scope(h('Document reviewer')+lines(['Review files','Allowed'],['Request corrections','Allowed'],['Reconcile payments','Blocked'],['Change permissions','Blocked'])+hint('shield','Changes are logged for audit.'),'Confirm permissions')
- case 'A34':return scope(field(icon('search')+'Record or reviewer')+stream(['11:34','Payment review opened · J017'],['10:12','Driver approved · DEMO 17'],['09:20','Correction requested · DEMO 17'],['08:40','Booking rules updated'])+small('Read-only event history.'))
- case 'A35':return scope(segments('Open','Closed')+group(hub('A36','H04 · Damaged carton','Booking J017 · Today','box'),hub('A25','H03 · Missing cash','Booking J016 · Yesterday','cash')))
- case 'A36':return scope(pair(h('H04'),tag('Under review'))+h('Damaged carton')+small('Aarif Khan · Booking J017')+div('panel','One carton was dented at delivery.')+hub('A21','View trip events','J017','time')+labeled('Reply','Please attach a photo of the damaged box.'),'Request more information')
+// Configuration versions live only in the gallery session. Existing records retain their terms.
+const configPages=['A27','A28','A29','A30','A31','A32','A33']
+const configValues={
+ A28:{vehicle:'Mini truck',payload:'750',lengthCm:'220',widthCm:'145',body:'covered',archive:false},
+ A29:{photo:true,expiry:true},
+ A30:{validity:'10',timeout:'5',waiting:'15',attempts:'3'},
+ A31:{cash:true,upi:true},
+ A32:{event:'assigned',message:'{driver} is on the way. View {booking}.'},
+ A33:{review:true,corrections:true}
+}
+const configVersions={},configChoices={body:{covered:'Covered',open:'Open'},event:{assigned:'Driver assigned',arrival:'Driver arrived'}}
+const configLabels={A28:'vehicle type',A29:'checklist',A30:'booking rules',A31:'methods',A32:'template',A33:'permissions'}
+function configView(id){
+ const v=configValues[id],version=configVersions[id]||1
+ if(id==='A27')return staffPage(id,small('Local demo · Configuration')+adminFilters(['Administrator','Reviewer'],office.roleView||'Administrator')+
+  (office.roleView==='Reviewer'?hint('shield','Reviewers cannot change configuration.')+officeRow('A07','Driver verification','','shield'):
+  officeGroup(...configPages.slice(1).map(key=>officeRow(key,names[key],configVersions[key]?'Revision '+configVersions[key]:'Initial settings','gear')),officeRow('A34','Audit log','','time'))))
+ if(office.roleView==='Reviewer')return staffPage(id,hint('shield','Administrator access required.')+officeRow('A27','Back to configuration'))
+ const field=(key,label,number=false)=>workField(key,label,v[key],number?'inputmode="numeric" maxlength="5"':'maxlength="50"')
+ const toggle=(key,label)=>preferenceSwitch(key,label,v[key])
+ const preview=h('Preview')+div('panel caseNote','<span data-config-preview></span>')
+ let body=''
+ if(id==='A28')body=field('vehicle','Vehicle type')+field('payload','Payload (kg)',true)+field('lengthCm','Bed length (cm)',true)+field('widthCm','Bed width (cm)',true)+workPick('body','Body type')+toggle('archive','Archive type')+preview
+ if(id==='A29')body=h(bookingText(configValues.A28.vehicle))+lines(['Driving licence','Required'],['Registration','Required'],['Insurance','Required'])+
+  toggle('photo','Vehicle photo')+toggle('expiry','Check expiry')+preview+hint('shield',reviewList(previewDriver).filter(r=>r.application==='pending').length+' pending applications keep their original checklist.')
+ if(id==='A30')body=field('validity','Offer validity (min)',true)+field('timeout','Matching timeout (min)',true)+field('waiting','Free waiting (min)',true)+field('attempts','Handover attempts',true)+preview
+ if(id==='A31')body=officeGroup(toggle('cash','Cash'),toggle('upi','Direct UPI'))+lines(['Online checkout','Not configured'])+preview
+ if(id==='A32')body=workPick('event','Event')+small('In-app · Use {driver} and {booking} only. Leave out addresses and codes.')+
+  '<label class="labeled">'+small('Message')+'<textarea class="field" maxlength="160" name="message" placeholder="Write the notification">'+bookingText(v.message)+'</textarea></label>'+preview+small('Demo only. No message will be sent.')
+ if(id==='A33')body=h('Document reviewer')+small('1 sample account')+officeGroup(toggle('review','Review files'),toggle('corrections','Request corrections'))+
+  lines(['Payments','Blocked'],['Permissions','Blocked'],['Last admin','Protected'])+preview
+ return staffPage(id,small('Revision '+version+' · Existing records stay unchanged')+body+
+  '<div class="panel stack" data-config-review hidden></div>'+workBtn('back','Cancel','plain'),'Review changes')
+}
+function bindConfig(form,go,fail){
+ const id=form.dataset.workPage,fields=form.elements,v=configValues[id]
+ if(id==='A27'||office.roleView==='Reviewer')return bindAdminActions(form,go,id==='A27'?'A01':'A27',op=>{office.roleView=op;go(id)})
+ const revision=configVersions[id]||1,review=form.querySelector('[data-config-review]'),button=form.querySelector('[type=submit]')
+ const draft=()=>Object.fromEntries(Object.keys(v).map(k=>[k,fields[k].type==='checkbox'?fields[k].checked:fields[k].value.trim()]))
+ const describe=d=>{
+  switch(id){
+   case 'A28':return d.vehicle+' · '+d.payload+' kg · '+d.lengthCm+' × '+d.widthCm+' cm · '+configChoices.body[d.body]+(d.archive?' · Archived for new listings':' · Available to new listings')
+   case 'A29':return (d.photo?'4 required files':'3 required files')+(d.expiry?' · Check expiry':' · No expiry check')
+   case 'A30':return 'Match for '+d.timeout+' min · Offers expire after '+d.validity+' min · '+d.waiting+' min free · '+d.attempts+' attempts'
+   case 'A31':return [d.cash?'Cash':'',d.upi?'Direct UPI':''].filter(Boolean).join(' or ')||'No methods available'
+   case 'A32':return configChoices.event[d.event]+' · '+d.message.replaceAll('{driver}','Imran').replaceAll('{booking}','J017')
+   case 'A33':return (d.review?'Can review':'Cannot review')+(d.corrections?' · Can request corrections':' · Cannot request corrections')
+  }
  }
+ let pending=null
+ function sync(){
+  pending=null;review.hidden=true;button.textContent='Review changes'
+  form.querySelector('[data-config-preview]').textContent=describe(draft())
+  for(const box of form.querySelectorAll('[role=switch]'))box.closest('.pref').querySelector('.prefValue').textContent=box.checked?'On':'Off'
+  form.querySelector('[role=alert]').hidden=true
+ }
+ for(const key of Object.keys(v))if(configChoices[key]){
+  fields[key].value=v[key];bindPicker(fields[key],configChoices[key],sync)
+ }
+ form.oninput=sync
+ sync()
+ bindAdminActions(form,go,'A27',()=>{},()=>{
+  if(office.roleView==='Reviewer'||revision!==(configVersions[id]||1))return fail('Reopen the latest settings.')
+  const d=draft()
+  if([...form.querySelectorAll('[inputmode=numeric]')].some(x=>!/^\d+$/.test(x.value)||Number(x.value)<(x.name==='waiting'?0:1)))return fail('Use whole numbers in the units shown. Only free waiting may be zero.')
+  if(id==='A28'&&!d.vehicle)return fail('Enter a vehicle type.')
+  if(id==='A30'&&Number(d.timeout)>Number(d.validity))return fail('Matching cannot outlast the offer.')
+  if(id==='A31'&&!d.cash&&!d.upi)return fail('Keep at least one method available.')
+  if(id==='A32'&&(!d.message.includes('{driver}')||!d.message.includes('{booking}')||/[{}0-9]/.test(d.message.replace(/\{(driver|booking)\}/g,''))))return fail('Use {driver} and {booking}. Remove other placeholders and numbers.')
+  if(id==='A33'&&d.corrections&&!d.review)return fail('Review access is required to request corrections.')
+  if(JSON.stringify(v)===JSON.stringify(d))return fail('Change a setting before reviewing.')
+  if(pending!==JSON.stringify(d)){
+   pending=JSON.stringify(d)
+   review.textContent='Confirm revision '+(revision+1)+' · '+describe(d)
+   review.hidden=false;button.textContent='Confirm '+configLabels[id];review.scrollIntoView({block:'nearest'})
+   return
+  }
+  configValues[id]=d;configVersions[id]=revision+1
+  logOffice(id,'Revision '+(revision+1),describe(d),id)
+  go('A27')
+ })
 }

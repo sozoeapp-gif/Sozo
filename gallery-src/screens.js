@@ -657,6 +657,7 @@ function bindVehicle(form,load,initial,back,accept,editLoad,changed=()=>{}){
  update()
 }
 function connectBookingGallery(scope,focus=false){
+ for(const form of scope.querySelectorAll('.workPage'))connectWork(form)
  for(const form of scope.querySelectorAll('.driverSetup'))connectDriverSetup(form)
  connectCarrierGallery(scope)
  const editing=postEdit
@@ -675,9 +676,9 @@ function connectBookingGallery(scope,focus=false){
   if(editing)inspect(editing.origin)
   else inspect('C07','C06')
  },settings=>{Object.assign(galleryVehicle,settings);inspect('C05')})
- const timing=scope.querySelector('.timingScreen')
+ const timing=scope.querySelector('.timingScreen:not(.orderEditor)')
  if(timing)connectGalleryTiming(timing)
- const load=scope.querySelector('.loadScreen')
+ const load=scope.querySelector('.loadScreen:not(.orderEditor)')
  if(load){
   if(!states.C05){galleryLoad.review='';galleryLoad.flagged=false}
   else if(!galleryLoad.review)galleryLoad.review='weight'
@@ -719,58 +720,46 @@ function driverHome(go=jump,online=false,jobInfo=null,earnings='₹1,450 today')
  const work=div('sheet stack',titleRow+(jobLink||vehicle)+links)
  return app(dockHead(go,earnings)+div('detail',map('work')+work)+tabs(true,'Work',go),'mapview driverHome')
 }
-function accountView(d,go=jump,profileName){
- const profile=div('profile flex',avatar(d?'IR':'AK')+split(bookingText(profileName||sampleAccount(d).name),d?'imran@example.com':'aarif@example.com'))
+function accountView(d,go=jump,profileName,s=previewDriver){
+ const prefs=roleSettings(s,d?'Driver':'Customer')
+ const profile=div('profile flex',avatar(profileInitials(profileName||sampleAccount(d).name))+split(bookingText(profileName||sampleAccount(d).name),d?'imran@example.com':'aarif@example.com'))
  const item=(i,label,n,to)=>tool(i,label,n,to,go)
- return app(dockHead(go)+content(title('Account')+profile+div('tools',item('user','Edit profile','','S15')+(d?item('truck','Vehicle and documents','Mini truck · DEMO 17','D40'):'')+item('bell','Notifications','','S12')+item('gear','Settings','','S16')+item('help','Help and support','','S21')+item('back','Sign out','','S20')))+tabs(d,'Account',go),'account')
+ return app(dockHead(go)+content(title('Account')+profile+(prefs.saved?small('Profile saved'):'')+div('tools',item('user','Edit profile','','S15')+(d?item('truck','Vehicle and documents','Mini truck · DEMO 17','D40'):'')+item('bell','Notifications','','S12')+item('gear','Settings','','S16')+item('help','Help and support','','S21')+item('back','Sign out','','S20')))+tabs(d,'Account',go),'account')
 }
 function emptyState(name,copy,to,action){return div('empty stack',art()+h(name)+small(copy)+jump(to,action,'action'))}
-function summaryPage(i,empty){
- const [name,filters,first,second,tab]={
-  C27:['Orders',['Active','Upcoming','Past'],'In transit','Track delivery','C19'],
-  D28:['Jobs',['Active','Assigned','Past'],'In transit','Open job','D32'],
-  D16:['Listings',['Published','Drafts','Closed'],'Published','View requests','D20']
- }[i]
- const listing=i==='D16',customer=i==='C27'
- const contentBlock=empty?emptyState('No '+name.toLowerCase()+' yet',customer?(lastCancellation?'Request cancelled · '+lastCancellation:'Plan a delivery to get started.'):listing?'Choose a route to offer your truck.':'Find a load that fits your route.',customer?'C01':listing?'D17':'D22',customer?'Find a carrier':listing?'Create listing':'Find jobs'):
- div('orderBlock stack',pair(h(listing?'Mini truck':'J017'),tag(first))+
- (listing?carInfo('One request','Today · 10:00–14:00'):div('miniMap',map('track')))+route+rule+
- pair(listing?'750 kg · Covered':job,price('700'))+jump(tab,second,'action'))+
- (listing?place('D17','add','Create listing',''):customer?place('C28','doc','Order details','Imran · DEMO 17'):place('D22','search','Find jobs','See other loads'))
- return app(dockHead()+content(title(name)+segments(...filters)+contentBlock)+tabs(!customer,name),'overview')
-}
 function screenView(id,v,r){
+ if(workPages.includes(id))return workView(id,previewDriver,v,r==='admin'?'Admin':r==='driver'?'Driver':'Customer')
  if(driverStages.includes(id))return setupView(id,galleryDriver)
  if(id==='C15'||id==='C16')return galleryOfferScreen(id)
- const d=r==='driver',driverName=d?'Imran Raza':'Aarif Khan',email=d?'imran@example.com':'aarif@example.com'
+ const d=r==='driver'
  const page=(t,b,l,to=destination(id,r),cls)=>task(t,b,l,to,cls)
  const info=(label,body,action,to,mark)=>page(label,roundMark(mark)+body,action,to,'result')
  const mapPage=(name,mode,body,label)=>app(div('detail',map(mode)+sheet(title(name)+body+jump(destination(id,r),label,'action'))),'mapview')
- const inboxBooking=d?'D29':'C28'
- if(id.startsWith('A'))return adminView(id,v)
+
+
  switch(id){
  case 'C01':return customerHome(jump,v?{active:true,title:'On the way',route:routeLine,note:'12 min remaining',cta:'Track delivery'}:null,galleryTiming.slot?'Later':'Now')
- case 'D11':return driverHome(jump,v,v?{title:'New request',route:routeLine,fee:700}:null)
- case 'C27':case 'D16':case 'D28':return summaryPage(id,v)
+
+
  case 'S02':case 'S03':case 'S04':case 'S05':return signInView(id,d,v,galleryProfiles[r])
- case 'S06':return entryForm('Trouble signing in?',small('Check which Google account you used.')+jump('S07','Recover account','plain')+jump('S21','Get help','plain'),'Try another account','S03')
- case 'S07':return info('Recover account',h('Continue with Google')+small('Google handles account recovery. Return here when you’re ready to sign in.'),'Back to sign-in','S02','shield')
- case 'S08':return page('Sozo Admin',labeled('Staff email','review@example.com')+labeled('Password','••••••••••')+small('Invited staff only.'),'Sign in')
- case 'S09':return page('Verify your sign-in',roundMark('shield')+labeled('Authenticator code','6 digits')+small('Enter the code from your authenticator app.'),'Verify')
- case 'S10':return info('Access restricted',h('This account can’t open this page.')+small('Check your account or ask for help.'),r==='admin'?'Switch account':'Get help',undefined,'shield')
- case 'S11':return info('Sign in again',small('Your session expired. Sign in to continue.'),'Sign in',undefined,'time')
- case 'S12':return page('Notifications',h('Today')+div('tools',place('S13','bell',d?'New request':'Driver assigned','J017 · Just now')+place(d?'D25':'C15','doc',d?'Quote accepted':'New quote','Mill Lane → Lake Road · 9:25'))+h('Earlier')+place(d?'D39':'C25','cash','Payment confirmed','J016 · Yesterday'))
- case 'S13':return page(d?'New booking request':'Your driver is on the way',small('Today · 10:42')+carInfo()+h('Booking J017')+summaryBox(),d?'View request':'View booking')
+
+
+
+
+
+
+
+
  case 'S14':return accountView(d,jump,galleryProfiles[r])
- case 'S15':return page('Edit profile',avatar(d?'IR':'AK')+labeled('Full name',driverName)+labeled('Contact number','+91 ••••• ••123')+labeled('Google account',email)+small('Change your sign-in email in Google.'),'Save changes')
- case 'S16':return page('Settings',div('tools',place('S17','bell','Notifications','Bookings and payments')+place('S18','pin','Location and privacy','Location access and data')+place('S19','shield','Security','Signed-in devices'))+rule+small('Terms of service · Privacy policy'))
- case 'S17':return page('Notifications',h('Updates')+lines(['Booking updates',tag('On')],['Payment updates',tag('On')],['Product news',tag('Off','neutral')])+hint('bell','Notifications are allowed on this device.'),'Save preferences')
- case 'S18':return page('Location access',roundMark('pin')+h('While using Sozo')+small(d?'Share location during an active trip.':'Use your location to suggest a pickup. You can also enter an address manually.')+row('gear','Manage access')+rule+small('Your data')+row('user','Request account deletion'))
- case 'S19':return page('Security',hint('shield','Signed in with Google')+h('Devices')+row('user','This phone',tag('Current'))+row('time','Chrome · Yesterday','Sign out'))
- case 'S20':return page('Sign out?',small('You’ll need to sign in again to manage your bookings.')+jump('S14','Cancel','plain'),'Sign out')
- case 'S21':return page('Help',place(inboxBooking,'box','Booking J017',routeLine)+h('What do you need?')+div('tools',place('S22','truck','A delivery problem')+place(d?'D37':'C32','cash','Payments')+place('S06','user','Account access')+place('S23','doc','My support cases')),'Contact support')
- case 'S22':return page('Report a problem',h('J017 · '+routeLine)+labeled('Category','Damaged item')+labeled('What happened?','One carton was dented at delivery.')+row('add','Attach photo · Optional'),'Submit issue')
- case 'S23':return page('Case H04',tag('Under review','amber')+h('Booking J017')+small('Damaged carton at delivery')+rule+row('time','Review started'+small('Today · 11:40'),'')+row('ok','Report received'+small('Today · 11:32'),''),'Add information')
+
+
+
+
+
+
+
+
+
  case 'C02':return pickupSearch()
  case 'C03':return pickupMap()
  case 'C04':return deliveryScreen()
@@ -797,46 +786,32 @@ function screenView(id,v,r){
    place('C28','doc','Booking J017',bookingText(s.from+' → '+s.to)),'Pickup instructions')
  }
  return mapPage('Driver assigned','track',contacts(true)+pair(h('8 min to pickup'),price('700'))+place('C28','doc','Booking J017',routeLine),'Pickup instructions')
- case 'C18':return page('Pickup handover',contacts(true)+summaryBox()+h('Pickup code')+div('pinCode','3184')+hint('shield','Share only after checking the truck and loading all six boxes.')+place('S22','help','Report a problem'),'Track delivery')
- case 'C20':return page('At delivery',contacts(true)+h('Lake Road')+small('Opposite Hill Park · 6 boxes')+rule+h('Delivery code')+div('pinCode','6259')+small('Check every box before giving the driver this code.')+place('S22','help','Something is wrong'))
- case 'C21':return info('Delivered',h('6 boxes received')+small('Lake Road · Today at 11:18')+cashTotal('Still to pay'),'Pay ₹700')
- case 'C23':return page('Confirm payment',carInfo('Imran','Cash · J017')+amountList()+hint('cash','Only confirm after handing the driver ₹700.'),'I paid ₹700 in cash')
- case 'C24':return info(v?'Cash disputed':'Waiting for Imran',cashTotal('You reported')+small(v?'The driver has not received the full amount. Ask support to review it.':'The driver needs to confirm receipt. Don’t pay again.')+place('C32','help','Get payment help'),v?'Report issue':'',undefined,'time')
- case 'C25':return page('Booking receipt',pair(h('J017'),tag('Paid'))+small('Today · 11:20 · Cash')+summaryBox()+amountList()+pair('Balance',price('0')),'Rate delivery')
- case 'C26':return page('How was the delivery?',contacts(true)+div('stars',icon('star').repeat(5))+h('What went well?')+choice('Careful handling',true)+choice('On time')+labeled('Comment · Optional','All six boxes arrived safely.')+jump('C27','Skip','plain'),'Submit rating')
- case 'C28':return page('Order J017',tag('In transit')+contacts(true)+summaryBox()+lines(['Pickup','10:42'],['Arrival','11:18'],['Cash due','₹700'] )+place('S21','help','Get help'),'Track delivery')
- case 'C29':return page('Edit request',place('C02','route',routeLine)+place('C05','box',job)+place('C07','time','Pickup time',pickupLabel(galleryTiming.slot))+hint('time','Drivers will need to review your changes.'),'Save changes')
+
+
+
+
+
+
+
+
+
  case 'C30':return page('Cancel request?',(cancelFromWait?waitingSummary(sentReview||galleryReview()):summaryBox())+
   small('The driver hasn’t collected your load.')+
   cancellationReasons.map((reason,i)=>'<label class="flex offer '+(i?'choice':'selected')+'">'+reason+
    '<input type="radio" name="cancelReason" value="'+i+'" class="radio" '+(i?'':'checked')+'></label>').join('')+
   jump('C13','Keep request','plain'),'Confirm cancellation')
- case 'C31':return page('Book again',summaryBox()+carInfo()+small('Review the load and choose a new pickup time. Prices may change.')+place('C05','box','Edit load details'),'Choose a time')
- case 'C32':return page('Payment issue',cashTotal('Reported cash')+h('Booking J017')+labeled('Issue','Driver hasn’t confirmed')+labeled('Details','I paid the driver at Lake Road.')+row('add','Attach proof · Optional')+hint('shield','Don’t pay again while we review this.'),'Request review')
+
+
  case 'D10':if(v)return info('Not approved',h('Vehicle details don’t match')+small('Contact support before submitting another application.'),'Get help','S21','shield');break
- case 'D12':return page('My routes',div('miniMap',map('track'))+place('D14','route',routeLine,'Today · 10:00–14:00')+place('D14','route','North Gate → Depot','Tomorrow · 13:30')+place('D15','time','Manage availability'),'Add route')
- case 'D13':return page('Add route',labeled('Start','Mill Lane')+labeled('Destination','Lake Road')+labeled('Day','Today')+labeled('Departure window','10:00–14:00')+row('truck','Mini truck','DEMO 17'),'Preview route')
- case 'D14':return mapPage('Route preview','track',route+pair('Today','10:00–14:00')+place('D17','add','Create a listing'),'Save route')
- case 'D15':return page('Availability',h('Mill Lane → Lake Road')+labeled('Available from','10:00')+labeled('Available until','14:00')+h('Repeat')+choice('Weekdays',true)+choice('Just today')+small('Confirmed jobs keep their original times.'),'Save hours')
- case 'D17':return page('New listing',h('Choose route')+choice(routeLine,true)+choice('North Gate → Depot')+place('D13','add','Add route')+h('Vehicle')+carInfo('Mini truck','DEMO 17 · 750 kg'),'Set listing terms')
- case 'D18':return page('Listing terms',labeled('Departure','Today · 10:00–14:00')+labeled('Available payload','750 kg')+labeled('Vehicle price','₹450')+labeled('Loading · 1 helper','₹150')+labeled('Unloading · 1 helper','₹100')+cashTotal(),'Review listing')
- case 'D19':return page('Publish listing',carInfo()+div('panel stack',route+small('Today · 10:00–14:00'))+amountList()+small('Requests need your approval.'),'Publish listing')
- case 'D20':return page('Your listing',tag('Published')+carInfo()+route+cashTotal('Listed price')+place('D21','gear','Manage listing')+h('Requests')+place('D26','box',job,'Pickup now · 2 helpers'),'Review request')
- case 'D21':return page('Manage listing',route+place('D18','doc','Edit terms')+choice('Pause new requests',true)+choice('Close listing')+small('Confirmed bookings will continue.'),'Pause listing')
- case 'D22':if(v)return page('Find jobs',emptyState('No loads nearby','Change the route or check back later.','D12','View routes'));break
- case 'D23':return page('Load details',art()+summaryBox()+lines(['Largest box','60 × 40 × 35 cm'],['Pickup','Now'],['Body','Covered'],['Helpers','1 at each end'] )+hint('ok','Within your 750 kg limit.'),'Make an offer')
- case 'D25':return page('Offer sent',tag('Awaiting customer','amber')+summaryBox()+amountList()+small('You can start once the customer confirms the booking.')+place('D22','search','Find other jobs'))
- case 'D26':return page('New job request',tag('Pickup now','amber')+summaryBox()+carInfo()+lines(['Helpers','1 at each end'],['Payment','Cash'] )+cashTotal('Requested price'),'Review response')
- case 'D27':return page('Respond to request',summaryBox()+amountList()+place('D24','doc','Suggest another price')+jump('D20','Decline request','plain'),'Accept ₹700')
- case 'D29':return page('Job J017',tag('Assigned')+contacts()+summaryBox()+lines(['Pickup','Mill Lane · Blue gate'],['Helpers','1 at each end'],['Collect','₹700'] )+place('D35','help','Report a problem'),'Head to pickup')
- case 'D30':return mapPage('Pickup · Mill Lane','track',contacts()+row('pin','Blue gate','')+small('Confirm arrival when you reach the sender.'),'I’ve arrived')
- case 'D32':return mapPage('In transit','track',pair(h('Lake Road'),tag('12 min'))+small('Opposite Hill Park · 6 boxes')+place('D35','help','Report a delay'),'Arrived at delivery')
- case 'D33':return page('Verify delivery',h('Lake Road')+small('Opposite Hill Park · J017')+art()+row('ok','6 boxes unloaded','')+labeled('Receiver’s delivery code','Enter 4 digits')+place('D35','help','Receiver unavailable'),'Verify delivery')
- case 'D34':return info('Delivery verified',h('J017 · Lake Road')+small('All six boxes received at 11:18.')+cashTotal('Collect in cash'),'Record collection')
- case 'D35':return page('Delivery problem',summaryBox()+choice('Receiver unavailable',true)+choice('Goods damaged')+choice('Delay on route')+hint('shield','Stay with the load until support confirms what to do.'),'Contact support')
- case 'D36':return page('Cash collection',contacts()+amountList()+labeled('Amount received','₹700')+small('Only confirm the amount in your hand.')+place('S22','help','Report missing cash'),'Confirm ₹700 received')
- case 'D37':return info(v?'Amounts differ':'Cash confirmed',lines(['Sender reported','₹700'],['You reported',v?'₹600':'₹700'])+small(v?'The ₹100 difference needs review.':'This payment is included in earnings.'),v?'Get help':'View transaction',undefined,v?'help':'ok')
- case 'D39':return page('Transaction J017',tag('Confirmed')+small('Today · 11:20 · Cash')+summaryBox()+amountList()+place('S22','help','Report a payment issue'))
- case 'D40':return page('Vehicle documents',carInfo('Mini truck · DEMO 17')+row('list','Insurance',tag('Due soon','amber'))+row('doc','Registration',tag('Valid'))+row('card','Driving licence',tag('Valid'))+small('Submit a replacement before your insurance expires.'),'Update insurance')
+
+
+
+
+
+
+
+
+
+
  }
 }

@@ -1,8 +1,8 @@
 // The ten-minute response window is a prototype setting from the C15 brief.
 const quoteDuration=10*60*1000
 function makeQuote(s,id,start,amount,revision=1){
- const {loading,unloading,total}=requestDetails(s)
- const base=demoCarriers[id].base
+ const {total}=requestDetails(s)
+ const {base,loading,unloading}=carrierRates(s,id)
  const extra=amount-total(id)
  return {id,amount,revision,until:start+quoteDuration,base,loading,unloading,extra,
   amountPaise:amount*100,reason:extra?'Extra distance':'',body:listingBody(s,id),
@@ -55,6 +55,10 @@ function updateQuoteClocks(){
   const scope=clock.closest('.quoteCard,.app')
   if(scope.classList.contains('expiredQuote'))continue
   scope.classList.add('expiredQuote')
+  if(scope.dataset.workPage==='D25'){
+   for(const b of scope.querySelectorAll('[data-work="revise"],[data-work="withdraw"]'))b.disabled=true
+   continue
+  }
   for(const control of scope.querySelectorAll('.quoteSelect,.action'))control.disabled=true
  }
 }
@@ -67,7 +71,7 @@ function compareOffers(s,offers,choice,go,back,decline=''){
  const cards=offers.map(o=>{
   const v=demoCarriers[o.id],active=selected===o,enabled=quoteAvailable(o)
   const header=div('flex quoteDriver',vehicleArt(v.type)+split(v.name,v.vehicle+' · '+listingBody(s,o.id))+price(o.amount))
-  const arrival=s.slot?pickupLabel(s.slot):v.minutes+' min to pickup'
+  const arrival=s.slot?pickupLabel(s.slot):(o.minutes??v.minutes)+' min to pickup'
   const service=div('quoteService',small(icon('time')+arrival)+small(icon('user')+quoteHelp(s)))
   const select=go(o.id,header+service,'quoteSelect',!enabled)
    .replace('<button','<button aria-pressed="'+active+'"')
@@ -81,7 +85,7 @@ function compareOffers(s,offers,choice,go,back,decline=''){
 function offerDetail(s,o,back,decline,review){
  const v=demoCarriers[o.id]
  return app(div('head flex',back)+div('scroller pad stack task listingDetail',title(v.name+'’s offer')+
-  div('listingDriver',vehicleArt(v.type)+split(v.vehicle,s.slot?pickupLabel(s.slot):v.minutes+' min to pickup')+tag('Verified'))+
+  div('listingDriver',vehicleArt(v.type)+split(v.vehicle,s.slot?pickupLabel(s.slot):(o.minutes??v.minutes)+' min to pickup')+tag('Verified'))+
   div('panel stack',listingRoute(s)+rule+split(bookingText(requestDetails(s).cargo),quoteHelp(s)))+
   quoteClock(o)+quoteChange(o)+quotePrices(o)+cashTotal('Total',o.amount)+decline)+div('foot',review),'quotePage')
 }
@@ -90,7 +94,7 @@ function confirmOffer(s,o,back,decline,confirm){
  return app(div('head flex',back)+div('scroller pad stack task listingDetail',
   title(o.extra||o.previous?'Quote updated':'Confirm booking')+
   div('panel stack',listingRoute(s)+rule+split(bookingText(requestDetails(s).cargo),pickupLabel(s.slot)))+
-  div('listingDriver',vehicleArt(v.type)+split(v.name+' · '+v.vehicle,o.body+' · '+quoteHelp(s)))+
+  div('listingDriver',vehicleArt(v.type)+split(v.name+' · '+v.vehicle,o.body+' · '+quoteHelp(s)+(o.minutes&&!s.slot?' · '+o.minutes+' min':'')))+
   quoteClock(o)+quoteChange(o)+quotePrices(o)+cashTotal('Total',o.amount)+
   small('Sender pays cash at delivery. You can cancel before pickup handover.')+decline)+
   div('foot',confirm),'quotePage')

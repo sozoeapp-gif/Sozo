@@ -51,21 +51,24 @@ function run(state,test){
 }
 const draft={guided:true,step:'draft',from:'Mill Lane',to:'Lake Road',quantity:6,weight:90,fee:700,tries:0,log:[],application:'approved',revision:1,approvedRevision:1,docs:[true,true,true,true],online:true}
 function complete({tap,state,input,d},amount){
- tap('Continue as Driver','Arrived at pickup','Load does not fit','Resume after resolution')
+ tap('Continue as Driver','Head to pickup','Arrived at pickup',/Load does not fit/,'Contact support','Resume after resolution')
+ d.querySelector('.journey [name=checkedLoad]').click()
  for(let i=0;i<3;i++){input('#demo-code','1111');tap('Verify and start trip')}
  assert.equal(state().tries,3)
  tap('Simulate support reopening')
+ d.querySelector('.journey [name=checkedLoad]').click()
  input('#demo-code','3184')
  tap('Verify and start trip')
- assert(!d.querySelector('.lab').textContent.includes('Cancel booking'))
- tap('Arrived at delivery','Receiver unavailable','Resume after resolution')
+ assert(!d.querySelector('.journey').textContent.includes('Cancel booking'))
+ tap('Arrived at delivery',/Receiver unavailable/,'Contact support','Resume after resolution')
+ d.querySelector('.journey [name=checkedLoad]').click()
  input('#demo-code','6259')
  const pay='I paid ₹'+amount+' in cash'
- tap('Verify delivery','Continue as Customer',pay,'Continue as Driver','Report missing cash','Continue as Customer',pay,'Continue as Driver','Confirm ₹'+amount+' received')
+ tap('Verify delivery','Continue as Customer','Pay ₹'+amount,'Continue',pay,'Continue as Driver','Report missing cash','Continue as Customer','Reconfirm report',pay,'Continue as Driver','Confirm ₹'+amount+' received')
  assert.equal(state().step,'done')
  assert.equal(state().fee,amount)
  assert.equal(state().acceptedOffer.amountPaise,amount*100)
- assert(d.querySelector('.lab').textContent.includes('Balance₹0'))
+ assert(d.querySelector('.journey').textContent.includes('Balance₹0'))
  tap('New booking')
  assert.equal(state().step,'draft')
  assert(!state().acceptedOffer)
@@ -73,7 +76,9 @@ function complete({tap,state,input,d},amount){
 run(draft,app=>{
  const {tap,state}=app
  tap('Customer',/Find a carrier/i,'See carriers','View details','Request booking','Send request to Imran',
-  'Continue as Driver','Accept at ₹700','Revise quote to ₹750','Continue as Customer','Accept ₹750 and confirm')
+  'Continue as Driver','Review response','Accept at ₹700',/Revise quote/)
+ app.input('.journey [name=base]','500')
+ tap('Send revision','Continue as Customer','Accept ₹750 and confirm')
  assert.equal(state().acceptedOffer.amountPaise,75000)
  assert.equal(state().acceptedOffer.revision,2)
  assert.equal(state().step,'booked')
@@ -81,7 +86,7 @@ run(draft,app=>{
 })
 run(draft,app=>{
  const {tap,state}=app
- tap('Customer',/Post a load/i,'Review request','Request quotes','Continue as Driver','Send quote · ₹700',
+ tap('Customer',/Post a load/i,'Review request','Request quotes','Continue as Driver','View load','Make an offer','Send quote',
   'Continue as Customer','Cancel request','Keep booking',/Adil/,'View offer','Review booking','Confirm booking · ₹920')
  assert.equal(state().carrier,'pickup')
  assert.equal(state().step,'booked')
@@ -105,6 +110,18 @@ run({...draft,draftScreen:'timing'},({d,state})=>{
 })
 run(later,({d})=>assert(d.querySelector('.journey [value=later]').checked))
 console.log('Draft recovery passed.')
+for(const accepted of [true,false])run({...draft,step:'offer',mode:'open',offers:[{id:'mini',amount:700}]},({tap,input,state,w,d})=>{
+ tap('Customer','Orders','Order details',/Edit request/,/Load details/)
+ input('.journey [name=weight]','110')
+ tap('Continue')
+ if(accepted)w.localStorage.setItem(key,JSON.stringify({...state(),step:'booked',carrier:'mini'}))
+ tap('Save changes')
+ assert.equal(state().step,accepted?'booked':'request')
+ assert.equal(state().weight,accepted?90:110)
+ if(accepted)assert(d.querySelector('.journey [data-work-page=C28]'))
+ else assert.deepEqual(state().offers,[])
+})
+console.log('Order revisions and stale edits passed.')
 
 for(const step of ['request','booked','pickup']){
  run({...draft,guided:false,step},({tap,state,d})=>{
@@ -122,7 +139,9 @@ for(const step of ['request','booked','pickup']){
 console.log('Cancellation and keep checks passed.')
 
 const files=['Driving licence','Vehicle registration','Insurance','Vehicle photo']
-run({...draft,application:'draft',docs:[],revision:0,approvedRevision:null},({tap,state,d})=>{
+run({...draft,application:'draft',docs:[],revision:0,approvedRevision:null},({tap,state,d,input,w})=>{
+ const timer=w.setTimeout
+ w.setTimeout=(fn,ms,...args)=>ms===850?fn():timer(fn,ms,...args)
  tap('Driver','Continue setup','Continue')
  assert(d.querySelector('.driverSetup [role=alert]').textContent.includes('contact'))
  d.querySelector('.driverSetup [name=contact]').click()
@@ -135,16 +154,18 @@ run({...draft,application:'draft',docs:[],revision:0,approvedRevision:null},({ta
  tap('Continue')
  tap('Driving licenceAdd','Try unsupported file','Back')
  for(const file of files)tap(file+'Add','Use sample photo','Use this file')
- tap('Review application','Submit application','Review as admin')
+ tap('Review application','Submit application','Review as admin',/Continue with Google/,/Sozo Reviewer/,'Continue')
+ input('.journey [name=staffCode]','482613');tap('Verify')
  const disabled=()=>[...d.querySelectorAll('.journey button')].find(b=>b.textContent==='Approve driver').disabled
  assert(disabled())
- tap('Vehicle registrationReview','Request clearer image','Continue as Driver','Replace file')
+ tap('Vehicle registrationReview','Request clearer image','Confirm decision','Continue as Driver','Replace file')
  assert.deepEqual(state().docs,[true,false,true,true])
- tap('Vehicle registrationAdd','Use sample photo','Simulate upload error','Retry','Resubmit','Review as admin')
+ tap('Vehicle registrationAdd','Use sample photo','Simulate upload error','Retry','Resubmit','Review as admin',/Continue with Google/,/Sozo Reviewer/,'Continue')
+ input('.journey [name=staffCode]','482613');tap('Verify')
  assert.deepEqual(state().versions,[1,2,1,1])
  assert(disabled())
  for(const file of files)tap(file+'Review','Mark checked')
- tap('Approve driver','Continue as Driver','Open Work','Listings','Publish sample listing')
+ tap('Approve driver','Confirm decision','Continue as Driver','Open Work','Listings','Create listing',/North Gate/,'Set listing terms','Review listing','Publish listing','Back')
  assert(state().published)
  tap('Account',/Vehicle and documents/,'Simulate expiry')
  assert(!state().published&&!state().online)
@@ -153,9 +174,10 @@ run({...draft,application:'draft',docs:[],revision:0,approvedRevision:null},({ta
  assert(state().documentUntil[2]>Date.now())
  assert(!state().published&&!state().online)
  assert.deepEqual(state().versions,[1,2,3,1])
- tap('Review as admin','Review history')
+ tap('Review as admin',/Continue with Google/,/Sozo Reviewer/,'Continue')
+ input('.journey [name=staffCode]','482613');tap('Verify','Review history')
  assert(d.querySelector('.journey').textContent.includes('Submission 2 · Approved'))
- tap('Back','Decline application','Confirm decline','Continue as Driver')
+ tap('Back','Decline application','Confirm decision','Continue as Driver')
  assert.equal(state().application,'rejected')
  assert(!state().published)
 })
@@ -173,7 +195,7 @@ async function signInChecks(){
  const {tap,input,d,state,check}=app
  const waitForReturn=async()=>{await new Promise(resolve=>setTimeout(resolve,1000));check()}
  try{
-  tap('Get started',/Continue with Google/,'Cancel',/Continue with Google/,'Simulate error','Retry')
+  tap('Get started',/Continue with Google/,'Cancel',/Continue with Google/,'Simulate error','Get help',/Recover account/,'Back to sign-in',/Continue with Google/,'Simulate error','Simulate restriction','Get help','Back','Try another account','Simulate error','Retry')
   await waitForReturn()
   input('.profileEntry input','   ')
   tap('Continue')

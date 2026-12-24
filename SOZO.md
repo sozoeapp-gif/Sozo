@@ -4,7 +4,7 @@ Sozo helps customers and drivers agree on vehicle fit, loading help at both ends
 
 **Current stage** · Offline prototype for design review. Open [the gallery](gallery/index.html) in a browser, or follow the [development guide](PROJECT-GUIDE.md) to run a local server.
 
-**Where we left off · 23 December 2026** · S02–S05 sample sign-in and D01–D07 driver setup work in the gallery and Try flow. Try flow now checks sample document dates before new work. D40 supports expiry and renewal, and A09 shows each date. See [completed work and checks](#progress) and [remaining work](#remaining-work).
+**Where we left off · 24 December 2026** · A22 now keeps one support case for a failed handover. Open it from A21 or A35. A36 keeps evidence private and S23 shows the public reply. See [completed work and checks](#progress) and [remaining work](#remaining-work).
 
 ## Review a booking
 
@@ -64,6 +64,30 @@ The gallery uses sample data and browser storage. Git synchronizes project files
 | 2026-12-23 | D01–D03 now resume incomplete setup and validate the fictional driver and mini truck. | Chrome blocked an unconfirmed sample contact and 999 kg. DEMO 17 at 750 kg reached D04. |
 | 2026-12-23 | D04–D07 add sample selection, preview, replacement, retry and a separate review step. D08 shows the pending application. | Chrome blocked incomplete review, showed unsupported file and upload errors, retained the sample for Retry, then showed four documents and the correct dimensions on D07. Confirmed D08. Automated booking, sign-in, correction and rejection checks passed. |
 | 2026-12-23 | Phase 2 · D40 shows licence, registration and insurance dates. D11 and D16 pause new work on expiry. A09–A10 require valid samples before approval. | In the same Chrome tab, simulated expiry, reloaded, cancelled and resubmitted insurance, checked all four files, approved and tested availability. D40 showed insurance valid to 22 Dec 2027 and the original licence and registration dates. Automated checks covered the cutoff, scheduled pickup window and continuing a delivery. |
+| 2026-12-24 | D12–D15 · Route creation, editing, swap, preview, saved hours, weekday repeat and overlap checks. | Tested at 320 and 390 px in isolated Chrome. Checked same stops, invalid times, route conflicts, sample J017 conflict, reload and long names. Restored the left back button and corrected the preview sheet spacing. |
+| 2026-12-24 | D16–D21 · Create a listing, edit payload and prices, preview, publish, pause, resume and close. | Isolated Chrome at 320 and 390 px covered invalid payload, corrected total ₹805 and listing history. Booking and approval checks passed. |
+| 2026-12-24 | D22–D28 · Filter open loads, review access, send or revise an itemised quote, withdraw, decline and reopen jobs. | At both widths Chrome confirmed ₹785 and 12 minutes in customer review, plus a driver decline. The offline suite passed both journeys. |
+| 2026-12-24 | D29–D35 · C18–C21 and driver pickup, tracking, delivery and handover problems share the guided booking. Delivery leaves payment pending. | Checked direct and open trips, mismatches, three failed attempts, reopening, signal loss, delay and wrong-stage codes. D29–D34 played in the local browser. |
+| 2026-12-24 | D36–D39 · C22–C26, C32 and driver collections support cash and direct UPI reports, mismatches, local review, receipts, ratings and earnings. | Checked ₹785 against a ₹600 driver report, reconfirmation, rating, and earnings before and after a new booking at 320 and 390 pixels. Cash retries passed both guided journeys. |
+| 2026-12-24 | C27–C31 · Orders, history, request edits and repeat bookings are interactive. C30 retains its original cancellation controls. | Checked Discard and Save, an intervening acceptance, offer removal, paid history, repeat and new search. Chrome at 320 and 390 pixels. |
+| 2026-12-24 | S21–S23 · Help links the current booking to a local case with a topic, description, optional photo check and follow-up notes. | 320 and 390 pixels. Checked blank reports, damaged image rejection, follow-up on the same case and return to pickup. S22 uses the full field width and “Describe what happened”. |
+| 2026-12-24 | S12–S15 · Role-specific read status, current booking links and editable sample profile with name validation, initials and a read-only sign-in identity. | Measured 12 px between S12 notification cards in both sections. Tested read status, link to a paid booking, malformed phone and saved profile at 320 and 390 pixels. |
+| 2026-12-24 | S16–S20 · Settings, notification preferences, location mode, sample sessions and sign-out are interactive. | S17 checks every switch in both directions, with 3 px inset on either end at 320 and 390 px. Checked denied alerts, saved switches, manual location choice, cancelled deletion prompt, fictional session removal, sign-out and returning login. |
+| 2026-12-24 | S06–S07, S10–S11 · Account recovery, restricted access and session expiry use sample sign-in and support paths. | Checked retry, restricted access, help and return to sign-in. S06 has no excess scrolling at 320 and 390 px wide, including 400 px height. At 300 px high, the body scrolls separately from the primary action. |
+| 2026-12-24 | S07–S11 · Phone layouts and simulated staff verification. The admin screens use new dispatch artwork. S11 groups the session message and button together. The white panel overlaps the artwork beyond both rounded corners. S07 keeps the customer sign-in artwork. The preview uses a fixed 390 × 844 viewport. | Checked S08 denial, retry, S09 help, invalid and valid codes, A01 and the guided driver review at phone size. |
+| 2026-12-24 | Shared input borders · Text fields and notes now show a full rounded outline on focus. | Checked S08, S09, S15, S22 and D18 at 320 and 390 pixels. Field sizes stayed the same. |
+| 2026-12-24 | S08 · Replaced the demo password form with Continue with Google, sample staff account selection, loading, retry and Continue to S09. | Tested at 320 and 390 pixels, including denied access, cancellation, verification and staff review. |
+| 2026-12-24 | A07–A11 · Filter applications by status, check each document and confirm the decision. Open a past file version from the read-only history. | Tested both widths, including blocked approval, corrections, required reasons and history filters. |
+| 2026-12-24 | A01–A06 · The admin dashboard links alerts and searchable accounts. Staff can record a reason for a local restriction without removing an active delivery. A34 records these changes. | Verified status filters, case-insensitive search, queue counts after two decisions and audit links on both phone sizes. |
+| 2026-12-24 | A12–A16 · Staff can search sample listings and loads, preview moderation notices, check route maps and review today’s reserved times. | Phone checks covered pause, restore, required reasons, history, linked bookings and overlap protection. A16 now shows a seven-day schedule with weekday examples and a one-off reservation. |
+| 2026-12-24 | A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and documented handover follow-ups. | Checked consent, callback entry into C02, stale and missing GPS and follow-up validation on both phone sizes. Assisted entry logs source and callback suffix only. No external dispatch or final handover verification. |
+| 2026-12-24 | A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. J017 remains unpaid. | Phone checks preserved both reports, blocked short settlement, verified totals and an empty driver ledger. Notices are simulated. No payment gateway, export or real money transfer. |
+| 2026-12-24 | A35–A36 · Support staff can claim cases, add private notes, request details, inspect public S23 messages and resolve a case with a reason. | Phone tests checked privacy, return navigation, closed cases and the J016 payment link. Only gallery customer cases share this in-memory queue. |
+| 2026-12-24 | A27–A33 · Configuration previews cover vehicle units, checklists, booking rules, direct payments, notification copy and reviewer permissions. Each change requires review and creates a revision in A34. | Phone checks covered validation, reviewer visibility, confirmation and audit links. Revisions stay local and do not enforce rules in separate booking flows. |
+| 2026-12-24 | D08–D11 and D40 now connect driver corrections, approval, work availability and renewal to A08–A11 in the gallery. | Both phone sizes passed replacement, mandatory rechecks, approval, availability changes, expiry and resubmission. The separate guided demo passed its booking and account tests. |
+| 2026-12-24 | C05, D03, S09, S22, A14, A22, A25, A28, A30 and A32 keep the focused field visible when the phone viewport shrinks. | Chrome checked ten forms at 320 × 310, invalid dimensions, accessible control names and keyboard navigation. Physical keyboards on mobile and screen-reader speech still need hardware checks. |
+| 2026-12-24 | A16 shows seven days of departures and the reserved hour that conflicts with L019. | At both phone widths, tomorrow excludes today’s booking, Today restores it, and the overlapping vehicle stays blocked. |
+| 2026-12-24 | A22 now keeps one support case for a failed handover. Open it from A21 or A35. A36 keeps evidence private and S23 shows the public reply. | Two follow-ups stayed on H05. Both phone sizes blocked premature closure, hid internal notes and retained the assigned driver. |
 
 ### Customer booking handoff
 
@@ -86,7 +110,7 @@ The gallery uses sample data and browser storage. Git synchronizes project files
 | Area | Verified in the prototype | Still open |
 | --- | --- | --- |
 | S02–S05, S20 | Account choice, retry, profile confirmation and returning sign-in | Google authentication and contact verification |
-| D01–D10, A07–A11 | Four sample files, correction, resubmission, approval, rejection and review history | Secure uploads, reviewer permissions and shared records |
+| D01–D10, A07–A11 | Queue filters, four sample files, confirmed decisions and read-only history by version | Secure uploads, reviewer permissions and shared records |
 | D11, D16, D40 | Expiry blocks new work and renewal requires approval. Assigned work remains accessible. | Issuer verification and enforcement across devices |
 
 For a repeatable check, follow the [driver walkthrough](gallery-src/README.md#phase-2-checks). Use the same browser address throughout. The gallery and Try flow keep separate application data.
@@ -104,18 +128,18 @@ Some steps already work in the [guided demo](gallery-src/README.md#review-script
 | Screens | Work to finish or verify |
 | --- | --- |
 | [C15–C17 Quotes and assignment](gallery/index.html#role=customer&id=C15&focus=1) | Offer review and selection work. Live availability and reassignment remain outside this demo. |
-| [C18–C21 Pickup and delivery](gallery/index.html#role=customer&id=C18&focus=1) | Connect handover codes, tracking, stale location, receiver instructions and delivery exceptions. |
-| [C22–C26 Payment and feedback](gallery/index.html#role=customer&id=C22&focus=1) | Check customer payment reports against driver confirmation, then show the receipt and optional rating. |
-| [C27–C32 Orders and issues](gallery/index.html#role=customer&id=C27&focus=1) | Connect order history, editing, post-pickup support, repeat booking and payment disputes. |
+| [C18–C21 Pickup and delivery](gallery/index.html#role=customer&id=C18&focus=1) | Local handovers and tracking work. Live tracking, secure codes and support dispatch remain open. |
+| [C22–C26 Payment and feedback](gallery/index.html#role=customer&id=C22&focus=1) | Local reports, receipts, feedback and mismatches work. A23–A26 demonstrate a separate cash review. Provider checks and shared customer transactions remain open. |
+| [C27–C32 Orders and issues](gallery/index.html#role=customer&id=C27&focus=1) | Local history, edit, repeat and payment review work. S21–S23 now link local help cases to the active booking. A35–A36 can review gallery customer cases. Guided cases remain separate. |
 
 ### Other screens and checks
 
 | Area | Remaining work |
 | --- | --- |
-| [Driver D01–D40](SOZO-SCREEN-OVERVIEW.md#driver) | Check listings, offers, job handovers, exceptions and earnings against the customer journey. |
-| [Admin A01–A36](SOZO-SCREEN-OVERVIEW.md#admin) | Review approvals, dispatch, trip issues, payment reconciliation, settings and support. |
-| [Shared S01–S23](SOZO-SCREEN-OVERVIEW.md#clickable-inventory) | Check sign-in, role changes, account, notifications, privacy, help and recovery across roles. |
-| Open checks | Check small phones with the keyboard open, invalid dimensions and screen-reader navigation. |
+| [Driver D01–D40](SOZO-SCREEN-OVERVIEW.md#driver) | D12–D39 checked against sample bookings. Real dispatch, settlement and support integration remain open. |
+| [Admin A01–A36](SOZO-SCREEN-OVERVIEW.md#admin) | A01–A36 have local interactions. A07–A11 also link to guided review. Outstanding work includes shared storage, real staff permissions, applying configuration to new bookings, verified handovers and provider reconciliation. |
+| [Shared S01–S23](SOZO-SCREEN-OVERVIEW.md#clickable-inventory) | S12–S23 have local account, settings, notifications and help examples. S06–S07 and S10–S11 cover recovery examples. S08–S09 simulate staff access. Real staff authentication is still pending. |
+| Open checks | Reduced viewport and invalid dimensions passed browser checks. Verify actual iOS and Android keyboards and screen-reader navigation on hardware. |
 | Deferred | Keep the current scrolling behavior for now. Revisit long lists separately. |
 
 Live sign-in, dispatch, location, payments and shared data are later integration work. The [implementation ledger](SOZO-APP-LOGIC.md#11--implementation-ledger) covers the dependencies and decisions still open before a live pilot.

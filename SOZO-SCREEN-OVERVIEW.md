@@ -29,7 +29,19 @@ Use the floating bar to move between main destinations. Tasks such as confirming
 
 ## Clickable inventory
 
+S07–S11 · The recovery screen uses the customer sign-in image. Staff sign-in, verification, restricted access and session expiry use the [dispatch desk artwork](design/art/admin.png) above the same white form. Select Continue with Google → Sozo Reviewer → Continue → Use code → Verify for the local example.
+
+S06–S07, S10–S11 · Account recovery, restricted access and session expiry use sample sign-in and support paths.
+
+S16–S20 · Settings, notification preferences, location mode, sample sessions and sign-out are interactive.
+
+S12–S15 · Role-specific read status, current booking links and editable sample profile with name validation, initials and a read-only sign-in identity.
+
+S21–S23 · Help links the current booking to a local case with a topic, description, optional photo check and follow-up notes.
+
 ### Customer
+
+C27–C31 · Orders, history, request edits and repeat bookings are interactive. C30 retains its original cancellation controls.
 
 S02 opens S03. Choose the sample account or cancel. S04 advances to S05 for a new profile. Confirm a name to open C01. For an error in Try flow, select **Simulate error** on S03, then **Retry**.
 
@@ -129,9 +141,19 @@ On C14, compare the pickup time, help, price and time left for each driver. Sele
 
 ### Driver
 
-**D40 expiry test** · In Try flow with approved Imran, open **Account → Vehicle and documents → Simulate expiry**. D11 blocks new work. Select **Update insurance → Submit replacement**. A09 shows the new date. After all four checks and approval, D11 opens offline. The standalone D40 gallery card remains a visual example.
+D36–D39 · C22–C26, C32 and driver collections support cash and direct UPI reports, mismatches, local review, receipts, ratings and earnings.
 
-Start at D01. Confirm the sample contact on D02 and check DEMO 17 on D03. From D04, open each sample on D05, preview it on D06 and save it. Review the four files and vehicle summary on D07 before submitting to D08. Continue in **Try flow** for the reviewer decision. In **Admin review**, open a file and request a clearer image. D09 retains the other three samples. After resubmission, check all four files to enable approval. D10 opens Work offline. Visit **Account → Vehicle and documents** for D40 and **Admin review → Review history** for A11.
+D29–D35 · C18–C21 and driver pickup, tracking, delivery and handover problems share the guided booking. Delivery leaves payment pending.
+
+D22–D28 · Filter open loads, review access, send or revise an itemised quote, withdraw, decline and reopen jobs.
+
+D16–D21 · Create a listing, edit payload and prices, preview, publish, pause, resume and close.
+
+D11 **My routes** opens D12. Add or select a route. D13 supports stop suggestions and swapping. D14 previews the chosen direction and D15 edits availability. The guided demo saves routes across reloads.
+
+**D40 expiry test** · In Try flow with approved Imran, open **Account → Vehicle and documents → Simulate expiry**. D11 blocks new work. Select **Update insurance → Submit replacement**. A09 shows the new date. After all four checks and approval, D11 opens offline. The gallery supports Simulate expiry → Work dashboard → View status → Update insurance. Select a sample, confirm it and resubmit to D08.
+
+Start at D01. Confirm the sample contact on D02 and check DEMO 17 on D03. From D04, open each sample on D05, preview it on D06 and save it. Review the four files and vehicle summary on D07 before submitting to D08. In the gallery, choose **Review as admin** on D08 and **View driver status** on A11. Try flow has a separate saved application. In **Admin review**, open a file and request a clearer image. D09 retains the other three samples. After resubmission, check all four files to enable approval. D10 opens Work offline. Visit **Account → Vehicle and documents** for D40 and **Admin review → Review history** for A11.
 
 **Welcome and sign-in**
 
@@ -199,6 +221,24 @@ Start at D01. Confirm the sample contact on D02 and check DEMO 17 on D03. From D
 
 ### Admin
 
+A22 → A21 → A36 → S23 · A failed handover remains open. Only public updates appear in the customer preview.
+
+A16 · Tap a date to inspect scheduled vehicles. The sample J017 reservation belongs to today.
+
+A27–A33 · Configuration previews cover vehicle units, checklists, booking rules, direct payments, notification copy and reviewer permissions. Each change requires review and creates a revision in A34.
+
+A35–A36 · Support staff can claim cases, add private notes, request details, inspect public S23 messages and resolve a case with a reason.
+
+A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. J017 remains unpaid.
+
+A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and documented handover follow-ups.
+
+A12–A16 · Staff can search sample listings and loads, preview moderation notices, check route maps and review today’s reserved times.
+
+A01–A06 · The admin dashboard links alerts and searchable accounts. Staff can record a reason for a local restriction without removing an active delivery. A34 records these changes.
+
+A07–A11 · Filter applications by status, check each document and confirm the decision. Open a past file version from the read-only history.
+
 In **Try flow**, open **Admin review** after submitting the application there. A07 and A08 share one screen. Open each file in A09 to check its version and date. A10 enables approval after all four checks if the dated files are current. A11 shows previous submissions and decisions. A gallery submission stays in the gallery.
 
 **Admin access**
@@ -247,4 +287,4 @@ In **Try flow**, open **Admin review** after submitting the application there. A
 
 ## What works in the walkthrough
 
-The local walkthrough saves a sample booking and driver review in one browser. It supports role switching, sample document correction, two booking paths, sample pickup windows, carrier comparison and filters, a fixed counteroffer, customer confirmation, pickup and delivery codes, simulated tracking, payment reports and a receipt. Most admin tools and settings are visual references. Maps, identity, notifications and payments use demonstration data. A real sign-in, upload, payment or live trip does not occur.
+The local walkthrough saves a sample booking and driver review in one browser. It supports role switching, sample document correction, two booking paths, sample pickup windows, carrier comparison and filters, a fixed counteroffer, customer confirmation, pickup and delivery codes, simulated tracking, payment reports and a receipt. A01–A36 use local examples. Staff records and configuration reset on reload. Maps, identity, notifications and payments use demonstration data. A real sign-in, upload, payment or live trip does not occur.

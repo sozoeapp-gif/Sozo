@@ -1,6 +1,9 @@
-function nextDemoBooking({guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil}={}){
- return {step:'draft',from:'Mill Lane',to:'Lake Road',weight:90,fee:700,log:['New booking'],tries:0,
-  guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil}
+function nextDemoBooking(previous={}){
+ let {step,pastJobs=[],guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil,work}=previous
+ if(['done','closed'].includes(step))pastJobs=[pastOrder(previous),...pastJobs].slice(0,20)
+ if(work){for(const key of ['declining','withdrawn','withdrawing','quoteDraft','jobsTab','quoteMode','declineIndex'])delete work[key]}
+ return {pastJobs,step:'draft',from:'Mill Lane',to:'Lake Road',weight:90,fee:700,log:['New booking'],tries:0,
+  guided,application,online,docs,revision,published,pickupRecent,approvedRevision,versions,reviewHistory,inspected,reason,replaceIndex,profiles,settings,driverDraft,personalDone,vehicleDone,fileIndex,documentUntil,work}
 }
 ;(()=>{
 const root=document.createElement('div')
@@ -9,8 +12,9 @@ root.hidden=true
 document.body.append(root)
 const key='sozo.demo.1'
 const fresh=nextDemoBooking
+let lastSaved=null
 let s=fresh(), role='Customer', reveal=false, reset=false, memory=false
-try{const data=JSON.parse(localStorage.getItem(key));if(data&&Object.hasOwn(bookingSteps,data.step)&&Array.isArray(data.log))s=data}catch{memory=true}
+try{lastSaved=localStorage.getItem(key);const data=JSON.parse(lastSaved);if(data&&Object.hasOwn(bookingSteps,data.step)&&Array.isArray(data.log))s=data}catch{memory=true}
 // Upgrade approvals saved by the original four-sample walkthrough.
 if(s.application==='approved'&&s.approvedRevision===undefined&&completeFiles(s.docs)&&s.revision>0)s.approvedRevision=s.revision
 if(s.revision&&!s.versions)s.versions=driverFiles.map(()=>s.revision)
@@ -23,7 +27,27 @@ if(!currentApproval(s)){
  if(s.application==='approved'&&!reviewedDriver(s))s.application='draft'
 }
 const clean=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-function persist(){try{localStorage.setItem(key,JSON.stringify(s))}catch{memory=true}}
+// A second view may have accepted a quote while this one was editing.
+function persist(){
+ try{
+  const saved=localStorage.getItem(key)
+  if(!memory&&saved!==lastSaved){
+   const latest=JSON.parse(saved)
+   lastSaved=saved
+   s=latest&&Object.hasOwn(bookingSteps,latest.step)&&Array.isArray(latest.log)?latest:fresh()
+   const detail=screen==='C29'&&s.guided&&!s.signedOut&&s.step!=='draft'
+   if(detail)s.orderIndex=null
+   screen=s.signedOut?'login':detail?'C28':s.guided?'roles':'welcome'
+   if(s.signedOut)role=s.signedOut
+   renderFlow()
+   return false
+  }
+  const next=JSON.stringify(s)
+  localStorage.setItem(key,next)
+  lastSaved=next
+ }catch{memory=true}
+ return true
+}
 let actions={}
 const draftPages=new Set(['pickupSearch','pickupMap','delivery','load','vehicle','timing','post','route','carriers','filters','listing','requestReview'])
 const resumeDraft=s.guided&&s.step==='draft'&&draftPages.has(s.draftScreen)
@@ -39,6 +63,10 @@ function visit(next,r=role){
  }else if(s.draftScreen&&(s.step!=='draft'||next==='home')){
   delete s.draftScreen;delete s.editorDraft;persist()
  }
+ if(!supportPages.includes(next)&&s.guestHelp){delete s.guestHelp;if(s.supportCases)delete s.supportCases.Guest;persist()}
+ if(next==='inbox')next='S12'
+ if(next==='help')next='S21'
+ if(next==='orders')next='C27'
  role=r;screen=next;reveal=reset=false;renderFlow()
 }
 function renderFlow(){
@@ -46,13 +74,18 @@ function renderFlow(){
   s.online=s.published=false;persist()
  }
  if(s.guided&&role==='Driver'){
-  if(['listings','routes','approved'].includes(screen)&&!currentApproval(s))screen='driver'
+  if((['listings','approved'].includes(screen)||workPages.includes(screen)&&!tripPages.includes(screen)&&!paymentPages.includes(screen)&&!supportPages.includes(screen)&&!accountPages.includes(screen)&&!recoveryPages.includes(screen))&&!currentApproval(s))screen='driver'
   if(['driverDocs','renewInsurance'].includes(screen)&&!reviewedDriver(s))screen='driver'
   if(screen==='booking'&&['request','offer'].includes(s.step)&&requestDetails(s).primary==='mini'&&!eligibleForPickup(s))screen='driver'
+ }
+ if(screen==='booking'&&s.guided&&s.mode&&role==='Driver'&&!reset){
+  if(s.step==='request')screen=s.mode==='open'?'D22':'D26'
+  if(s.step==='offer')screen='D25'
  }
  if(screen==='booking'&&s.guided&&s.mode&&role==='Customer'&&s.step==='offer'&&!reset){
   screen=s.mode==='open'?'quotes':'confirmCarrier'
  }
+ if(screen==='booking'&&s.guided&&s.mode&&!reset)screen=(role==='Driver'?driverTrip:customerTrip)[s.step]||payPage(s.step,role==='Driver')||screen
  if(screen!=='booking'){
   root.className='journey'
   showJourney(root,s,role,visit,persist,clean,screen,()=>{
@@ -128,6 +161,7 @@ function renderFlow(){
    body=open?line('Loading',loading?'1 helper':'No help')+line('Unloading',unloading?'1 helper':'No help'):total()
    if(c){
     if(Number.isFinite(s.requestedAt))body+='<div class="line">Time elapsed<b data-wait-start="'+s.requestedAt+'">'+elapsedRequest(s.requestedAt)+'</b></div>'
+    if(s.guided)buttons+=button('Order details',()=>{s.orderIndex=null;visit('C28')})
     act('Cancel request','cancel','Requested cancellation','cancelRequest')
    }
    else{

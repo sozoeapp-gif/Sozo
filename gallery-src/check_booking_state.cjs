@@ -28,10 +28,10 @@ for(const [step,next] of [['request','request'],['moving','cancel'],['due','done
 console.log('Booking path and transition guard checks passed.')
 
 // Run the actual matching and pricing helpers with a fixed clock.
-const code=['screens.js','timing.js','request.js','carriers.js','quotes.js']
+const code=['sign-in.js','screens.js','timing.js','settings.js','account.js','support.js','orders.js','payment.js','driver-trip.js','driver-jobs.js','driver-listings.js','driver-review.js','admin-review.js','operations.js','admin-listings.js','admin-dispatch.js','admin-ledger.js','admin-cases.js','admin.js','driver-status.js','driver-work.js','request.js','carriers.js','quotes.js']
  .map(file=>readFileSync(join(__dirname,file),'utf8')).join('\n')
-const {bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer}=runInNewContext(
- code+'\n;({bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer})',
+const {listedRouteMatches,carrierRates,bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer}=runInNewContext(
+ code+'\n;({listedRouteMatches,carrierRates,bookingOffers,quoteAvailable,quoteRemaining,currentOffer,reviseOffer})',
  {paths:{},setInterval(){},document:{addEventListener(){}}})
 const load={quantity:6,weight:90}
 const start=1700000000000
@@ -67,8 +67,8 @@ console.log('Quote price, fit, revision and expiry checks passed.')
 // Independent expectations for every ordered pair, including forbidden moves.
 const edges={
  draft:'review request',review:'draft request',request:'offer booked cancel closed',
- offer:'booked closed cancel',booked:'pickup cancel',cancel:'request offer booked pickup closed',
- pickup:'hold moving cancel',hold:'pickup delivery',moving:'delivery',delivery:'hold due',
+ offer:'booked closed cancel request',booked:'pickup cancel hold',cancel:'request offer booked pickup closed',
+ pickup:'hold moving cancel',hold:'pickup delivery booked moving',moving:'delivery hold',delivery:'hold due',
  due:'paid',paid:'issue done',issue:'paid',closed:'',done:''
 }
 assert.deepEqual(Array.from(runInNewContext(source+'\nObject.keys(bookingSteps)')).sort(),Object.keys(edges).sort())
@@ -118,3 +118,16 @@ assert.equal(decideDriver({...pending,documentUntil:[1,2,3]},1,'Approved'),null)
 for(const step of ['pickup','moving','hold','delivery','due','paid','issue'])assert(hasAssignment({step}))
 assert(!hasAssignment({step:'offer'}))
 console.log('Expiry, pickup window and existing work checks passed.')
+
+const tripDay=Date.UTC(2027,0,2)-19800000
+const custom={route:{from:'Mill Lane',to:'Lake Road',day:tripDay,start:600,end:840},payload:500,base:555,loading:170,unloading:120}
+const search={...load,work:{listing:custom},published:true,from:'Mill Lane',to:'Lake Road',slot:tripDay+36000000}
+assert(listedRouteMatches(search))
+assert(!listedRouteMatches({...search,published:false}))
+assert(!listedRouteMatches({...search,weight:501}))
+assert(!listedRouteMatches({...search,from:'Lake Road',to:'Mill Lane'}))
+assert(!listedRouteMatches({...search,slot:tripDay+13*3600000}))
+assert.equal(carrierRates(search,'mini').base,555)
+assert.equal(carrierRates(search,'pickup').loading,150)
+assert.equal(carrierRates({...search,requestListing:custom,work:{}},'mini').base,555)
+console.log('Published route, window, payload and price checks passed.')

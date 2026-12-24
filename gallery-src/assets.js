@@ -40,7 +40,8 @@ function loadLibrary(){
  ['Scenery',[
   ['night','Lakeside at night','Welcome and sign-in'],
   ['day','Mountain delivery','Customer home'],
-  ['driver','Driver portrait','Driver setup']
+  ['driver','Driver portrait','Driver setup'],
+  ['admin','Dispatch desk','Staff sign-in and verification']
  ]],
  ['Illustrations',[
   ['truck','Mini truck',van()],['pickup','Pickup',van(true)],

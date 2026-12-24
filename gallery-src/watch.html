@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sozo · Live preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f3;color:#101820;font:14px system-ui;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+header{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;background:white;color:inherit;border:1px solid #d3dce0;border-radius:12px;padding:7px 12px;cursor:pointer}
+main{overflow:auto;display:flex;padding:8px 8px 14px}
+section{flex:none;margin:auto;border-radius:28px;overflow:hidden;box-shadow:0 0 0 4px #14181e,0 4px 14px #10182033}
+iframe{display:block;transform-origin:top left;width:390px;height:844px;border:0;background:white}
+</style>
+<header><strong id="screen"></strong><span>390 × 844</span><button id="scale" type="button">Show 100%</button></header>
+<main><section><iframe title="Sozo app"></iframe></section></main>
+<script>
+const page='A22',frame=document.querySelector('iframe'),label=document.querySelector('strong')
+label.textContent=page
+const container=document.querySelector('main'),toggle=document.querySelector('#scale')
+let actual=false
+function sizePhone(){
+ const scale=actual?1:Math.min(1,(container.clientWidth-16)/390,(container.clientHeight-22)/844)
+ frame.style.transform='scale('+scale+')'
+ frame.parentElement.style.width=390*scale+'px'
+ frame.parentElement.style.height=844*scale+'px'
+ toggle.textContent=actual?'Fit phone':'Show 100%'
+}
+toggle.onclick=()=>{actual=!actual;sizePhone()}
+new ResizeObserver(sizePhone).observe(container)
+sizePhone()
+function loadPage(){
+ frame.onload=()=>{
+  const doc=frame.contentDocument
+  const mobileStyle=doc.createElement('style')
+  mobileStyle.textContent='html{touch-action:manipulation} #stage button:active{filter:brightness(.92)} #stage .scroller{scrollbar-width:none;touch-action:pan-y} #stage .scroller::-webkit-scrollbar{display:none}'
+  doc.head.append(mobileStyle)
+  const active=()=>doc.querySelector('#stage .workPage')?.dataset.workPage||doc.querySelector('#focusTitle')?.textContent.slice(0,3)||page
+  let last=''
+  function show(){
+   const id=active()
+   if(id===last||!id)return
+   last=id;label.textContent=id
+   if(/^[A-Z]\d\d$/.test(id))fetch('/check/step/'+id+'/0',{method:'POST'}).catch(()=>{})
+  }
+  new MutationObserver(show).observe(doc.body,{childList:true,subtree:true})
+  show()
+ }
+ frame.src='/index.html?run='+Date.now()+'#role='+(['S08','S09','S10','S11'].includes(page)?'admin':({C:'customer',D:'driver',S:'customer',A:'admin'})[page[0]])+'&id='+page+'&focus=1'
+}
+let version
+async function check(){
+ try{const next=await (await fetch('/version')).text()
+ if(!version)loadPage()
+ else if(next!==version)location.reload()
+ version=next
+ }catch{}
+}
+check();setInterval(check,1200)
+</script></html>

@@ -15,7 +15,7 @@ Open the **Sozo** folder that contains this guide and the hidden Git directory. 
 | Review intended behavior and edge cases | [Interaction and state specification](SOZO-APP-LOGIC.md) |
 | Review earlier visual comparisons | [Comparison sheet](design/review/index.html) and [audit notes](design/review/README.md) |
 
-The gallery has 23 shared and authentication screens, 32 customer screens, 40 driver screens and 36 admin screens. Each is a visual preview. The guided walkthrough implements a smaller connected flow. Use one browser tab and fictional data. Switching roles simulates different people on the same device.
+The gallery has 23 shared and authentication screens, 32 customer screens, 40 driver screens and 36 admin screens. Gallery controls use in-memory examples. The guided walkthrough implements a smaller connected flow. Use one browser tab and fictional data. Switching roles simulates different people on the same device.
 
 The walkthrough covers sample Google entry, document review and corrections, availability, a single order, a counteroffer, pickup and delivery codes, simulated tracking and cash confirmation. Real authentication, private file uploads, dispatch, live GPS, transfers, push notifications and a shared backend remain future work. The service does not have a production deployment, APK or iOS build.
 
@@ -54,8 +54,21 @@ Refresh the browser after each build. There is no automatic build watcher. Direc
 | [gallery.template.html](gallery-src/gallery.template.html) | Gallery shell, phone presets, focus mode, common styles, base screens, SVG icons, maps and illustrations |
 | [inventory.js](gallery-src/inventory.js) | Screen IDs, role groupings, alternate states, next screens and cross-role links |
 | [screens.js](gallery-src/screens.js) and [screens.css](gallery-src/screens.css) | Shared layouts, booking selection panels (`bookingPicker` and `bindPicker`), checkboxes, home screens, interactive pickup, map, receiver, load and vehicle forms (C02–C06), sample vehicle limits and fit estimates |
-| [admin.js](gallery-src/admin.js) | Compact admin screen previews |
+| [check_compact.cjs](gallery-src/check_compact.cjs) | Keyboard space simulation, C05/D03 validation, accessible control names and A28 picker focus. |
+| [check_admin.cjs](gallery-src/check_admin.cjs) | Local Chrome walkthroughs at 320 and 390 pixels for A01–A36 |
 | [sign-in.js](gallery-src/sign-in.js) | Shared S02–S05 sample screens and name validation. No external login or credentials. |
+| [driver-listings.js](gallery-src/driver-listings.js) | D16–D21 · Create a listing, edit payload and prices, preview, publish, pause, resume and close. |
+| [driver-jobs.js](gallery-src/driver-jobs.js) | D22–D28 · Filter open loads, review access, send or revise an itemised quote, withdraw, decline and reopen jobs. |
+| [driver-trip.js](gallery-src/driver-trip.js) | D29–D35 · C18–C21 and driver pickup, tracking, delivery and handover problems share the guided booking. Delivery leaves payment pending. |
+| [payment.js](gallery-src/payment.js) | D36–D39 · C22–C26, C32 and driver collections support cash and direct UPI reports, mismatches, local review, receipts, ratings and earnings. |
+| [orders.js](gallery-src/orders.js) | C27–C31 · Orders, history, request edits and repeat bookings are interactive. C30 retains its original cancellation controls. |
+| [support.js](gallery-src/support.js) | S21–S23 · Help links the current booking to a local case with a topic, description, optional photo check and follow-up notes. |
+| [account.js](gallery-src/account.js) | S12–S15 · Role-specific read status, current booking links and editable sample profile with name validation, initials and a read-only sign-in identity. |
+| [settings.js](gallery-src/settings.js) | S16–S20 · Settings, notification preferences, location mode, sample sessions and sign-out are interactive. |
+| [sign-in.js](gallery-src/sign-in.js) | S06–S07, S10–S11 · Account recovery, restricted access and session expiry use sample sign-in and support paths. |
+| [driver-work.js](gallery-src/driver-work.js) | Driver routes, availability, overlap checks and shared gallery controls. |
+| [check_driver.cjs](gallery-src/check_driver.cjs) | Optional isolated Chrome checks using playwright-core. See the [driver checks](gallery-src/README.md#driver-checks). |
+| [driver-status.js](gallery-src/driver-status.js) | D08–D11 and D40 connect local submissions to A08–A11, document renewal and eligibility. |
 | [driver-setup.js](gallery-src/driver-setup.js) | Shared D01–D07 application forms, validation, sample attachment states and submission review. Try flow persists the draft. Gallery changes last until reload. |
 | [driver-review.js](gallery-src/driver-review.js) | Sample submission versions, India-time document deadlines, renewal, pickup eligibility and continued access during an assigned job. Tested by check_booking_state.cjs and check_phase1.cjs. |
 | [journey.js](gallery-src/journey.js) | Guided entry, role switcher, stop, load and vehicle navigation, driver setup, sample review and work dashboards |
@@ -67,7 +80,14 @@ Refresh the browser after each build. There is no automatic build watcher. Direc
 | [booking-state.js](gallery-src/booking-state.js) | Shared rules for moving between booking steps. Run `node gallery-src/check_booking_state.cjs` to check sample paths, rejected transitions, quote totals and expiry boundaries. |
 | [flow.js](gallery-src/flow.js) and [flow.css](gallery-src/flow.css) | Booking transitions, local data, validation, exceptions, handover and payment demo |
 | [assets.js](gallery-src/assets.js) and [assets.css](gallery-src/assets.css) | Asset previews and SVG and WebP downloads. The C08 portrait map uses the default search, fares and pin positions from [carriers.js](gallery-src/carriers.js). Check the SVG alongside C08 after changing the map crop or marker styling. |
-| [build.cjs](gallery-src/build.cjs) | Embeds the scripts, CSS and three artwork files into one portable HTML file |
+| [admin-review.js](gallery-src/admin-review.js) | A07–A11 · Filter applications by status, check each document and confirm the decision. Open a past file version from the read-only history. |
+| [operations.js](gallery-src/operations.js) | A01–A06 · The admin dashboard links alerts and searchable accounts. Staff can record a reason for a local restriction without removing an active delivery. A34 records these changes. |
+| [admin-listings.js](gallery-src/admin-listings.js) | A12–A16 · Staff can search sample listings and loads, preview moderation notices, check route maps and review today’s reserved times. |
+| [admin-dispatch.js](gallery-src/admin-dispatch.js) | A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and documented handover follow-ups. |
+| [admin-ledger.js](gallery-src/admin-ledger.js) | A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. J017 remains unpaid. |
+| [admin-cases.js](gallery-src/admin-cases.js) | A35–A36 · Support staff can claim cases, add private notes, request details, inspect public S23 messages and resolve a case with a reason. |
+| [admin.js](gallery-src/admin.js) | A27–A33 · Configuration previews cover vehicle units, checklists, booking rules, direct payments, notification copy and reviewer permissions. Each change requires review and creates a revision in A34. |
+| [build.cjs](gallery-src/build.cjs) | Embeds the scripts, CSS and four artwork files into one portable HTML file |
 | [preview.cjs](gallery-src/preview.cjs) | Local server on port 5173 with optional Wi-Fi access |
 
 When adding a screen, assign a stable ID in the inventory, implement its layout and navigation, update the screen overview and decision rules, then rebuild. Change walkthrough behavior separately. Keep placeholder records consistent across roles. Use the desktop phone menu for layout comparisons. Redmi previews are approximate. Actual device browser chrome and Android scaling can change the usable space.
@@ -134,3 +154,11 @@ python gallery-src/check_journey.py
 The first script checks booking, counteroffers, failed codes and cash disputes. The second checks driver approval, corrections, tracking and payment. Both run at three viewport sizes and refresh selected images in `design/review/`. Inspect those changes before staging. Preserve the original comparison images. See [compare.py](gallery-src/compare.py) for the comparison tool.
 
 The [blank field log](research.example.csv) contains headers only. Use a separate `research.csv` for local notes. Git ignores that file, `Reference Folder/`, local credentials covered by `.gitignore` and installed dependencies. Keep real records outside the repository and back up local-only material separately. Use `git status --ignored --short` to check exclusions.
+
+### Live screen preview
+
+From the project root run `npm run build`, then `node gallery-src/watch.cjs`. Open [the live preview](http://127.0.0.1:5194/) in one panel. The viewer uses `gallery-src/watch.html` and the actual built gallery. The 390 × 844 phone preview opens the page selected in watch.html. Show 100% displays it at full browser size. Fit phone scales the entire screen. Set the page ID in watch.html to preview the screen being edited. It refreshes on each build and has no automated clicks. Stop the local server with Ctrl+C. The viewer stays outside the distributable gallery.
+
+The [dispatch illustration](design/art/admin.png) appears on S08, S09 and the staff versions of S10 and S11. Rebuild to embed it in the gallery and the Assets sheet.
+
+S08 shares the local Google sign-in controls with S02–S04. Choose Sozo Reviewer and Continue to open S09. Select Use code and Verify. No external sign-in occurs.

@@ -15,13 +15,20 @@ const demoCarriers = {
  danish:listing('Danish','pickup',97,50,45,false,1300,'Open'),
  farah:listing('Farah','mini',98,65,60,true,1750,'Covered')
 }
-const listingBody=(s,id)=>demoCarriers[id].body||s.bodyType||'Covered'
+const listingBody=(s,id)=>id==='mini'&&s.work?.listing?'Covered':demoCarriers[id].body||s.bodyType||'Covered'
+function carrierRates(s,id){
+ const d=id==='mini'?(s.requestListing||s.work?.listing):null
+ return {base:d?.base??demoCarriers[id].base,loading:s.loading===false?0:d?.loading??150,unloading:s.unloading===false?0:d?.unloading??100}
+}
 function requestDetails(s){
  const matches=compatibleVehicles(s,s).filter(id=>s.vehicleType||id!=='auto')
  const primary=s.carrier||matches[0]||'mini'
  const carrier=demoCarriers[primary]
- const loading=s.loading===false?0:150, unloading=s.unloading===false?0:100
- const total=id=>demoCarriers[id].base+loading+unloading
+ const {loading,unloading}=carrierRates(s,primary)
+ const total=id=>{
+  const rate=carrierRates(s,id)
+  return rate.base+rate.loading+rate.unloading
+ }
  const quantity=s.quantity??6
  const cargo=quantity+(Number(quantity)===1?' box':' boxes')+' · '+s.weight+' kg'
  const time=pickupLabel(s.slot)
@@ -169,7 +176,7 @@ function customerRequest({root,s,screen,btn,visit,save,clean}){
    if(next!=='C13')return actions[next]()
    sending=true
    const event=open?'Posted a load for quotes':'Sent request to '+carrier.name
-   save({step:'request',requestedAt:Date.now(),fee:open?null:total(s.carrier),log:['Customer · '+event,...s.log]},'booking')
+   save({step:'request',requestListing:!open&&s.carrier==='mini'?s.work?.listing:null,requestedAt:Date.now(),fee:open?null:total(s.carrier),log:['Customer · '+event,...s.log]},'booking')
   }
   const actions={
    C02:()=>save({pickupReturn:screen,pickupDraft:{query:s.from,point:s.pickupPoint,recent:s.pickupRecent}},'pickupSearch'),
@@ -211,7 +218,7 @@ function customerRequest({root,s,screen,btn,visit,save,clean}){
   if(!currentOffer(s,offer))return page('Offer expired',summary,open?btn('Compare quotes',()=>visit('quotes')):btn('Close request',closeOffers),'home')
   const confirm=()=>{
    if((id==='mini'&&!eligibleForPickup(s))||!currentOffer(s,offer))return visit('confirmCarrier')
-   save({carrier:id,fee:offer.amount,acceptedOffer:offer,offers:[],step:'booked',
+   save({carrier:id,fee:offer.amount,acceptedOffer:{...offer,acceptedAt:Date.now()},offers:[],step:'booked',
     log:['Customer · Confirmed '+demoCarriers[id].name+' at ₹'+offer.amount,...s.log]},'booking')
   }
   const decline=()=>open&&offers.length>1?save({declined:[...(s.declined||[]),id],choice:null},'quotes'):closeOffers()

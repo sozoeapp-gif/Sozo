@@ -3,10 +3,10 @@
 /** @type {Record<BookingStep, readonly BookingStep[]>} */
 const bookingSteps={
  draft:['review','request'], review:['draft','request'],
- request:['offer','booked','cancel','closed'], offer:['booked','cancel','closed'],
- booked:['pickup','cancel'], cancel:['request','offer','booked','pickup','closed'],
- pickup:['pickup','moving','hold','cancel'], moving:['delivery'],
- delivery:['delivery','due','hold'], hold:['pickup','delivery'],
+ request:['offer','booked','cancel','closed'], offer:['booked','cancel','closed','request'],
+ booked:['pickup','cancel','hold'], cancel:['request','offer','booked','pickup','closed'],
+ pickup:['pickup','moving','hold','cancel'], moving:['delivery','hold'],
+ delivery:['delivery','due','hold'], hold:['pickup','delivery','booked','moving'],
  due:['paid'], paid:['done','issue'], issue:['paid'], done:[], closed:[]
 }
 

@@ -38,8 +38,8 @@ In Try flow, request quotes, respond as Driver and return as Customer. The ten-m
    - In Map, check that the markers fill the area below the tabs with no listing underneath. Tap a fare to see the vehicle, driver, arrival, helpers and price. Close the information and switch to List to compare the selected card.
    - On C09, try **Extra helper available** and **5 min**, then **Show results**. Reopen Filters, tap **Clear** and close the panel to keep the previous choices. Try a maximum total of ₹100 to see the empty state. Choose **Clear** then **Show results** to remove the filters.
    - Pick Imran’s Mini truck and open **View details**. On C10 check ₹450 transport, ₹150 loading and ₹100 unloading. **Request booking** opens C12. On C12, edit **Load details**, change the box count to seven and continue. Check **Selected carrier**, **No payment yet** and the ₹700 estimate before choosing **Send request to Imran**. Alternatively, choose **Post a load** on C01. Edit the five rows on C11 as needed. Save each change to return to the summary. Choose **Review request** and check that C12 shows an open request before choosing **Request quotes**. In Try flow, continue as Driver. In the gallery, return from C13 to see **View request** for the unchanged sample.
-3. On D01 choose **Continue setup**. Confirm the fictional contact on D02. Keep DEMO 17 on D03. The maximum payload is 750 kg and the bed limits are 210 × 145 × 150 cm. D03 starts with the original 140 cm height. On D04, open each row, choose **Use sample photo** on D05 and **Use this file** on D06. Choose **Review application → Submit application**. Choose **Review as admin → Vehicle registration → Request clearer image**. Return as Driver and replace just that sample using the same preview steps.
-4. Resubmit and choose **Review as admin**. Open each of the four rows and select **Mark checked**. Choose **Approve driver → Continue as Driver → Open Work** and go online. Open the job and respond. In the open path, the demo adds quotes from other matching sample drivers. Return as Customer and confirm a quote. Adil and Rafi use a simplified, pre-approved driver view.
+3. On D01 choose **Continue setup**. Confirm the fictional contact on D02. Keep DEMO 17 on D03. The maximum payload is 750 kg and the bed limits are 210 × 145 × 150 cm. D03 starts with the original 140 cm height. On D04, open each row, choose **Use sample photo** on D05 and **Use this file** on D06. Choose **Review application → Submit application**. Choose **Review as admin → Continue with Google → Sozo Reviewer → Continue → Use code → Verify → Vehicle registration → Request clearer image → Confirm decision**. Return as Driver and replace just that sample using the same preview steps.
+4. Resubmit and repeat the staff sign-in. Open each of the four rows and select **Mark checked**. Choose **Approve driver → Confirm decision → Continue as Driver → Open Work** and go online. Open the job and respond. In the open path, the demo adds quotes from other matching sample drivers. Return as Customer and confirm a quote. Adil and Rafi use a simplified, pre-approved driver view.
 5. Mark arrival. Switch to Customer to display the pickup code. Return to Driver and enter it. Under Customer, try Track delivery and simulate a lost signal.
 6. Verify delivery with the second code. Report cash as Customer. Check Driver earnings before and after confirming the payment.
 7. New booking replaces the last order and preserves driver setup. Reset from a booking clears both. Quick test skips setup for an isolated booking test on a fresh demo.
@@ -74,7 +74,7 @@ Try 450 kg with Cargo auto to see the weight warning. Choose Mini truck or edit 
 
 Use one tab. A refresh of the guided demo opens role selection. Local storage holds one booking, its confirmed stop and receiver details, recent pickups, event history, sample document flags and driver status. Use fictional names, numbers and addresses. The demo checks the format of an Indian mobile number and accepts an optional +91 prefix. It sends no verification message.
 
-There is no upload, real account, GPS feed, remote approval, payment collection or cross-device sync. Driver earnings describe only the latest booking. Driver identities, vehicles, pickup windows and rate components are fixtures. The admin queue supports a correction on any one sample per review, approval or rejection. Review history survives New booking. Quick test keeps the original single-truck shortcut.
+There is no upload, real account, GPS feed, remote approval, payment collection or cross-device sync. Driver earnings use retained confirmed receipts. Driver identities, vehicles, pickup windows and rate components are fixtures. The admin queue supports a correction on any one sample per review, approval or rejection. Review history survives New booking. Quick test keeps the original single-truck shortcut.
 
 ## Build and test
 
@@ -113,3 +113,65 @@ In Try flow, refresh during C04 to check the landmark. The guided draft uses loc
 - Direct request — have Imran accept ₹700 and revise to ₹750. Check the extra ₹50, explicitly accept and complete both code checks. Confirm the same cash amount in both roles.
 - Open load — request quotes, send the first quote, select Adil at ₹920, review and confirm. Complete delivery and check the receipt for ₹0 due.
 - Cancellation — try Keep first. Then select No longer needed and confirm. Check C27 in the gallery or booking history in Try flow. Cancellation ends once pickup is verified.
+
+## Driver checks
+
+Build the gallery and run `node gallery-src/check_driver.cjs` with Chrome installed and playwright-core available on NODE_PATH. This uses temporary profiles at 390 × 844 and 320 × 568. Set SOZO_SHOTS=1 to write screenshots to the system temporary directory.
+
+D12–D15 · Open My routes as the approved driver. Add a route, swap stops, preview, save and edit. Check that blank or identical stops and overlapping hours are rejected. The gallery includes a J017 conflict today at 15:00–16:00 IST. Saved routes in Try flow are local to the browser. Map artwork illustrates direction only.
+
+D16–D21 · Open Listings and choose a saved route. Review the total before publishing. One current listing is supported for DEMO 17. C08 checks exact start and destination, payload and time when Imran has a managed listing. Confirmed bookings keep the agreed fare. Data stays in one browser.
+
+D22–D28 · In Try flow post a load first. Go online as Imran and choose Find jobs. View load opens the current request. Direct requests use D26 and D27 instead. Changing a quote requires fresh customer approval. D28 shows the current booking and up to 20 previous local summaries. Gallery jobs are separate samples.
+
+D29–D35 · Use the customer view to reveal 3184 at pickup and 6259 at delivery. Confirm loading and unloading separately. D35 simulates support review and resumes the original step. Codes, GPS and escalation are local examples.
+
+### Live screen preview
+
+From the project root run `npm run build`, then `node gallery-src/watch.cjs`. Open [the live preview](http://127.0.0.1:5194/) in one panel. The viewer uses `gallery-src/watch.html` and the actual built gallery. Set the page ID in watch.html to preview the screen being edited. It refreshes on each build and has no automated clicks. Stop the local server with Ctrl+C. The viewer stays outside the distributable gallery.
+
+D36–D39 · C22–C26 and C32 record local reports only. D38 totals use confirmed receipts in retained history and the current trip, for today or the last seven calendar days in India. Unconfirmed payments stay outstanding. No gateway, support queue or bank connection.
+
+C27–C31 · Try flow keeps 20 local summaries. C29 edits weight, dimensions, quantity or timing before assignment and clears old offers on save. C31 starts a new availability check with no acceptance or codes. A newer stored local booking takes precedence over a stale C29 edit. This is not multi-device locking.
+
+S21–S23 · The urgent call is a demo. Photo checks accept readable JPEG or PNG up to 5 MB, retaining only file name and size. No uploads or external messages. Help cases belong to the current local booking and role.
+
+S12–S15 · Events come from the current local booking. Profiles are local examples. Contact edits do not verify the number or change the sign-in account.
+
+S12 uses the same 12 px gap between notifications in both groups. The browser check measures both at 320 and 390 px.
+
+S16–S20 · Permissions, the other device and deletion request are simulations. No accounts are deleted or device settings changed. Sign-out keeps the current local booking and sample profile for return.
+
+S17 uses native checkbox controls with a separate 42 × 24 px switch track. Browser tests check both directions and labels on all three settings.
+
+S06–S07, S10–S11 · Use Simulate error on S03, then Get help or Simulate restriction. S19 can simulate expiry. No recovery message or credential is sent. S08 reuses the simulated Google button, account chooser and loading spinner. Choose Continue with Google → Sozo Reviewer → Continue. On S09 select Use code and Verify (sample 482613). No passwords or real accounts are used. The gallery opens A01 and Try flow opens driver review. Simulated denial opens S10. No real identity check occurs.
+
+The live preview keeps the phone viewport at 390 × 844 CSS pixels. Fit phone scales the whole view. Show 100% uses browser pixels and allows scrolling in a smaller panel. Tap or click the app directly. The preview does not run a slideshow or change device settings.
+
+S07–S11 reuse the illustrated sign-in layout. Admin access uses `design/art/admin.png`, listed as Dispatch desk in Assets. The artwork shrinks first on short screens so the fields and actions keep their usual size.
+
+S11 keeps 20 px between the session message and Sign in. The shared white panel uses 26 px top corners with 32 px artwork overlap to cover the curve at either preview scale.
+
+Shared text fields use a 2 px inset focus outline on all four edges. The phone checks cover S09, S15, S22 and D18 without changing field dimensions.
+
+A07–A11 · Filter applications by status, check each document and confirm the decision. Open a past file version from the read-only history. Tested both widths, including blocked approval, corrections, required reasons and history filters.
+
+A01–A06 · The admin dashboard links alerts and searchable accounts. Staff can record a reason for a local restriction without removing an active delivery. A34 records these changes. Verified status filters, case-insensitive search, queue counts after two decisions and audit links on both phone sizes.
+
+Run `node gallery-src/check_admin.cjs` with playwright-core and Chrome available. It checks fictional gallery records in a separate session at 390 and 320 px. Gallery decisions are in memory and reset on reload.
+
+A12–A16 · Staff can search sample listings and loads, preview moderation notices, check route maps and review today’s reserved times. Phone checks covered pause, restore, required reasons, history, linked bookings and overlap protection. A16 now shows a seven-day schedule with weekday examples and a one-off reservation.
+
+A17–A22 · Booking queues link to replacement requests, trip events, simulated GPS states and documented handover follow-ups. Checked consent, callback entry into C02, stale and missing GPS and follow-up validation on both phone sizes. Assisted entry logs source and callback suffix only. No external dispatch or final handover verification.
+
+A23–A26 · J016 is the delivered cash mismatch. Staff can flag a dispute, append a supported resolution and filter sample receipts by driver and day. J017 remains unpaid. Phone checks preserved both reports, blocked short settlement, verified totals and an empty driver ledger. Notices are simulated. No payment gateway, export or real money transfer.
+
+A35–A36 · Support staff can claim cases, add private notes, request details, inspect public S23 messages and resolve a case with a reason. Phone tests checked privacy, return navigation, closed cases and the J016 payment link. Only gallery customer cases share this in-memory queue.
+
+A27–A33 · Configuration previews cover vehicle units, checklists, booking rules, direct payments, notification copy and reviewer permissions. Each change requires review and creates a revision in A34. Phone checks covered validation, reviewer visibility, confirmation and audit links. Revisions stay local and do not enforce rules in separate booking flows.
+
+D08–D11 and D40 · Choose Review as admin on D08. Request a correction on A09, confirm on A10 and select View driver status on A11. Replace the single sample on D09. Review all four files again before approval. Use Simulate expiry on D40 to check the work restriction and renewal. Gallery revisions reset on reload.
+
+Run `node gallery-src/check_compact.cjs` with local Chrome and playwright-core. It resizes a 320 × 568 viewport to 320 × 310 after focusing an input. It checks ten screens, dimension errors, accessible control names and keyboard navigation. Test on actual phones with VoiceOver and TalkBack separately.
+
+A22 → A21 → A36 → S23 · Enter evidence, reason and next step. Open Handover support and claim the case. Customer view hides evidence and private notes. Further follow-ups reuse that case until a verified handover or return. Neither outcome is simulated by a staff note.

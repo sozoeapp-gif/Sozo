@@ -269,9 +269,31 @@ Run node gallery-src/build.cjs to regenerate the standalone file. Run python gal
 
 **Sign-in preview** · S02–S05 use sample accounts and a simulated return. Try flow remembers each confirmed name locally, skips S05 for returning profiles and routes the driver by application status. S20 signs out of the demo while retaining the booking. The gallery retains names only for its current session. A role switch remains a review tool. No credentials are collected.
 
+**D16–D21** · Create a listing, edit payload and prices, preview, publish, pause, resume and close. Open Listings and choose a saved route. Review the total before publishing. One current listing is supported for DEMO 17. C08 checks exact start and destination, payload and time when Imran has a managed listing. Confirmed bookings keep the agreed fare. Data stays in one browser.
+
+**D22–D28** · Filter open loads, review access, send or revise an itemised quote, withdraw, decline and reopen jobs. In Try flow post a load first. Go online as Imran and choose Find jobs. View load opens the current request. Direct requests use D26 and D27 instead. Changing a quote requires fresh customer approval. D28 shows the current booking and up to 20 previous local summaries. Gallery jobs are separate samples.
+
+**D29–D35** · C18–C21 and driver pickup, tracking, delivery and handover problems share the guided booking. Delivery leaves payment pending. Use the customer view to reveal 3184 at pickup and 6259 at delivery. Confirm loading and unloading separately. D35 simulates support review and resumes the original step. Codes, GPS and escalation are local examples.
+
+**D36–D39** · C22–C26, C32 and driver collections support cash and direct UPI reports, mismatches, local review, receipts, ratings and earnings. C22–C26 and C32 record local reports only. D38 totals use confirmed receipts in retained history and the current trip, for today or the last seven calendar days in India. Unconfirmed payments stay outstanding. No gateway, support queue or bank connection.
+
+**C27–C31** · Orders, history, request edits and repeat bookings are interactive. C30 retains its original cancellation controls. Try flow keeps 20 local summaries. C29 edits weight, dimensions, quantity or timing before assignment and clears old offers on save. C31 starts a new availability check with no acceptance or codes. A newer stored local booking takes precedence over a stale C29 edit. This is not multi-device locking.
+
+**S21–S23** · Help links the current booking to a local case with a topic, description, optional photo check and follow-up notes. The urgent call is a demo. Photo checks accept readable JPEG or PNG up to 5 MB, retaining only file name and size. No uploads or external messages. Help cases belong to the current local booking and role.
+
+**S12–S15** · Role-specific read status, current booking links and editable sample profile with name validation, initials and a read-only sign-in identity. Events come from the current local booking. Profiles are local examples. Contact edits do not verify the number or change the sign-in account.
+
+**S16–S20** · Settings, notification preferences, location mode, sample sessions and sign-out are interactive. Permissions, the other device and deletion request are simulations. No accounts are deleted or device settings changed. Sign-out keeps the current local booking and sample profile for return.
+
+**S06–S07, S10–S11** · Account recovery, restricted access and session expiry use sample sign-in and support paths. Use Simulate error on S03, then Get help or Simulate restriction. S19 can simulate expiry. No recovery message or credential is sent. S08 reuses the simulated Google button, account chooser and loading spinner. Choose Continue with Google → Sozo Reviewer → Continue. On S09 select Use code and Verify (sample 482613). No passwords or real accounts are used. The gallery opens A01 and Try flow opens driver review. Simulated denial opens S10. No real identity check occurs. S11 returns staff to S08 and customers and drivers to S02.
+
+**Driver schedule** · D12–D15 use local route records, a seven-day picker in India time and half-hour increments. Windows may touch. Overlaps with other routes or J017 are blocked. The gallery uses a sample 15:00–16:00 booking today. Try flow uses the current assignment. The map is illustrative and typed stops remain editable.
+
 **D40 sample validity** · Try flow gives the original licence, registration and insurance 180, 365 and 14 calendar days respectively, including the submission date in India. The vehicle photo has no expiry. A replacement gets at least 365 sample days. Other dates stay unchanged. Earlier saved applications receive dates on first load. These are demonstration settings only.
 
 Expired or missing dates prevent approval, going online, publication and new quotes for Imran. A scheduled pickup must fit within the document dates through the end of its two-hour window. Check again at customer confirmation. Existing assignments keep handover, delivery and payment access. D40 offers renewal after the assignment. Reapproval keeps the driver offline and the listing paused. Other fictional carriers remain separate fixtures.
+
+**Gallery review** · A01–A36 use in-memory examples. D08 opens A08. After a decision, A11 returns to the driver status. D40 can simulate expiry. D11 pauses new work until reapproval. Opening an individual gallery card before starting an application uses its own sample. Configuration changes demonstrate revisions and never change live services.
 
 **Phase 2 guided review** · D01 resumes the first incomplete section. D02 confirms a fictional contact. D03 checks DEMO 17 and whole-number limits for weight and dimensions. D04–D07 use four sample attachments with preview, retry and a separate submission review. A07–A08 share one application in Try flow. A09 checks individual samples. A10 requires four checks for the current submission before approval. A correction keeps the three other file versions. Each submission resets the checks. A11 shows local submissions, outcomes, reasons and versions. D40 lets Imran submit replacement insurance outside an active booking. This takes the driver offline and pauses publishing until a fresh approval. The saved approval must match the current submission for D11 and D16. The gallery cards remain visual previews. There is no real authentication, document upload or shared reviewer service.
 
@@ -315,24 +337,24 @@ Expired or missing dates prevent approval, going online, publication and new quo
 | S03 | Account selection | Interactive prototype | Selection → S04. Cancel → S02 with the existing role preserved. |
 | S04 | Sign-in return | Interactive prototype | New or incomplete profile → S05. Returning customer → C01 or intended record. Driver → D01, D08, D09 or D11 according to approval. Restricted → S10. |
 | S05 | Confirm profile | Interactive prototype | Only if information is missing or needs confirmation. Continue → C01 or D01. Ask for booking contact later. |
-| S06 | Account help | Gallery | Retry → S03. Account recovery → S07. App support → S21. |
-| S07 | Provider recovery | Gallery | Return → S02. Do not create an app password. |
-| S08 | Admin sign-in | Gallery | Assumes separate invited staff login. Valid first factor → S09. Denied → S10. |
-| S09 | Staff verification | Gallery | Valid → A01. Failed → inline error. This is staff MFA only. |
-| S10 | Access restricted | Gallery | Help → S21. Switch → S02 or S08. Driver document fixes use D09. |
-| S11 | Session expired | Gallery | Restore authorized route and safe draft after sign-in. Never resubmit automatically. |
-| S12 | Notifications | Gallery | Tap → S13. Driver variant shows review and job events. |
-| S13 | Notification detail | Gallery | Open the current authorized record. Unavailable record → inbox with explanation. |
-| S14 | Account | Gallery | Routes S15, S12, S16, S21, S20 and D40. |
-| S15 | Edit profile | Gallery | Save → S14. Changing a number resets its contact check, never the Google login. |
-| S16 | Settings | Gallery | Open S17–19. Legal pages use a reading sheet with Back. |
-| S17 | Notification preferences | Gallery | Permission follows a user action. A denial leaves the in-app inbox usable. |
-| S18 | Location and privacy | Gallery | Open device settings when available. Deletion requires its own confirmation. Driver variant shows sharing status. |
-| S19 | Security and sessions | Gallery | Confirm revocation. Current-session sign-out → S20. |
-| S20 | Sign out | Guided prototype | Confirm → S02 or S08. Clear private cached views. Active jobs remain assigned. |
-| S21 | Help | Gallery | Choose record and topic → S22. Allow account help before login. |
-| S22 | Report issue | Gallery | Validate description and attachment. Submit once → S23. |
-| S23 | Issue status | Gallery | Open related record or return to Help. Resolved version shows the outcome. |
+| S06 | Account help | Interactive prototype | Retry → S03. Account recovery → S07. App support → S21. |
+| S07 | Provider recovery | Interactive prototype | Return → S02. Do not create an app password. |
+| S08 | Admin sign-in | Interactive prototype | Simulated invited Google account → confirmation → S09. Denied → S10. |
+| S09 | Staff verification | Interactive prototype | Valid → A01. Failed → inline error. This is staff MFA only. |
+| S10 | Access restricted | Interactive prototype | Help → S21. Switch → S02 or S08. Driver document fixes use D09. |
+| S11 | Session expired | Interactive prototype | Restore authorized route and safe draft after sign-in. Never resubmit automatically. |
+| S12 | Notifications | Interactive prototype | Tap → S13. Driver variant shows review and job events. |
+| S13 | Notification detail | Interactive prototype | Open the current authorized record. Unavailable record → inbox with explanation. |
+| S14 | Account | Interactive prototype | Routes S15, S12, S16, S21, S20 and D40. |
+| S15 | Edit profile | Interactive prototype | Save → S14. Changing a number resets its contact check, never the Google login. |
+| S16 | Settings | Interactive prototype | Open S17–19. Legal pages use a reading sheet with Back. |
+| S17 | Notification preferences | Interactive prototype | Permission follows a user action. A denial leaves the in-app inbox usable. |
+| S18 | Location and privacy | Interactive prototype | Open device settings when available. Deletion requires its own confirmation. Driver variant shows sharing status. |
+| S19 | Security and sessions | Interactive prototype | Confirm revocation. Current-session sign-out → S20. |
+| S20 | Sign out | Interactive prototype | Confirm → S02 or S08. Clear private cached views. Active jobs remain assigned. |
+| S21 | Help | Interactive prototype | Choose record and topic → S22. Allow account help before login. |
+| S22 | Report issue | Interactive prototype | Validate description and attachment. Submit once → S23. |
+| S23 | Issue status | Interactive prototype | Open related record or return to Help. Resolved version shows the outcome. |
 | C01 | Customer home | Interactive | Pickup → C02. Drop-off → C04. Find a carrier starts a direct request. Post a load opens the quote path. In active mode, Track delivery → C19. |
 | C02 | Pickup search | Interactive | Search sample streets and landmarks, enter an address, choose a recent place or simulate current location → C03. Manual entry remains available. Live GPS permission handling is pending. |
 | C03 | Confirm pickup | Interactive | Drag the map under the pin, edit the landmark and explicitly confirm. From Home → C04. Editing pickup in a guided request returns to that form. |
@@ -350,21 +372,21 @@ Expired or missing dates prevent approval, going online, publication and new quo
 | C15 | Quote detail | Interactive | Review the selected driver, price and time left. Decline or continue to C16 while valid. |
 | C16 | Final confirmation | Interactive | Show previous and revised totals. Accept only the current offer. The guided booking stores the agreed fare and closes other offers. |
 | C17 | Driver assigned | Interactive preview | The agreed fare and driver carry forward. Planned behavior includes the following. Arrival → C18. Reassignment replaces identity and invalidates prior codes. |
-| C18 | Pickup handover | Gallery | Verified by D31 → C19. Hide the code after use. Keep it out of notifications. |
-| C19 | Active tracking | Gallery | Expand for events. At destination → C20. Stale view replaces ETA with the last confirmed time. Keep manual pan stable. |
-| C20 | Delivery instructions | Gallery | Receiver needs no login. Verified at D33 → C21. Problems → S22. |
-| C21 | Delivery complete | Gallery | Unpaid → C22. Confirmed → C25. Delivery success never implies payment. |
-| C22 | Choose payment | Gallery | Selected method → C23. Pilot defaults to direct payment only. |
-| C23 | Confirm payment | Gallery | Report → C24. Online variant hands off to provider and awaits server verification. |
-| C24 | Payment status | Gallery | Confirmed → C25. Conflict → C32. Refresh existing attempt before retry. |
-| C25 | Receipt | Gallery | Rate → C26. Describe this as a booking receipt. Avoid invented tax details. |
-| C26 | Rate delivery | Gallery | Submit or skip → C27. Report → S22. Keep rating private. |
-| C27 | Orders | Gallery | Tap → C28. Keep active segment and scroll on return. Empty list offers Find a carrier. |
-| C28 | Order detail | Gallery | Open C19, C25, C29–32 or S22. Hide actions that no longer apply. |
-| C29 | Edit request | Gallery | Save → C13 after revision. If already accepted, refresh C28. |
+| C18 | Pickup handover | Interactive prototype | Verified by D31 → C19. Hide the code after use. Keep it out of notifications. |
+| C19 | Active tracking | Interactive prototype | Expand for events. At destination → C20. Stale view replaces ETA with the last confirmed time. Keep manual pan stable. |
+| C20 | Delivery instructions | Interactive prototype | Receiver needs no login. Verified at D33 → C21. Problems → S22. |
+| C21 | Delivery complete | Interactive prototype | Unpaid → C22. Confirmed → C25. Delivery success never implies payment. |
+| C22 | Choose payment | Interactive prototype | Selected method → C23. Pilot defaults to direct payment only. |
+| C23 | Confirm payment | Interactive prototype | Report → C24. Online variant hands off to provider and awaits server verification. |
+| C24 | Payment status | Interactive prototype | Confirmed → C25. Conflict → C32. Refresh existing attempt before retry. |
+| C25 | Receipt | Interactive prototype | Rate → C26. Describe this as a booking receipt. Avoid invented tax details. |
+| C26 | Rate delivery | Interactive prototype | Submit or skip → C27. Report → S22. Keep rating private. |
+| C27 | Orders | Interactive prototype | Tap → C28. Keep active segment and scroll on return. Empty list offers Find a carrier. |
+| C28 | Order detail | Interactive prototype | Open C19, C25, C29–32 or S22. Hide actions that no longer apply. |
+| C29 | Edit request | Interactive prototype | Save → C13 after revision. If already accepted, refresh C28. |
 | C30 | Cancel request | Interactive prototype | From C13 select a reason, keep the request or confirm to clear the simulated submission and show the reason in empty Orders. Try flow records who cancelled and when, up to pickup verification. Post-pickup support and order history still need work. |
-| C31 | Repeat booking | Gallery | Continue → C07 then C08. Never reuse old codes or prior acceptance. |
-| C32 | Payment issue | Gallery | Submit → S23 and A25. Preserve original payment history. |
+| C31 | Repeat booking | Interactive prototype | Continue → C07 then C08. Never reuse old codes or prior acceptance. |
+| C32 | Payment issue | Interactive prototype | Submit → S23 and A25. Preserve original payment history. |
 | D01 | Driver registration | Interactive prototype | Resume the first incomplete section. Already submitted → D08. Never imply the driver can take work yet. |
 | D02 | Driver details | Interactive prototype | Confirm the masked sample contact → D03. Preserve draft when leaving. |
 | D03 | Vehicle details | Interactive prototype | Invalid units or missing required fields block D04. Use fictional registration DEMO 17. |
@@ -372,72 +394,72 @@ Expired or missing dates prevent approval, going online, publication and new quo
 | D05 | Add document | Interactive prototype | Sample choice → D06. A real file picker is pending. Cancel returns to checklist. Unsupported type or unreadable file explains how to retry. |
 | D06 | Preview document | Interactive prototype | Save → D04 or D09. Failed upload preserves selection and retry. Never use real identifiers. |
 | D07 | Review application | Interactive prototype | Submit once → D08 and A07. No approval by submission alone. |
-| D08 | Pending approval | Guided prototype | Decision notification → D09 or D10. Keep new work unavailable. |
-| D09 | Corrections | Guided prototype | Replace the flagged sample via D04 → D05 → D06. Resubmit from D04 to D08 for a fresh decision. |
-| D10 | Application decision | Guided prototype | Approved → D11 offline. Rejected remains blocked. |
-| D11 | Work dashboard | Guided prototype | Approved and eligible → online with D22 or D26. Failed fetch has its own retry state. Offline never erases active trips. |
-| D12 | Routes | Gallery | Create or edit → D13. Preview → D14. Availability → D15. |
-| D13 | Route editor | Gallery | Check distinct stops and valid times → D14. No multi-stop editor in the first pass. |
-| D14 | Route preview | Gallery | Save → D12. Publish shortcut → D17. Unsupported route keeps manual inputs. |
-| D15 | Availability | Gallery | Block overlapping reservations. Changing availability preserves confirmed work. |
-| D16 | Listings | Guided prototype | Create → D17. Tap → D20. Paused items visibly unavailable. |
-| D17 | Choose route and vehicle | Gallery | Missing route → D13. Missing approval → D40. Valid selection → D18. |
-| D18 | Listing terms | Gallery | Reject excess payload or schedule conflict. Continue → D19. |
-| D19 | Publish review | Gallery | Publish → D20 and C08 when eligible. Save draft if interrupted. |
-| D20 | Listing and requests | Gallery | Request → D26. Manage → D21. Closed version preserves history. |
-| D21 | Listing controls | Gallery | Edit → D18. Confirm selected action → D20. No change to agreed trips. |
-| D22 | Find jobs | Gallery | Open D23. Empty jobs and connection error have separate layouts. |
-| D23 | Load detail | Gallery | Eligible → D24. Unknown fit → request clarification. No customer phone before assignment. |
-| D24 | Quote editor | Gallery | Send → D25 and C14. A revision creates a new version requiring acceptance. |
-| D25 | Offer status | Gallery | Accepted → D29. Lost, expired or withdrawn → D22. No directions on a pending offer. |
-| D26 | Incoming request | Gallery | Review → D27. Expiry returns to D20 with a reason. |
-| D27 | Respond to request | Gallery | Accept → C16 and D25. Counter → D24. Decline → reason and return D20. |
-| D28 | Jobs | Gallery | Open → D29 or current trip step. Preserve history filters. |
-| D29 | Assigned job | Gallery | Navigate → D30. Replacement request → D35. No pickup confirmation code displayed. |
-| D30 | Arrive at pickup | Gallery | Arrived → D31 and C18. Do not mark arrival based solely on GPS. |
-| D31 | Pickup verification | Gallery | Valid code and server acknowledgement → D32. Mismatch, retry limit or failed handover → D35. |
-| D32 | In transit | Gallery | Arrived → D33. Delay → D35. Location permission stays independent from trip status. |
-| D33 | Verify delivery | Gallery | Verified → D34 and C21. Refusal or damage → D35. Never reuse the pickup code. |
-| D34 | Delivery outcome | Gallery | Record → D36. If already settled, open D39. |
-| D35 | Trip exception | Gallery | Escalate → A22. Before pickup allow reviewed replacement. After pickup require verified return or delivery. |
-| D36 | Record collection | Gallery | Save report → D37. Never mark a platform settlement from this entry. |
-| D37 | Payment outcome | Gallery | Matching reports → D39. Mismatch → A25. Retain pending until confirmed. |
-| D38 | Earnings | Gallery | Open transaction → D39. Do not count outstanding money as received. |
-| D39 | Transaction | Gallery | Open D29 in history mode or S22. |
-| D40 | Vehicle renewals | Guided prototype | Submit a sample replacement directly for review. Expiry blocks new jobs. A confirmed assignment remains accessible. |
-| A01 | Operations dashboard | Gallery | Queue links → A02, A07, A17, A23 or A35. Clicking a count opens the corresponding filtered list. |
-| A02 | Alerts | Gallery | Open relevant record. Reading an alert never resolves its case. |
-| A03 | Customers | Gallery | Select → A04. Restrict personal data to authorized roles. |
-| A04 | Customer record | Gallery | Open A18 or A36. Access changes → A34. Protect active deliveries. |
-| A05 | Drivers | Gallery | Driver → A06. Pending review → A07. |
-| A06 | Driver record | Gallery | Open A08 or A11. Suspension requires a reason and preserves custody. |
-| A07 | Verification queue | Guided prototype | One sample application shares a screen with A08. Queue filters remain planned. |
-| A08 | Application review | Guided prototype | Inspect → A09. Decide → A10 once permitted. History → A11. |
-| A09 | File review | Guided prototype | Return → A08. Marking one file accepted cannot approve the driver. |
-| A10 | Driver decision | Guided prototype | Missing approval disables final approval. Outcome → D09 or D10 plus A11. Stale revision forces refresh. |
-| A11 | Review history | Guided prototype | Read-only list of decisions, reasons and file versions. Reopening past files remains planned. |
-| A12 | Listings and requests | Gallery | Select → A13. Preserve the chosen record type. |
-| A13 | Listing review | Gallery | Moderate → A14. Confirmed jobs → A18. |
-| A14 | Moderation | Gallery | Confirm → A13 and A34. Preserve booked commitments. |
-| A15 | Routes | Gallery | Select → A16. On phone use List and Map tabs. |
-| A16 | Route detail | Gallery | Open A13 or A18. Prevent editing across confirmed reservations. |
-| A17 | Booking queue | Gallery | Open A18. Assisted entry reuses C02–12 with recorded callback and source. |
-| A18 | Booking control | Gallery | Recheck acceptance before assigning. A19 for pre-pickup replacement. Active → A21. Payment → A24. |
-| A19 | Reassignment | Gallery | Only before pickup. Invalidate old assignment access. Post-pickup → A22. |
-| A20 | Live trips | Gallery | Select on either side → synchronize map and list. Open A21. No GPS → show event-only record. |
-| A21 | Trip events | Gallery | View linked A22 and A24. Do not allow silent edits. |
-| A22 | Exception resolution | Gallery | Require evidence and a reason to resolve. Do not auto-close an unpaid job or failed handover. |
-| A23 | Payment ledger | Gallery | Select → A24. Keep amounts collected directly distinct from gateway records. |
-| A24 | Payment record | Gallery | Review → A25. Mask provider identifiers. Leave original events intact. |
-| A25 | Reconcile | Gallery | Append resolution → A24 and A34. Notify both parties. Avoid double posting. |
-| A26 | Earnings summary | Gallery | Drill down → A23 filtered to the chosen driver. |
-| A27 | Configuration | Gallery | Open A28–34. Hide privileged settings from restricted staff. |
-| A28 | Vehicles and units | Gallery | Reject inconsistent units. Archive referenced types. Log changes → A34. |
-| A29 | Document requirements | Gallery | Show effect on pending submissions before publishing. Version changes → A34. |
-| A30 | Booking rules | Gallery | Block invalid combinations. Apply prospectively and record A34. |
-| A31 | Payment methods | Gallery | Confirm changes for new bookings only → A34. |
-| A32 | Notification templates | Gallery | Demo does not send messages. Validate placeholders and record published revisions. |
-| A33 | Role permissions | Gallery | Prevent unauthorized privilege grants or removal of final admin. Confirm → A34. |
-| A34 | Audit log | Gallery | Return to originating record when authorized. No delete action. |
-| A35 | Issues | Gallery | Select → A36. Related trip incident → A22. |
-| A36 | Issue resolution | Gallery | Update S23. Link payment disputes to A25 and custody incidents to A22. |
+| D08 | Pending approval | Interactive prototype | Decision notification → D09 or D10. Keep new work unavailable. |
+| D09 | Corrections | Interactive prototype | Replace the flagged sample via D04 → D05 → D06. Resubmit from D04 to D08 for a fresh decision. |
+| D10 | Application decision | Interactive prototype | Approved → D11 offline. Rejected remains blocked. |
+| D11 | Work dashboard | Interactive prototype | Approved and eligible → online with D22 or D26. Failed fetch has its own retry state. Offline never erases active trips. |
+| D12 | Routes | Interactive prototype | Create or edit → D13. Preview → D14. Availability → D15. |
+| D13 | Route editor | Interactive prototype | Check distinct stops and valid times → D14. No multi-stop editor in the first pass. |
+| D14 | Route preview | Interactive prototype | Save → D12. Publish shortcut → D17. Unsupported route keeps manual inputs. |
+| D15 | Availability | Interactive prototype | Block overlapping reservations. Changing availability preserves confirmed work. |
+| D16 | Listings | Interactive prototype | Create → D17. Tap → D20. Paused items visibly unavailable. |
+| D17 | Choose route and vehicle | Interactive prototype | Missing route → D13. Missing approval → D40. Valid selection → D18. |
+| D18 | Listing terms | Interactive prototype | Reject excess payload or schedule conflict. Continue → D19. |
+| D19 | Publish review | Interactive prototype | Publish → D20 and C08 when eligible. Save draft if interrupted. |
+| D20 | Listing and requests | Interactive prototype | Request → D26. Manage → D21. Closed version preserves history. |
+| D21 | Listing controls | Interactive prototype | Edit → D18. Confirm selected action → D20. No change to agreed trips. |
+| D22 | Find jobs | Interactive prototype | Open D23. Empty jobs and connection error have separate layouts. |
+| D23 | Load detail | Interactive prototype | Eligible → D24. Unknown fit → request clarification. No customer phone before assignment. |
+| D24 | Quote editor | Interactive prototype | Send → D25 and C14. A revision creates a new version requiring acceptance. |
+| D25 | Offer status | Interactive prototype | Accepted → D29. Lost, expired or withdrawn → D22. No directions on a pending offer. |
+| D26 | Incoming request | Interactive prototype | Review → D27. Expiry returns to D20 with a reason. |
+| D27 | Respond to request | Interactive prototype | Accept → C16 and D25. Counter → D24. Decline → reason and return D20. |
+| D28 | Jobs | Interactive prototype | Open → D29 or current trip step. Preserve history filters. |
+| D29 | Assigned job | Interactive prototype | Navigate → D30. Replacement request → D35. No pickup confirmation code displayed. |
+| D30 | Arrive at pickup | Interactive prototype | Arrived → D31 and C18. Do not mark arrival based solely on GPS. |
+| D31 | Pickup verification | Interactive prototype | Valid code and server acknowledgement → D32. Mismatch, retry limit or failed handover → D35. |
+| D32 | In transit | Interactive prototype | Arrived → D33. Delay → D35. Location permission stays independent from trip status. |
+| D33 | Verify delivery | Interactive prototype | Verified → D34 and C21. Refusal or damage → D35. Never reuse the pickup code. |
+| D34 | Delivery outcome | Interactive prototype | Record → D36. If already settled, open D39. |
+| D35 | Trip exception | Interactive prototype | Escalate → A22. Before pickup allow reviewed replacement. After pickup require verified return or delivery. |
+| D36 | Record collection | Interactive prototype | Save report → D37. Never mark a platform settlement from this entry. |
+| D37 | Payment outcome | Interactive prototype | Matching reports → D39. Mismatch → A25. Retain pending until confirmed. |
+| D38 | Earnings | Interactive prototype | Open transaction → D39. Do not count outstanding money as received. |
+| D39 | Transaction | Interactive prototype | Open D29 in history mode or S22. |
+| D40 | Vehicle renewals | Interactive prototype | Submit a sample replacement directly for review. Expiry blocks new jobs. A confirmed assignment remains accessible. |
+| A01 | Operations dashboard | Interactive prototype | Queue links → A02, A07, A17, A23 or A35. Clicking a count opens the corresponding filtered list. |
+| A02 | Alerts | Interactive prototype | Open relevant record. Reading an alert never resolves its case. |
+| A03 | Customers | Interactive prototype | Select → A04. Restrict personal data to authorized roles. |
+| A04 | Customer record | Interactive prototype | Open A18 or A36. Access changes → A34. Protect active deliveries. |
+| A05 | Drivers | Interactive prototype | Driver → A06. Pending review → A07. |
+| A06 | Driver record | Interactive prototype | Open A08 or A11. Suspension requires a reason and preserves custody. |
+| A07 | Verification queue | Interactive prototype | Waiting, Returned and Done filter four gallery examples or the current guided submission. Open A08. |
+| A08 | Application review | Interactive prototype | Inspect → A09. Decide → A10 once permitted. History → A11. |
+| A09 | File review | Interactive prototype | Return → A08. Marking one file accepted cannot approve the driver. |
+| A10 | Driver decision | Interactive prototype | Missing approval disables final approval. Outcome → D09 or D10 plus A11. Stale revision forces refresh. |
+| A11 | Review history | Interactive prototype | Filter by document and open a read-only sample version on A09. Historical attachments are represented by version and expiry metadata. |
+| A12 | Listings and requests | Interactive prototype | Select → A13. Preserve the chosen record type. |
+| A13 | Listing review | Interactive prototype | Moderate → A14. Confirmed jobs → A18. |
+| A14 | Moderation | Interactive prototype | Confirm → A13 and A34. Preserve booked commitments. |
+| A15 | Routes | Interactive prototype | Select → A16. On phone use List and Map tabs. |
+| A16 | Route detail | Interactive prototype | Select one of seven dates. Open A13 or A18. Preserve booked times when moderating a recurring listing. |
+| A17 | Booking queue | Interactive prototype | Open A18. Assisted entry reuses C02–12 with recorded callback and source. |
+| A18 | Booking control | Interactive prototype | Recheck acceptance before assigning. A19 for pre-pickup replacement. Active → A21. Payment → A24. |
+| A19 | Reassignment | Interactive prototype | Only before pickup. Invalidate old assignment access. Post-pickup → A22. |
+| A20 | Live trips | Interactive prototype | Select on either side → synchronize map and list. Open A21. No GPS → show event-only record. |
+| A21 | Trip events | Interactive prototype | View linked A22 and A24. Do not allow silent edits. |
+| A22 | Exception resolution | Interactive prototype | Evidence, reason and next step append to A21 and one A36 case. Keep custody and payment unchanged until verified. |
+| A23 | Payment ledger | Interactive prototype | Select → A24. Keep amounts collected directly distinct from gateway records. |
+| A24 | Payment record | Interactive prototype | Review → A25. Mask provider identifiers. Leave original events intact. |
+| A25 | Reconcile | Interactive prototype | Append resolution → A24 and A34. Notify both parties. Avoid double posting. |
+| A26 | Earnings summary | Interactive prototype | Drill down → A23 filtered to the chosen driver. |
+| A27 | Configuration | Interactive prototype | Open A28–34. Hide privileged settings from restricted staff. |
+| A28 | Vehicles and units | Interactive prototype | Reject inconsistent units. Archive referenced types. Log changes → A34. |
+| A29 | Document requirements | Interactive prototype | Show effect on pending submissions before publishing. Version changes → A34. |
+| A30 | Booking rules | Interactive prototype | Block invalid combinations. Apply prospectively and record A34. |
+| A31 | Payment methods | Interactive prototype | Confirm changes for new bookings only → A34. |
+| A32 | Notification templates | Interactive prototype | Demo does not send messages. Validate placeholders and record published revisions. |
+| A33 | Role permissions | Interactive prototype | Prevent unauthorized privilege grants or removal of final admin. Confirm → A34. |
+| A34 | Audit log | Interactive prototype | Return to originating record when authorized. No delete action. |
+| A35 | Issues | Interactive prototype | Select → A36. Related trip incident → A22. |
+| A36 | Issue resolution | Interactive prototype | Update S23. Link payment disputes to A25 and custody incidents to A22. |

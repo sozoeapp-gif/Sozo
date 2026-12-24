@@ -39,7 +39,7 @@ body.testing>:is(.bar,main,#mobile){display:none}
 .journey .demoPhone{width:var(--w);height:var(--h);transform-origin:top left;transform:scale(var(--demo-fit));container-type:size}
 .journey button{justify-content:center;min-height:44px;white-space:normal}
 .journey .return{gap:3px;padding:8px;font-size:14px;color:inherit}
-.journey .app button:not(.return):not([data-nav]):not(:where(.bookingPicker,.pickerSheet button,.carrierScreen button,.carrierFilters button,.listingPage .backBtn,.postPage .backBtn,.reviewPage .backBtn,.quotePage button)){width:100%;min-height:54px;font-size:16px}
+.journey .app button:not(.return):not([data-nav]):not(:where(.bookingPicker,.pickerSheet button,.carrierScreen button,.carrierFilters button,.listingPage .backBtn,.postPage .backBtn,.reviewPage .backBtn,.quotePage button,.workPage button,.driverSetup button,.profileEntry button)){width:100%;min-height:54px;font-size:16px}
 .journey .row{text-align:left}
 .journey .row .grow{flex:1}
 .journey .secondary{background:var(--mist)}
