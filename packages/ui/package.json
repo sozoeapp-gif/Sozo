@@ -1,0 +1,13 @@
+{
+  "name": "@sozo/ui",
+  "private": true,
+  "version": "0.1.0",
+  "main": "index.tsx",
+  "peerDependencies": {
+    "expo-constants": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-svg": "*"
+  }
+}

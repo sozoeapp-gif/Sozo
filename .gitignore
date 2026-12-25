@@ -7,8 +7,7 @@ research*.csv
 /uploads/
 
 # Local secrets and credentials
-.env
-.env.*
+.env*
 !.env.example
 .npmrc
 *.pem
@@ -39,3 +38,16 @@ test-results/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# App workspaces
+.expo/
+dist/
+*.tsbuildinfo
+coverage/
+*.p8
+*.mobileprovision
+credentials.json
+backend/.temp/
+backend/.branches/
+apps/*/android/
+apps/*/ios/

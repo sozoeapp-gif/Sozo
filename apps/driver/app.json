@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Sozo Driver",
+    "slug": "sozo-driver",
+    "scheme": "sozo-driver",
+    "platforms": [
+      "android",
+      "ios",
+      "web"
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "android": {
+      "package": "app.sozo.driver"
+    },
+    "ios": {
+      "bundleIdentifier": "app.sozo.driver"
+    },
+    "orientation": "portrait"
+  }
+}

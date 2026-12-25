@@ -1,6 +1,6 @@
 # Carriage · Visual reference library
 
-[Open the original visual board](Carriage-board.svg) · [Read the design brief](../DESIGN.md) · [Screen IDs](../SOZO-TECHNICAL-PLAN.md)
+[Open the original visual board](Carriage-board.svg) · [Read the design brief](../docs/prototype/DESIGN.md) · [Screen IDs](../docs/prototype/TECHNICAL-PLAN.md)
 
 ![Original route, carrier, upload and operations studies](Carriage-board.svg)
 

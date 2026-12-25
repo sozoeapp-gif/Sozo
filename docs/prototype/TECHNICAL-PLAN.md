@@ -1,6 +1,8 @@
 # Sozo · Web prototype and technical plan
 
-**Current screen decisions** — [Screen prompt book](SOZO-SCREEN-PROMPTS.md) maps the 135 destinations. Google is the working login choice. Contact verification and freight handover codes are separate.
+**New application** · [Development roadmap](../ROADMAP.md) · [131-screen checklist](../TRACKER.md) · React Native, Expo and Supabase are the current direction. Angular and Ionic below describe the earlier proposal.
+
+**Current screen decisions** — [Screen prompt book](SCREEN-PROMPTS.md) maps the 135 destinations. Google is the working login choice. Contact verification and freight handover codes are separate.
 
 Planning only • Proposed first deliverable after approval — one self-contained **index.html**. No app install, backend, API key, real document, payment or cloud account. The responsive page itself is the preview. A laptop and phone can load the same file from one development server.
 
@@ -8,9 +10,9 @@ Planning only • Proposed first deliverable after approval — one self-contain
 
 | Inspected reference | Apply to Sozo |
 |---|---|
-| [Carpool tree](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/carpool/mockups/carpool-tree.html) and [mockup strips](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/carpool/mockups/carpool-mockup.html) | Keep role branches, named screens, visual grouping and adjustable overview scale. Select any node to open a working screen, then return to the same tree position. |
-| [Carpool specification](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/carpool/Carpool.md), [admin pages](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/Admin-Pages.md), [decisions](C:/Users/masud/Desktop/DreamCabs/myProject/docs/carpool/DECISIONS.md) and [assumptions](C:/Users/masud/Desktop/DreamCabs/myProject/docs/carpool/ASSUMPTIONS.md) | Keep numbered rules and separate unresolved choices. Include a navigable admin branch alongside the mobile views. Each screen ID maps to a route, incoming condition, action, next state and acceptance test. |
-| [Module structure](C:/Users/masud/Desktop/DreamCabs/myProject/docs/carpool/README.md), [development milestones](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/Dev-Plan.md) and [phone setup](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/Phone-Setup.md) | Preserve feature boundaries, scenario checks, local iteration and regression comparisons. Use browser URLs for daily Wi-Fi review. Share types and components through workspace packages once the app is built. |
+| Carpool tree (`DreamCabs/Saqib/docs/carpool/mockups/carpool-tree.html`) and mockup strips (`DreamCabs/Saqib/docs/carpool/mockups/carpool-mockup.html`) | Keep role branches, named screens, visual grouping and adjustable overview scale. Select any node to open a working screen, then return to the same tree position. |
+| Carpool specification (`DreamCabs/Saqib/docs/carpool/Carpool.md`), admin pages (`DreamCabs/Saqib/docs/Admin-Pages.md`), decisions (`DreamCabs/myProject/docs/carpool/DECISIONS.md`) and assumptions (`DreamCabs/myProject/docs/carpool/ASSUMPTIONS.md`) | Keep numbered rules and separate unresolved choices. Include a navigable admin branch alongside the mobile views. Each screen ID maps to a route, incoming condition, action, next state and acceptance test. |
+| Module structure (`DreamCabs/myProject/docs/carpool/README.md`), development milestones (`DreamCabs/Saqib/docs/Dev-Plan.md`) and phone setup (`DreamCabs/Saqib/docs/Phone-Setup.md`) | Preserve feature boundaries, scenario checks, local iteration and regression comparisons. Use browser URLs for daily Wi-Fi review. Share types and components through workspace packages once the app is built. |
 
 Review was read-only. Existing HTML and written workflows informed this plan. No reference application was run or modified.
 

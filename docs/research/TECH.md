@@ -1,5 +1,5 @@
 # Carriage | Technology and operating costs
-19 December 2026 · [Product and field plan](README.md) · Recheck linked allowances before deployment. All volumes below are planning assumptions.
+19 December 2026 · [Product and field plan](FIELD-PLAN.md) · Recheck linked allowances before deployment. All volumes below are planning assumptions.
 
 ## Three ways to run it
 
@@ -47,16 +47,16 @@ Check usage daily during pilot. At 60% projected monthly use, reduce subscriptio
 
 ## Dream Cabs review
 
-Read-only source review under [Desktop/DreamCabs](C:/Users/masud/Desktop/DreamCabs). No running deployment, provider account, production traffic, credentials or free server capacity was assumed. These are implementation references, not runtime verification.
+Read-only source review under Desktop/DreamCabs (`DreamCabs`). No running deployment, provider account, production traffic, credentials or free server capacity was assumed. These are implementation references, not runtime verification.
 
 | Local evidence | Decision for Carriage |
 |---|---|
-| [Existing Carriage research](C:/Users/masud/Desktop/DreamCabs/Carriage/CARRIAGE_RESEARCH_AND_FRAMEWORK.md) and [HTML mockup](C:/Users/masud/Desktop/DreamCabs/Carriage/index.html) | Run usability interviews with the existing vehicle choices and local landmarks. Hide or label simulated prices and tracking. Park tippers and multiple stops. |
-| [Carriage app.js](C:/Users/masud/Desktop/DreamCabs/Carriage/app.js) around lines 365–470 | Unknown addresses become synthetic x/y points. Distance uses drawing coordinates and a scale factor. Replace the entire pricing input with driver quotes. Keep unrecognised addresses as text. |
-| [Deployment notes](C:/Users/masud/Desktop/DreamCabs/myProject/DEPLOY.md) and [mobile dependencies](C:/Users/masud/Desktop/DreamCabs/myProject/driver-mobile/package.json) | Ionic/Angular and Capacitor are a useful client starting point. Laravel, MySQL, Reverb and queue processes require a suitable host. If an existing server has approved spare capacity, compare a separate Laravel deployment against rewriting the backend. Isolate credentials, data, backups, queues and resource limits. |
-| [FareNegotiationController.php](C:/Users/masud/Desktop/DreamCabs/myProject/backend/app/Http/Controllers/FareNegotiationController.php) around lines 401–405 and [DispatchHopJob](C:/Users/masud/Desktop/DreamCabs/myProject/backend/app/Jobs/DispatchHopJob.php) | Carry over transaction, fresh state check and staged dispatch concepts. Add cargo fit, labour and quote versions. Use operator-managed timeouts first. |
-| [Driver location service](C:/Users/masud/Desktop/DreamCabs/myProject/driver-mobile/src/app/core/background-location.service.ts) | Reuse watcher cleanup, stop-on-session-end and native/web separation after testing. Keep location optional. |
-| [Carpool decisions](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/Decisions-and-Status.md) | Adapt code lockouts, incident reporting and manual fallback. Avoid automatic completion when custody remains open. The documented five-second cadence is expensive at scale. |
+| Existing Carriage research (`DreamCabs/Carriage/CARRIAGE_RESEARCH_AND_FRAMEWORK.md`) and HTML mockup (`DreamCabs/Carriage/index.html`) | Run usability interviews with the existing vehicle choices and local landmarks. Hide or label simulated prices and tracking. Park tippers and multiple stops. |
+| Carriage app.js (`DreamCabs/Carriage/app.js`) around lines 365–470 | Unknown addresses become synthetic x/y points. Distance uses drawing coordinates and a scale factor. Replace the entire pricing input with driver quotes. Keep unrecognised addresses as text. |
+| Deployment notes (`DreamCabs/myProject/DEPLOY.md`) and mobile dependencies (`DreamCabs/myProject/driver-mobile/package.json`) | Ionic/Angular and Capacitor are a useful client starting point. Laravel, MySQL, Reverb and queue processes require a suitable host. If an existing server has approved spare capacity, compare a separate Laravel deployment against rewriting the backend. Isolate credentials, data, backups, queues and resource limits. |
+| FareNegotiationController.php (`DreamCabs/myProject/backend/app/Http/Controllers/FareNegotiationController.php`) around lines 401–405 and DispatchHopJob (`DreamCabs/myProject/backend/app/Jobs/DispatchHopJob.php`) | Carry over transaction, fresh state check and staged dispatch concepts. Add cargo fit, labour and quote versions. Use operator-managed timeouts first. |
+| Driver location service (`DreamCabs/myProject/driver-mobile/src/app/core/background-location.service.ts`) | Reuse watcher cleanup, stop-on-session-end and native/web separation after testing. Keep location optional. |
+| Carpool decisions (`DreamCabs/Saqib/docs/Decisions-and-Status.md`) | Adapt code lockouts, incident reporting and manual fallback. Avoid automatic completion when custody remains open. The documented five-second cadence is expensive at scale. |
 
 ## First engineering backlog
 

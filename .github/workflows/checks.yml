@@ -1,0 +1,55 @@
+name: Sozo CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sozo-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Sozo checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.3'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Documentation links
+        run: node --test tests/docs.test.cjs
+      - name: Build prototype
+        run: npm run build
+      - name: Test Customer, Driver and Admin in Chrome
+        shell: bash
+        run: |
+          set -eu
+          for entry in customer:8091 driver:8092 admin:8093; do
+            app=${entry%:*}
+            port=${entry#*:}
+            (cd "apps/$app" && exec node ../../node_modules/expo/bin/cli start --localhost --port "$port" --max-workers 1) > "$RUNNER_TEMP/$app.log" 2>&1 &
+          done
+          for port in 8091 8092 8093; do
+            curl -fsS --retry 30 --retry-delay 2 --retry-connrefused --max-time 5 "http://127.0.0.1:$port/status" | grep -q 'packager-status:running'
+          done
+          node --test tests/screens.test.cjs
+      - name: Show Expo logs on failure
+        if: failure()
+        run: tail -n 80 "$RUNNER_TEMP"/{customer,driver,admin}.log 2>/dev/null || true

@@ -1,0 +1,85 @@
+import { useState } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  Image,
+  Pressable,
+  useWindowDimensions,
+} from "react-native";
+import { Phone, Button, Icon, art, s, colors as c } from "@sozo/ui";
+import { vehicle } from "@sozo/api";
+export default function Work() {
+  const [online, set] = useState(false);
+  const { width } = useWindowDimensions();
+  return (
+    <Phone driver>
+      {(open) => (
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+          <View style={{ minHeight: 210, flex: 1 }}>
+            <Image
+              source={art.map}
+              style={{ width: "100%", height: "100%", position: "absolute" }}
+            />
+          </View>
+          <View
+            style={[
+              s.sheet,
+              {
+                marginTop: -18,
+                gap: 18,
+                paddingHorizontal: 16,
+                paddingBottom: 14,
+              },
+            ]}
+          >
+            <View style={[s.between, { flexWrap: "wrap" }]}>
+              <Text
+                style={[s.title, { fontSize: Math.min(30, width * 0.067) }]}
+              >
+                {online ? "You’re online" : "You’re offline"}
+              </Text>
+              <Button
+                compact
+                label={online ? "Go offline" : "Go online"}
+                icon={online ? "pause" : "play"}
+                onPress={() => set(!online)}
+              />
+            </View>
+            <View style={s.row}>
+              <Image source={art.van} style={{ width: 88, height: 44 }} />
+              <View>
+                <Text style={s.name}>{vehicle.name}</Text>
+                <Text style={s.note}>
+                  {vehicle.registration} · {vehicle.payloadKg} kg
+                </Text>
+              </View>
+            </View>
+            <View style={s.row}>
+              {["My routes", "Find jobs"].map((label, i) => (
+                <Pressable
+                  accessibilityRole="button"
+                  key={label}
+                  style={[
+                    s.row,
+                    {
+                      flex: 1,
+                      backgroundColor: c.surface,
+                      justifyContent: "center",
+                      borderRadius: 18,
+                      minHeight: 57,
+                    },
+                  ]}
+                  onPress={() => open(label)}
+                >
+                  <Icon name={i ? "search" : "route"} />
+                  <Text style={[s.name, { fontSize: 15 }]}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+      )}
+    </Phone>
+  );
+}

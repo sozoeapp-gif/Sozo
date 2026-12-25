@@ -1,10 +1,10 @@
 # Carriage · Visual direction 01
 
-[View the original moodboard](design/Carriage-board.svg) · [Source library by screen and component](design/REFERENCES.md) · [Technical screen map](SOZO-TECHNICAL-PLAN.md)
+[View the original moodboard](../../design/Carriage-board.svg) · [Source library by screen and component](../../design/REFERENCES.md) · [Technical screen map](TECHNICAL-PLAN.md)
 
 ## Direction
 
-**Current gallery revision** · [Visual audit and palette](design/review/README.md) · [Interaction specification](SOZO-APP-LOGIC.md)
+**Current gallery revision** · [Visual audit and palette](../../design/review/README.md) · [Interaction specification](APP-LOGIC.md)
 
 **Make the next step easy to find.** Give the route a consistent visual language across customer, driver and admin. A round pickup, a square destination and a fine connecting line repeat in search, quotes, trip history and dispatch. Use white space, dark ink, clear prices, restrained shadows and saffron highlights. Keep the working name configurable.
 
@@ -43,7 +43,7 @@ Use system UI first with Segoe UI on Windows and the platform default on phones.
 
 ## Motion
 
-The phone prototype uses visible, short transitions. Review the 28 examples in [Assets](gallery/index.html#assets). Keep movement separate from booking state so actions remain available immediately.
+The phone prototype uses visible, short transitions. Review the 28 examples in [Assets](../../gallery/index.html#assets). Keep movement separate from booking state so actions remain available immediately.
 
 | Interaction | Timing and behavior |
 |---|---|

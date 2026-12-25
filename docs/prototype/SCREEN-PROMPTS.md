@@ -53,18 +53,18 @@ Stop after each pass. Review a single frame at actual phone width or laptop widt
 
 | Source | Applied decision |
 |---|---|
-| [Technical plan](SOZO-TECHNICAL-PLAN.md) and [pilot flow](SOZO-PILOT.md) | Preserve IDs and the three application boundaries. Separate the two handovers and payment states. Preserve pre-pickup replacement and after-pickup custody. |
-| [Technical notes](TECH.md) and [capacity notes](COST-AND-CAPACITY.md) | Google sign-in, manual approvals, staff MFA, low-dependency location and direct payment. A timestamped event remains valid without live GPS. |
-| [Initial Carriage notes](README.md) and [field log structure](research.example.csv) | Distinguish dimensions, weight, access, help at each end, quoted amount and approved changes. The fixture is illustrative and contains no collected data. |
-| [DreamCabs welcome source](C:/Users/masud/Desktop/DreamCabs/myProject/customer-mobile/src/app/pages/welcome/welcome.page.html) and [login steps](C:/Users/masud/Desktop/DreamCabs/myProject/customer-mobile/src/app/auth/login/login.page.html) | Use a compact introduction and one main action. Keep contact and profile decisions separate. Discard the old phone-first flow. |
-| [Carpool tree](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/carpool/mockups/carpool-tree.html), [mockup strips](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/carpool/mockups/carpool-mockup.html) and [decisions](C:/Users/masud/Desktop/DreamCabs/myProject/docs/carpool/DECISIONS.md) | Follow role branches, route publishing, review and guarded acceptance. Replace passenger and seat concepts with load fit and custody. |
-| [Visual library](design/REFERENCES.md) and [early design brief](DESIGN.md) | Uber rider and driver references for map interaction, Porter for fit, GoPool for route publishing, KUTUMA for job states, Apple for sheets, Carbon for empty states and GOV.UK for file corrections. Use the current Sozo concepts for visual direction. |
+| [Technical plan](TECHNICAL-PLAN.md) and [pilot flow](../research/PILOT.md) | Preserve IDs and the three application boundaries. Separate the two handovers and payment states. Preserve pre-pickup replacement and after-pickup custody. |
+| [Technical notes](../research/TECH.md) and [capacity notes](../research/COST-AND-CAPACITY.md) | Google sign-in, manual approvals, staff MFA, low-dependency location and direct payment. A timestamped event remains valid without live GPS. |
+| [Initial Carriage notes](../research/FIELD-PLAN.md) and [field log structure](../../research.example.csv) | Distinguish dimensions, weight, access, help at each end, quoted amount and approved changes. The fixture is illustrative and contains no collected data. |
+| DreamCabs welcome source (`DreamCabs/myProject/customer-mobile/src/app/pages/welcome/welcome.page.html`) and login steps (`DreamCabs/myProject/customer-mobile/src/app/auth/login/login.page.html`) | Use a compact introduction and one main action. Keep contact and profile decisions separate. Discard the old phone-first flow. |
+| Carpool tree (`DreamCabs/Saqib/docs/carpool/mockups/carpool-tree.html`), mockup strips (`DreamCabs/Saqib/docs/carpool/mockups/carpool-mockup.html`) and decisions (`DreamCabs/myProject/docs/carpool/DECISIONS.md`) | Follow role branches, route publishing, review and guarded acceptance. Replace passenger and seat concepts with load fit and custody. |
+| [Visual library](../../design/REFERENCES.md) and [early design brief](DESIGN.md) | Uber rider and driver references for map interaction, Porter for fit, GoPool for route publishing, KUTUMA for job states, Apple for sheets, Carbon for empty states and GOV.UK for file corrections. Use the current Sozo concepts for visual direction. |
 | Splash, location, notifications, pressed state and login screenshots in the local `Reference Folder/` | Reference only for hierarchy and permission timing. Do not reproduce another app’s brand, illustrations or system dialogs. These iOS examples do not establish Android behavior. |
 | [Google button requirements](https://developers.google.com/identity/branding-guidelines) and [Supabase Google sign-in](https://supabase.com/docs/guides/auth/social-login/auth-google) | Production uses the provider’s approved button and real account flow. No Google password entry or invented account chooser on a Sozo page. |
 
 ## Visual rules
 
-**Visual anchors** — [Night welcome](design/Sozo-Welcome-Night.png) · [Day alternate](design/Sozo-Welcome-Day.png) · [Google login](design/Sozo-Google-Login.png). The earlier SVG board is exploratory. Ignore its visual styling when it conflicts with these images. No new images were generated for this book.
+**Visual anchors** — [Night welcome](../../design/Sozo-Welcome-Night.png) · [Day alternate](../../design/Sozo-Welcome-Day.png) · [Google login](../../design/Sozo-Google-Login.png). The earlier SVG board is exploratory. Ignore its visual styling when it conflicts with these images. No new images were generated for this book.
 
 | Element | Direction |
 |---|---|

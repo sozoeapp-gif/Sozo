@@ -1,6 +1,6 @@
 # Sozo · Screen review
 
-13 generated concepts · 11 mobile and 2 desktop · [Prompt book](../../SOZO-SCREEN-PROMPTS.md)
+13 generated concepts · 11 mobile and 2 desktop · [Prompt book](../../docs/prototype/SCREEN-PROMPTS.md)
 
 [Welcome at night](../Sozo-Welcome-Night.png) · [Day alternate](../Sozo-Welcome-Day.png) · [Google sign-in](../Sozo-Google-Login.png)
 

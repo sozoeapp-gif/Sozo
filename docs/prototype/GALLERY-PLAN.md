@@ -4,7 +4,7 @@
 
 The first deliverable after approval will be a single responsive HTML gallery for customer and driver screens. Its purpose is to compare layouts, states and flow decisions at realistic scale before wiring up the app. The gallery opens directly on the customer journey. No admin panel, role launcher, backend or live transactions in this phase.
 
-[Product context](PRODUCT.md) · [Screen prompt book](SOZO-SCREEN-PROMPTS.md) · [Generated concepts](design/screens/README.md) · [Carpool reference](C:/Users/masud/Desktop/DreamCabs/Saqib/docs/carpool/mockups/carpool-mockup.html)
+[Product context](../research/PRODUCT.md) · [Screen prompt book](SCREEN-PROMPTS.md) · [Generated concepts](../../design/screens/README.md) · Carpool reference (`DreamCabs/Saqib/docs/carpool/mockups/carpool-mockup.html`)
 
 ## 1 · What the reviewer sees
 

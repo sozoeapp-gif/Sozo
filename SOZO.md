@@ -1,8 +1,12 @@
 # Sozo
 
+**Development** · Use this Sozo root for both the [app workspace](docs/SETUP.md) and the gallery. See the [app handoff](docs/HANDOFF.md).
+
+**New application** · [Development roadmap](docs/ROADMAP.md) · [131-screen checklist](docs/TRACKER.md)
+
 Sozo helps customers and drivers agree on vehicle fit, loading help at both ends, timing and price before moving goods. The interface uses **Sozo**. Earlier product research calls the project **Carriage**.
 
-**Current stage** · Offline prototype for design review. Open [the gallery](gallery/index.html) in a browser, or follow the [development guide](PROJECT-GUIDE.md) to run a local server.
+**Current stage** · C01, D11 and A01 have working app previews with fictional data. The offline gallery remains the reference for all 131 screens. Open [the gallery](gallery/index.html) in a browser, or follow the [development guide](docs/PROJECT-GUIDE.md) to run a local server.
 
 **Where we left off · 24 December 2026** · The four remaining cross-role prototype workflows now run locally. The 131 focused phone screens share navigation motion. [Assets](gallery/index.html#assets) includes 28 replayable animation examples, including four loading skeletons. The [navigation audit](gallery-src/README.md#navigation-audit) covered all 131 default screens. Next, review the full booking paths across roles and check keyboards and screen readers on physical phones. See [completed work and checks](#progress) and [remaining work](#remaining-work).
 
@@ -16,7 +20,7 @@ Confirm the final quote as the customer, including when the price is unchanged. 
 
 | Area | Coverage |
 | --- | --- |
-| [Screen map](SOZO-SCREEN-OVERVIEW.md) | 131 unique previews across 23 shared and sign-in screens, 32 customer screens, 40 driver screens and 36 admin screens |
+| [Screen map](docs/prototype/SCREEN-OVERVIEW.md) | 131 unique previews across 23 shared and sign-in screens, 32 customer screens, 40 driver screens and 36 admin screens |
 | [Guided demo](gallery-src/README.md) | One local booking, driver approval and correction, a counteroffer, simulated tracking, handover and cash confirmation |
 | [Source](gallery-src/) | The build embeds the interface and [scene artwork](design/art/) in a single portable HTML file |
 
@@ -24,17 +28,17 @@ The gallery uses sample data and browser storage. Git synchronizes project files
 
 ## Where to make changes
 
-- Start with the [source map and setup](PROJECT-GUIDE.md). Edit `gallery-src/`, rebuild and review `gallery/index.html` alongside the source.
-- Use [screen IDs](SOZO-SCREEN-OVERVIEW.md) to report issues. Check the [interaction rules](SOZO-APP-LOGIC.md) for expected behavior and the [design brief](DESIGN.md) for visual decisions.
-- Treat the [technical plan](SOZO-TECHNICAL-PLAN.md) and [pilot proposal](SOZO-PILOT.md) as planning documents. Keep real participant data and third-party reference screenshots outside version control.
+- Start with the [source map and setup](docs/PROJECT-GUIDE.md). Edit `gallery-src/`, rebuild and review `gallery/index.html` alongside the source.
+- Use [screen IDs](docs/prototype/SCREEN-OVERVIEW.md) to report issues. Check the [interaction rules](docs/prototype/APP-LOGIC.md) for expected behavior and the [design brief](docs/prototype/DESIGN.md) for visual decisions.
+- Treat the [technical plan](docs/prototype/TECHNICAL-PLAN.md) and [pilot proposal](docs/research/PILOT.md) as planning documents. Keep real participant data and third-party reference screenshots outside version control.
 
 ## Progress
 
 | Date | Change | Verification |
 | --- | --- | --- |
-| 2026-12-21 | Existing gallery and walkthrough documented | [Screen overview](SOZO-SCREEN-OVERVIEW.md) and [review notes](design/review/README.md) |
+| 2026-12-21 | Existing gallery and walkthrough documented | [Screen overview](docs/prototype/SCREEN-OVERVIEW.md) and [review notes](design/review/README.md) |
 | 2026-12-22 | Prepared the first Git snapshot, pinned the gallery build and updated the Windows setup guide | Clean build matched the saved HTML byte for byte. Booking and guided journey checks passed in Chrome at 320 × 568, 390 × 844 and 1440 × 900. |
-| 2026-12-23 | Customer booking updates through C04. See the [screen overview](SOZO-SCREEN-OVERVIEW.md#customer) and [walkthrough](gallery-src/README.md#review-script). | The portable gallery built successfully. Browser checks are listed below. The full guided journey has not been rerun for this revision. |
+| 2026-12-23 | Customer booking updates through C04. See the [screen overview](docs/prototype/SCREEN-OVERVIEW.md#customer) and [walkthrough](gallery-src/README.md#review-script). | The portable gallery built successfully. Browser checks are listed below. The full guided journey has not been rerun for this revision. |
 | 2026-12-23 | [C05 Load details](gallery/index.html#role=customer&id=C05&focus=1) added to the gallery and both guided request paths. | Rebuilt the gallery. Checked quantity, unknown weight, review and return from C06 in Chrome. Full guided journey and physical phone checks remain open. |
 | 2026-12-23 | [C05 measurement dropdown](gallery/index.html#role=customer&id=C05&states=C05&focus=1) sits below **Check**. The full-width field uses the rounded background and side padding of the Boxes row. | Rebuilt the gallery and opened the dropdown in Chrome’s Redmi 13 preview. All three options appeared, and **Weight and dimensions** fit on one line. |
 | 2026-12-23 | C05 uses 6 px between labels and fields, with 4 px inside each dimension field. Removed the heavy focus border from numeric fields and the measurement dropdown. Keyboard focus highlights the dropdown and underlines **Check**. | Rebuilt the gallery. Checked the label spacing, focused weight input and dropdown displaying **Total weight** in Chrome’s Redmi 13 preview. |
@@ -129,7 +133,7 @@ For a repeatable check, follow the [driver walkthrough](gallery-src/README.md#ph
 
 ## Remaining work
 
-**Phase 1** · Item 1 of the [implementation ledger](SOZO-APP-LOGIC.md#11--implementation-ledger) passed the offline booking checks. Phase 2 now covers the offline sign-in and application walkthrough.
+**Phase 1** · Item 1 of the [implementation ledger](docs/prototype/APP-LOGIC.md#11--implementation-ledger) passed the offline booking checks. Phase 2 now covers the offline sign-in and application walkthrough.
 
 **Phase 2 remaining** · Live Google sign-in, verified contacts, secure uploads, staff authentication, real document verification and shared review data remain open. The demo uses a fixed mini truck, a masked contact and sample files. DEMO 17 uses the approved measurements in customer searches. Other carriers are separate examples.
 
@@ -148,10 +152,10 @@ Some steps already work in the [guided demo](gallery-src/README.md#review-script
 
 | Area | Remaining work |
 | --- | --- |
-| [Driver D01–D40](SOZO-SCREEN-OVERVIEW.md#driver) | D12–D39 checked against sample bookings. Real dispatch, settlement and support integration remain open. |
-| [Admin A01–A36](SOZO-SCREEN-OVERVIEW.md#admin) | A01–A36 have local interactions. A07–A11 also link to guided review. Outstanding work includes shared storage, real staff permissions, production policy enforcement, verified handovers and provider reconciliation. |
-| [Shared S01–S23](SOZO-SCREEN-OVERVIEW.md#clickable-inventory) | S12–S23 have local account, settings, notifications and help examples. S06–S07 and S10–S11 cover recovery examples. S08–S09 simulate staff access. Real staff authentication is still pending. |
+| [Driver D01–D40](docs/prototype/SCREEN-OVERVIEW.md#driver) | D12–D39 checked against sample bookings. Real dispatch, settlement and support integration remain open. |
+| [Admin A01–A36](docs/prototype/SCREEN-OVERVIEW.md#admin) | A01–A36 have local interactions. A07–A11 also link to guided review. Outstanding work includes shared storage, real staff permissions, production policy enforcement, verified handovers and provider reconciliation. |
+| [Shared S01–S23](docs/prototype/SCREEN-OVERVIEW.md#clickable-inventory) | S12–S23 have local account, settings, notifications and help examples. S06–S07 and S10–S11 cover recovery examples. S08–S09 simulate staff access. Real staff authentication is still pending. |
 | Open checks | Reduced viewport and invalid dimensions passed browser checks. Verify actual iOS and Android keyboards and screen-reader navigation on hardware. |
 | Deferred | Keep the current scrolling behavior for now. Revisit long lists separately. |
 
-Live sign-in, dispatch, location, payments and shared data are later integration work. The [implementation ledger](SOZO-APP-LOGIC.md#11--implementation-ledger) covers the dependencies and decisions still open before a live pilot.
+Live sign-in, dispatch, location, payments and shared data are later integration work. The [implementation ledger](docs/prototype/APP-LOGIC.md#11--implementation-ledger) covers the dependencies and decisions still open before a live pilot.

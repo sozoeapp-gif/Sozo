@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Sozo Admin",
+    "slug": "sozo-admin",
+    "scheme": "sozo-admin",
+    "platforms": [
+      "web"
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
