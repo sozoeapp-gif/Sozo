@@ -1,0 +1,7 @@
+**/.expo/
+**/dist/
+**/coverage/
+**/expo-env.d.ts
+gallery/
+gallery-src/
+design/

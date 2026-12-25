@@ -12,14 +12,31 @@
     "customer": "npm start -w @sozo/customer",
     "driver": "npm start -w @sozo/driver",
     "admin": "npm start -w @sozo/admin",
+    "lint": "eslint apps packages backend tests eslint.config.mjs --max-warnings 0",
+    "format": "prettier --write \"{apps,packages,backend,tests}/**/*.{js,cjs,mjs,ts,tsx}\" eslint.config.mjs",
+    "format:check": "prettier --check \"{apps,packages,backend,tests}/**/*.{js,cjs,mjs,ts,tsx}\" eslint.config.mjs",
     "typecheck": "tsc --noEmit",
+    "check:backend": "node --experimental-strip-types tests/backend.smoke.cjs",
+    "test:database": "node --test tests/database.test.cjs",
+    "db:plan": "node backend/migrate.cjs plan",
+    "db:list": "node backend/migrate.cjs list",
+    "db:apply": "node backend/migrate.cjs apply",
+    "db:verify": "node backend/migrate.cjs verify",
     "test": "node --test tests/*.test.cjs",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test"
   },
   "devDependencies": {
-    "sharp": "0.34.5",
+    "@electric-sql/pglite": "0.6.4",
+    "@eslint/js": "10.0.1",
     "@types/react": "~19.3.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "pg": "8.23.1",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "sharp": "0.34.5",
+    "supabase": "3.8.0",
     "typescript": "~6.0.3",
-    "playwright-core": "1.66.1"
+    "typescript-eslint": "8.77.0"
   }
 }

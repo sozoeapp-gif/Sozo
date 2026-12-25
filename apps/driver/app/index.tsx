@@ -41,6 +41,7 @@ export default function Work() {
               </Text>
               <Button
                 compact
+                tone={online ? "soft" : "ink"}
                 label={online ? "Go offline" : "Go online"}
                 icon={online ? "pause" : "play"}
                 onPress={() => set(!online)}
@@ -64,9 +65,9 @@ export default function Work() {
                     s.row,
                     {
                       flex: 1,
-                      backgroundColor: c.surface,
+                      backgroundColor: c.soft,
                       justifyContent: "center",
-                      borderRadius: 18,
+                      borderRadius: 14,
                       minHeight: 57,
                     },
                   ]}

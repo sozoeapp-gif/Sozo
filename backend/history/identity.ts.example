@@ -1,0 +1,24 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database, MembershipRole } from "./database";
+
+// Never accept a user ID from the screen. Database policies use the session identity.
+export function identity(client: SupabaseClient<Database>) {
+  return {
+    profile: () => client.from("profiles").select("*").single().throwOnError(),
+    saveName(name: string) {
+      const display_name = name.trim();
+      if (!display_name || Array.from(display_name).length > 80 ||
+        /[\u0000-\u001f\u007f]/.test(display_name)) {
+        throw new Error("Enter a display name of 1–80 characters.");
+      }
+      return client.from("profiles").update({ display_name })
+        .is("restricted_at", null).select("*").single().throwOnError();
+    },
+    memberships: () => client.from("role_memberships").select("*").throwOnError(),
+    hasRole: (requested_role: MembershipRole) =>
+      client.rpc("has_sozo_role", { requested_role }).throwOnError(),
+    startDriverOnboarding: () => client.rpc("start_driver_onboarding").throwOnError(),
+    acceptStaffInvitation: (invitation: string) =>
+      client.rpc("accept_staff_invitation", { invitation }).throwOnError(),
+  };
+}

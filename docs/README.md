@@ -5,7 +5,7 @@ Start with the [handoff](HANDOFF.md) for current functionality, [setup](SETUP.md
 ## Development
 
 - [Roadmap](ROADMAP.md) and [screen checklist](TRACKER.md)
-- [Citron design system](DESIGN.md) and [backend conventions](../backend/README.md)
+- [Gallery design reference](DESIGN.md) and [backend conventions](../backend/README.md)
 - [Project context and progress](../SOZO.md)
 
 ## Prototype references

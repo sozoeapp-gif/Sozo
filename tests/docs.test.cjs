@@ -6,7 +6,12 @@ const path = require("node:path");
 test("local Markdown links point to existing files or directories", () => {
   const root = path.resolve(__dirname, "..");
   const broken = [];
-  const excluded = new Set(["private", "research", "uploads", "Reference Folder"]);
+  const excluded = new Set([
+    "private",
+    "research",
+    "uploads",
+    "Reference Folder",
+  ]);
   function visit(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
@@ -18,7 +23,8 @@ test("local Markdown links point to existing files or directories", () => {
       for (const [, href] of source.matchAll(/\]\(([^)#\n]+)(?:#[^)]*)?\)/g)) {
         if (/^(https?:|mailto:)/i.test(href)) continue;
         const target = path.resolve(dir, decodeURI(href));
-        if (!fs.existsSync(target)) broken.push(path.relative(root, file) + " -> " + href);
+        if (!fs.existsSync(target))
+          broken.push(path.relative(root, file) + " -> " + href);
       }
     }
   }

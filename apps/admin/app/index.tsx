@@ -39,6 +39,9 @@ export default function Dashboard() {
           "--accent": colors.accent,
           "--page": colors.page,
           "--ink": colors.ink,
+          "--mist": colors.soft,
+          "--line": colors.line,
+          "--muted": colors.muted,
         } as React.CSSProperties
       }
     >
@@ -54,7 +57,11 @@ export default function Dashboard() {
                 search("");
               }}
             >
-              <Icon size={19} name={icons[i]} />
+              <Icon
+                size={19}
+                name={icons[i]}
+                color={tab === name ? colors.surface : colors.ink}
+              />
               {name}
             </button>
           ))}

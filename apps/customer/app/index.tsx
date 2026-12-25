@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Phone, Button, Sheet, Icon, art, s, colors as c } from "@sozo/ui";
 import { trips } from "@sozo/api";
+
 export default function Home() {
   const { height, width } = useWindowDimensions();
   const [dialog, show] = useState("");
@@ -43,6 +44,7 @@ export default function Home() {
               <Text style={s.title}>Where to?</Text>
               <Button
                 compact
+                tone="soft"
                 label={later ? "Later" : "Now"}
                 icon="time"
                 onPress={() => show("Pickup time")}
@@ -65,8 +67,8 @@ export default function Home() {
                       height: 12,
                       borderRadius: i ? 2 : 6,
                       borderWidth: 2,
-                      borderColor: c.deep,
-                      backgroundColor: i ? c.surface : c.deep,
+                      borderColor: c.ink,
+                      backgroundColor: i ? c.surface : c.gold,
                     }}
                   />
                   <Text style={{ flex: 1, fontSize: 16, color: c.ink }}>
@@ -104,7 +106,7 @@ export default function Home() {
                     } else show(name);
                   }}
                 >
-                  <View style={s.circle}>
+                  <View style={[s.circle, !i && { backgroundColor: c.honey }]}>
                     <Icon name={i ? "time" : "add"} />
                   </View>
                   <View style={{ flex: 1 }}>
