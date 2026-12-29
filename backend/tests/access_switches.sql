@@ -1,0 +1,40 @@
+do $$
+declare
+ admin_claims jsonb:='{"sub":"11111111-1111-4111-8111-111111111111","session_id":"22222222-2222-4222-8222-222222222222"}';
+ customer jsonb:='{"iss":"https://securetoken.google.com/sozo-dev-a6125","aud":"sozo-dev-a6125","sub":"switch-test","firebase":{"sign_in_provider":"google.com"},"email_verified":true,"auth_time":101}';
+ driver jsonb:=customer||'{"auth_time":102}';
+ ref uuid; staff uuid:=gen_random_uuid(); sid uuid:=gen_random_uuid();
+begin
+ perform set_config('request.jwt.claims',customer::text,true);
+ perform public.mobile_access('customer','Test');
+ perform set_config('request.jwt.claims',driver::text,true);
+ perform public.mobile_access('driver');
+ perform set_config('request.jwt.claims',admin_claims::text,true);
+ ref:=(public.admin_directory_page('customers','',1,null,null)#>>'{rows,0,access_ref}')::uuid;
+ if ref is null then raise exception 'No customer switch'; end if;
+ perform public.set_directory_access('customers',ref,false);
+ if public.admin_directory_page('customers','',1,null,null)#>>'{rows,0,status}' is distinct from 'Disabled' then raise exception 'Missing disabled status'; end if;
+ begin perform public.set_directory_access('customers',ref,false);raise exception 'Stale access accepted';exception when raise_exception then if sqlerrm not like 'Access changed%' then raise; end if;end;
+ perform set_config('request.jwt.claims',customer::text,true);
+ if public.mobile_access('customer')->>'status'<>'restricted' or public.edit_mobile_profile('Other','',0)<>'denied' then raise exception 'Customer still allowed'; end if;
+ perform set_config('request.jwt.claims',driver::text,true);
+ if public.mobile_access('driver')->>'status'='restricted' then raise exception 'Driver affected'; end if;
+ perform set_config('request.jwt.claims',admin_claims::text,true);
+ perform public.set_directory_access('customers',ref,true);
+ perform public.set_directory_access('drivers',ref,false);
+ perform set_config('request.jwt.claims',driver::text,true);
+ if public.mobile_access('driver')->>'status'<>'restricted' then raise exception 'Driver still allowed'; end if;
+ perform set_config('request.jwt.claims',customer::text,true);
+ if public.mobile_access('customer')->>'status'='restricted' then raise exception 'Customer not restored'; end if;
+ perform set_config('request.jwt.claims',admin_claims::text,true);
+ perform public.set_directory_access('drivers',ref,true);
+ insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data) values(staff,'staff@example.test',now(),jsonb_build_object('sozo_provision',jsonb_build_object('actor',auth.uid(),'roles',array['admin'])));
+ insert into auth.sessions(id,user_id) values(sid,staff);
+ perform public.set_directory_access('admins',staff,false);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'session_id',sid)::text,true);
+ begin perform public.set_directory_access('drivers',ref,false); raise exception 'Revoked staff allowed'; exception when insufficient_privilege then null; end;
+ perform set_config('request.jwt.claims',admin_claims::text,true);
+ perform public.set_directory_access('admins',staff,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'session_id',sid)::text,true);
+ begin perform public.set_directory_access('admins',(admin_claims->>'sub')::uuid,false); raise exception 'Main account disabled'; exception when insufficient_privilege then null; end;
+end $$;

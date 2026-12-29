@@ -53,6 +53,12 @@ function classify(error: unknown, status?: number): Code {
   if (e?.code === "invalid_credentials") return "invalid";
   if (
     http === 401 ||
+    [
+      "auth/user-token-expired",
+      "auth/invalid-user-token",
+      "auth/user-disabled",
+      "auth/user-not-found",
+    ].includes(e?.code ?? "") ||
     e?.code === "PGRST301" ||
     e?.code === "session_expired" ||
     e?.code === "refresh_token_not_found"

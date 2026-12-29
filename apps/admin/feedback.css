@@ -1,0 +1,128 @@
+.busyLabel,
+.feedback,
+.feedbackMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.busyRing {
+  width: 17px;
+  height: 17px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  flex: none;
+  animation: sozoSpin 0.75s linear infinite;
+}
+.loadPanel {
+  background: white;
+  border: 1px solid #e1e6ed;
+  border-radius: 18px;
+  padding: 22px;
+  font-size: 14px;
+  color: #173553;
+}
+.loadRows > div {
+  display: grid;
+  grid-template-columns: 3fr 2fr 1fr;
+  gap: 12%;
+  padding: 16px 0 4px;
+}
+.loadRows i {
+  background: linear-gradient(105deg, #edf1f6 28%, #fafbfc 48%, #edf1f6 68%);
+  background-size: 225% 100%;
+  height: 14px;
+  border-radius: 8px;
+  animation: sozoScan 1.45s linear infinite;
+}
+.loadRows div:nth-child(2) i:first-child {
+  width: 75%;
+}
+.feedback {
+  display: flex;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  padding: 12px 15px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  animation: sozoEnter 0.26s ease-out both;
+}
+.feedbackMark {
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  justify-content: center;
+  font-weight: 700;
+}
+.feedback button {
+  margin-left: auto;
+  white-space: nowrap;
+  padding: 6px;
+  color: inherit;
+}
+.feedback.toastOK {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 100;
+  max-width: min(430px, calc(100vw - 44px));
+  background: #e4f6ed;
+  color: #116040;
+  border: 1px solid #bce5d1;
+  box-shadow: 0 8px 30px #142b431f;
+}
+.feedback.toastOK button {
+  font-size: 21px;
+  line-height: 1;
+}
+.feedback.leaving {
+  animation: sozoLeave 0.2s ease-in both;
+}
+.feedback.toastError,
+.accessDialog .feedback.toastError[role="alert"] {
+  background: #fff1ed;
+  color: #91351f;
+  border: 1px solid #f4cec4;
+  margin: 12px 0;
+}
+@keyframes sozoEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sozoLeave {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes sozoSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sozoScan {
+  to {
+    background-position: -225% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .busyRing,
+  .feedback,
+  .feedback.leaving,
+  .loadRows i {
+    animation: none;
+  }
+}
+
+.desk:has(.toastOK) + .toastOK {
+  display: none;
+}

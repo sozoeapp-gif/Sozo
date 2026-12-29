@@ -2,7 +2,9 @@
 
 **Start here** · P01 checks the workspace. The first feature is [S01 Welcome](../gallery/index.html#role=customer&id=S01&focus=1). Follow the numbered rows in section 3, one screen at a time. Use the [131-screen tracker](TRACKER.md) for completion and the [handoff](HANDOFF.md) to resume. P09 is a private pilot. P10 covers separately approved production deployment and monitoring.
 
-**Where we are** · The three workspaces, shared packages, GitHub checks and development migration history exist. Sozo-Dev has zero application tables. C01, D11 and A01 are partial examples with fictional data. The [gallery](../gallery/index.html) is the design reference. Real sign-in, end-to-end bookings and deployment remain pending. This plan does not authorize a database reset, purchase or launch.
+**Where we are** · The three workspaces, shared packages, GitHub checks and development migration history exist. Sozo-Dev has private profiles, driver applications and mobile login records. Signed-in destinations are partial screens. Development previews use sample data. The [gallery](../gallery/index.html) is the design reference. Customer and Driver Google sign-in works on Android. Admin account directories are live. End-to-end bookings and deployment remain pending. This plan does not authorize a database reset, purchase or launch.
+
+**P02 progress** · Both Android apps use S04 loading and failure recovery. S05 name confirmation passed on both Android apps. S06 Account Help is connected on Android. S07 is implemented in both mobile apps. S10, S11, S19 and S20 mobile code is implemented and awaits verification. Admin email and password login passed in Chrome on Sozo-Dev. Firebase and Supabase now route restored sessions. See [current evidence](HANDOFF.md#mobile-session-routing).
 
 ## 1. P01 · Installation through development readiness
 
@@ -19,8 +21,8 @@
 
 | Method | Steps | What it proves |
 |---|---|---|
-| **Default · laptop browser only** | Start `npm run customer`, `npm run driver` and `npm run admin` in separate root terminals. Open [Customer](http://localhost:8091), [Driver](http://localhost:8092) or [Admin](http://localhost:8093). In Chrome use F12 then Ctrl+Shift+M for 390 × 844. Save an edit and check refresh. Keep the current screen visible in one preview tab. | Check layout, forms, navigation and web API results. Use separate browser contexts for multi-role tests. Run `npm run check` while all three servers are up. |
-| Optional Android emulator | Follow the [ADB instructions](SETUP.md) with Sozo Android and Expo Go for compatible screens. | Check Android layout, keyboard and Back. |
+| Customer and Driver | Run the selected app’s Metro server and the [Android debug build](SETUP.md#s02-native-google-sign-in) on Sozo_Android. | Use `npm run check:mobile` and verify the screen, keyboard, navigation and provider on the emulator. |
+| Admin | Start `npm run admin` and open [staff sign-in](http://localhost:8093). | Use a desktop browser for dashboard checks. |
 | No emulator · native verification | Have a tester install a private development build on a team device or arrange a real-device lab. Use separate Customer and Driver builds, test accounts and a desktop Admin session. | Test provider callbacks, permissions, camera, file access, push, background GPS and app restarts. Mark unsupported tests blocked until a suitable device is available. |
 
 For a slower laptop start just the app being edited during development. Start all three for the full checks. A browser viewport simulates size only. [Expo web guide](https://docs.expo.dev/workflow/web/).
@@ -80,7 +82,7 @@ Read down the table. Each row is a work sequence, not a single completion checkb
 | 01 · P02 | S01 Welcome first. Launch Customer and Driver, restore session and open the correct next route. | Cold start, resume, corrupt or expired session, offline launch, repeated Continue and protected deep link. No protected content flash or duplicate navigation. |
 | 02 | Configure [Firebase Google sign-in](SETUP.md#firebase-authentication), development Google clients, callback URLs and session storage. S02 sign-in → S03 provider choice → S04 return → S05 incomplete profile only. | Cancel, wrong account, lost connection, repeated callback, restart, empty or long name, returning user. One identity, one profile, correct destination. |
 | 03 | S06 account help → S07 provider recovery. | Missing provider, abandoned recovery, retry or Back. Return safely without revealing account existence. |
-| 04 | S08 staff login → S09 verification or S10 restricted. S11 handles expiry across apps. | Missing or revoked invitation, wrong, expired or reused code, retry limits, role removal mid-session. Deny restricted reads and writes, then test authorized recovery. |
+| 04 | S08 email and password → A01 or access denied. S09 deferred. | Check wrong credentials, non-admin denial, refresh, expiry and sign out. |
 | 05 | S14 account → S15 edit → S16 settings → S17 notifications → S18 location → S19 sessions → S20 sign-out. | Discard edits, concurrent saves, denied or revoked permissions, sign out and switch accounts. Persist valid choices and remove private cached data. |
 | 06 | A27 configuration → A28 units → A29 documents → A30 rules → A31 methods → A32 templates → A33 permissions → A34 audit. | Invalid units, missing fields, disabled payment method, broken template, conflicting edits or unauthorized change. Preserve history and existing booking terms. |
 | 07 · P03 | D01 registration → D02 driver → D03 vehicle → D04 checklist → D05 upload → D06 preview → D07 review → D08 pending. | Duplicate vehicle, invalid payload, mixed units, missing or oversized file, failed replacement, repeated submit. Preserve draft, keep files private and create one application. |
@@ -103,7 +105,7 @@ Read down the table. Each row is a work sequence, not a single completion checkb
 
 ## 4. Database roadmap
 
-All groups below are planned. The [initial identity schema was retired](../backend/README.md) after confirming it was empty. Start fresh in P02 with a new migration after agreeing names, relationships, access and tests. Update the empty-schema checks, client types and helpers together. Preserve both historical migration versions.
+The [mobile session migration](../backend/README.md#current-mobile-access) starts groups 01 and 03. Staff, audit, documents and review workflows remain planned. Preserve existing migration history.
 
 Use a single hosted development project for shared tests. Keep experiments in fixtures or a disposable local database. Before any real pilot create a separate environment with its own credentials. Never copy live personal data into development.
 
@@ -138,13 +140,37 @@ For a shared database, apply reviewed batches when needed. There is no need to r
 2. **Build one screen** using the reference, shared components and typed API. Add unit tests for each business rule, component tests for interaction and database tests for authorized and denied changes. Include a failing test for each bug before fixing it.
 3. **Exercise every control** including Back, close, cancel, retry, disabled actions, links, filters, toggles, sheets, keyboard and focus. Test blank, whitespace, Unicode, malformed, minimum, maximum and just outside each bound. Check loading, empty, one, many, pagination, error and success. Compare small phones, 390 × 844, larger text and desktop Admin.
 4. **Interrupt the flow** with slow or lost network, refresh, background, restart, duplicate tap, stale response, session expiry, revoked permissions, simultaneous users and server failure before and after a write. Verify recovery, privacy, correct data after reload and no duplicate events. Record why a case is inapplicable.
-5. **Verify the handoff** from the previous screen through this screen to each exit. Run browser automation, check backend records and other affected roles. If a destination is unfinished, record that integration as pending. Run the module from its entry after each new connection. Repeat related earlier tests after shared changes.
-6. **Record and review** one result per case in the linked ticket. Run `npm run check` with all servers, plus `npm run check:backend` for development integration. Add new feature tests to CI. Rerun failed cases after fixes. Keep browser, database and physical-device results separate. A missing test stays pending. Complete the module only after all applicable tests pass and review is recorded.
+5. **Verify the handoff** from the previous screen through this screen to each exit. Verify mobile screens on Android and Admin in a browser. Check backend records and other affected roles. If a destination is unfinished, record that integration as pending. Run the module from its entry after each new connection. Repeat related earlier tests after shared changes.
+6. **Record and review** one result per case in the linked ticket. Run `npm run check:mobile` for mobile work, plus `npm run check:backend` for development integration. Add new feature tests to CI. Rerun failed cases after fixes. Keep browser, database and physical-device results separate. A missing test stays pending. Complete the module only after all applicable tests pass and review is recorded.
 
 | Screen / case | Build, environment, role and starting state | Action | Expected UI and stored result | Actual / evidence / defect | Status |
 |---|---|---|---|---|---|
-| S01-01 | New install, Customer, signed out | Open and press Continue twice | One S02 route, no profile created | Pending run | Planned |
-| S01-02 | Driver, expired session | Resume protected link | Recover through S11 without exposing job data | Pending run | Planned |
+| S01-01 | Expo Go, Sozo_Android, both roles signed out | Cold open, double tap Get started, Android Back, Home and recent apps | Correct heading, one S02 preview, one Back to S01, resume at S01 | Both roles passed on Android. No profile writes implemented. | Passed |
+| S01-02 | Driver, expired session | Resume protected link | Recover through S11 without exposing job data | Implementation present, live verification pending | Pending |
+| S01-03 | Chrome, both roles, reduced motion | Check 320, 390, 430 and landscape 844 px, repeated press, keyboard and Back, direct sign-in URL, unknown link | Action fits, unknown route returns to Welcome | [Screen tests](../tests/screens.test.cjs) passed with malformed local storage ignored | Passed |
+| S01-04 | Chrome, both roles, routes already loaded | Go offline, open S02 and return | Both screens usable | [Screen tests](../tests/screens.test.cjs) passed | Passed |
+| S01-05 | Installed build, both roles | First run offline, restart with valid and corrupt credentials | Local artwork loads, only verified sessions reach protected data | Requires standalone build and auth integration | Pending |
+| S02-01 | Customer and Driver, local Chrome | Open Google twice quickly and close without selecting an account | Single provider flow and usable button after cancellation | Both reached accounts.google.com and recovered | Passed |
+| S02-02 | Both web apps | Block pop-ups, check narrow and landscape layouts | Action remains accessible and retryable | [Screen tests](../tests/screens.test.cjs) passed | Passed |
+| S02-03 | Provider errors | Map cancellations, network errors, disabled user, bad config, missing token and rate limits | Actionable messages without provider details | [Unit tests](../tests/signIn.test.cjs) cover error mapping only | Passed |
+| S02-04 | Sozo_Android with Expo Go | Open S02 and check the native-build notice | No fake login | Both layouts inspected, Driver notice checked | Passed |
+| S02-05 | Android callback | Restart during account selection and return | No stuck loading or repeat chooser | Driver passed both restarts with the same signed-in identity. See S04-04 | Passed for Driver |
+| S02-06 | Sozo_Android, Customer and Driver APKs | Verify signing certificates and tap Continue with Google | Real Google sign-in | Both matched Firebase and opened Google. Driver returned to S02 on Back. | Passed |
+| S02-07 | Customer and Driver Android | Sign in, close the app process, relaunch and tap Get started | S02 shows the saved photo, display name and email without a new prompt | Verified on both APKs using the same Google account. Customer also passed JS reload | Passed |
+| S02-08 | Emulator keyboard | Disable stylus writing, focus a temporary shared Field and tap Gboard keys | Full keyboard opens and text appears | Both apps accepted text. Test fields removed | Passed |
+| S02-09 | Customer signed in, Driver initially signed out | Open Driver, sign in with the same account, sign out of Driver and cold restart Customer | Driver requires its own login and its sign-out leaves Customer signed in | Verified on Sozo_Android | Passed |
+| S02-10 | Driver after sign-out | Choose the same Google account again | S02 shows the profile again | Verified. Both apps left signed in | Passed |
+| S02-11 | Both Android apps signed in | Sign out of Customer, cold restart each app, open S02 and sign Customer back in | Customer stays signed out until reauthentication and Driver keeps its session | Passed on Sozo_Android. Google restored the Customer photo, name and email after repeat sign-in | Passed |
+| S03-01 | Both signed-in Android apps | Tap Switch account twice and press Back | One native chooser for the correct app, old session retained | Passed on both builds | Passed |
+| S03-02 | Customer and Driver | Reopen and choose the same account | Profile returns, controls enabled | Verified on both after the native import fix | Passed |
+| S03-03 | Different Google account | Choose a second approved identity | Firebase updates only the initiating app | Simulated credential handoff passed. One real account available | Pending |
+| S03-04 | Unit tests | Cancel with and without cached choice, reject missing token, fail exchange and retry | No exchange on cancel, retry works | [Selection tests](../tests/signIn.test.cjs) | Passed |
+| S04-01 | Both Android builds | Select the authorized Google account | Loading followed by the verified profile | Observed on both apps | Passed |
+| S04-02 | Customer, simulated network error | Open Get help and double-tap Retry | Original inline help verified before S06, one chooser, real account returns | Verified on emulator | Passed |
+| S04-03 | Driver, simulated slow failure | Wait for slow message, then press Back on error | Message after 12 seconds, original profile restored | Verified on emulator | Passed |
+| S04-04 | Driver, signed in | Stop process at Google chooser and separately while S04 is visible, reopen each time | Last persisted profile accessible, no stuck spinner | Verified with one account. Firebase commit timing unknown | Passed |
+| S04-05 | Automated tests | Repeat callbacks, remount, retry, cancel, dismiss, sign-out failure | Only one operation in flight and safe errors | [Sign-in tests](../tests/signIn.test.cjs) | Passed |
+| S04-06 | Profile routing | Restore both apps, reject invalid identities and test restrictions | C01 for Customer, D01/D08/D09/D11 by application, S10 restricted | C01 and D01 passed on Android. Other states passed in fixtures. Dedicated live review accounts pending | Partial |
 
 ### 5.2 Cross-app release tests
 
@@ -199,3 +225,53 @@ Review [Expo workspaces](https://docs.expo.dev/guides/monorepos/), [location lim
 6. **Roll out gradually.** Verify sign-in, availability, both booking routes, handovers, receipts, support and cross-role visibility using controlled test accounts. Monitor crashes, API errors, booking conflicts, delayed alerts and payment discrepancies. Expand only after review.
 7. **If checks fail**, pause rollout, disable affected features, restore the last compatible Admin deployment and maintain support for installed mobile versions. Ship a corrected signed build. Use a reviewed forward database fix and rehearse any restore in isolation. Reconcile affected bookings and money before resuming.
 8. **After release**, review alerts and support reports daily during rollout. Assign owners for incidents, backup drills, dependency updates and regression tests. Record release versions, migration IDs, known issues, fixes and next tasks in the handoff and tracker.
+
+## P02 · S05 profile confirmation
+
+- Customer and Driver passed on Sozo_Android with one authorized identity. Both saved the existing Firebase name and skipped confirmation on restart after Get started.
+- Customer rejected an empty name and normalized repeated spaces on keyboard submission. Driver rejected digits, reopened after Back and handled repeated Continue taps.
+- Automated coverage includes missing letters, Unicode names, 60 and 61 characters, changed account, failed save and confirmation matching.
+- S04-06 uses the hosted Firebase connection and migration 20261226000100. A missing profile goes to S05 unless a previous matching confirmation can initialize it. Repeated initialization preserves existing status.
+
+## P02 · S06 Account Help
+
+| Check | Result |
+|---|---|
+| Driver simulated connection failure → S04 Get help → S06 → Android Back | Returned to signed-out S02. Temporary fault removed. |
+| Customer Recover account and Get help | Guidance displayed. Hardware and header Back returned to S06. |
+| Double-tap Try another account on both apps | One native chooser per attempt. Driver selected the existing account and reached D01. Customer cancelled. |
+| Remaining | Complete S21 guest support separately. Test a second identity and missing Play services on suitable devices. |
+
+## P02 · S07 Google recovery
+
+- Customer and Driver use one shared recovery screen. Both returned through the session check to C01 and D01 respectively. Back and guest help navigation passed on Android.
+- The launcher uses one fixed URL. Automated tests cover overlapping taps, rapid repeats, retry after a rejected launch and clearing a prior failure.
+- Android resolved a handler. External browser steps and a real account reset were deliberately excluded. S21 live support remains pending.
+
+## P02 · Customer and Driver access follow-up
+
+The real Sozo-Dev mobile_access migration is deployed. Both apps have restriction and expiry handling, session management and confirmed sign-out. Keep S10, S11, S19 and S20 open for verification. Remaining checks include distinct Google identities, simultaneous sessions, invalid credentials, failed revocation, no connectivity and actual restriction changes. Full guest support stays under S21.
+
+D01 keeps registration visible and allows Continue for limited offline exploration. This does not satisfy D02–D07 or approval. Keep availability and jobs gated.
+
+## P02 · Small task handoff
+
+- S08 uses hosted Supabase email and password. A confirmed Admin with a valid session and the `dashboard.view` permission can open the A01 account dashboard and sign out. There is no public signup, Google popup or second step. One Sozo-Dev Admin account is active. Chrome verified login, A01 after refresh, sign-out and S08 after refresh.
+- S14 and S16 now link both mobile account menus to S19 and S20. S15 uses a shared Sozo name and optional unverified phone. Migrations 00250 and 00260 are deployed. S15 includes a private photo, preview and explicit save. Save and conflict checks, notification inbox, driver documents, preference sync, legal content and support cases remain open.
+- S17 saves only changed preferences per account and app on this device. Check label taps, native switch gestures and reverting edits. S18 requests optional approximate Android access on tap and links to device settings. Confirm Android permissions after return and plan deletion requests separately. Review the staff migration before deployment. Before enabling A01, verify role removal, expired invitations, cancelled selection, invalid or reused codes, stale sessions and direct access. These changes were not tested in this round.
+
+## Mobile navigation
+
+Customer Home, Orders and Account and Driver Work, Listings, Jobs, Earnings and Account share a persistent tab bar. Closing Account no longer forces a session lookup. Keep resume, expiry, restriction and periodic verification. C27, D16, D28 and D38 require their own data and workflows. Tab selection alone does not complete those screens or grant Driver approval.
+
+### A33 access management
+
+00430 and create-dashboard-user are deployed to Sozo-Dev. The role detail, member list and comparison views are implemented. Verify saved role changes, user creation, assignment and suspension in Sozo-Dev. Test with an approved account only. A34 audit viewer remains separate.
+
+A01 and A33 · 00440 deployed. Keep Today as the default and 50 records per page. Chrome verified Compare roles and isolated tests verified paging.
+
+A01 and A33 · 00450 and 00460 deployed. The original Admin is protected. Customers, Drivers and Administrators have separate access switches in Actions. Use isolated accounts for disable and restore tests.
+
+A01 and A33 · Dashboard layout controls and access filters complete. All access is the default. Changing access filters returns to page one and keeps search and dates.
+
+Admin sign-in, A01 and A33 · Feedback pass complete. Reuse the shared feedback components and extend the isolated Chrome test when adding new Admin actions.

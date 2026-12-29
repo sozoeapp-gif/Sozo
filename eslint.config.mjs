@@ -7,6 +7,8 @@ export default defineConfig(
   {
     ignores: [
       "**/.expo/**",
+      "apps/*/android/**",
+      "apps/*/ios/**",
       "**/dist/**",
       "**/coverage/**",
       "**/expo-env.d.ts",

@@ -20,7 +20,8 @@ for (const seeded of [false, true]) {
         create role anon; create role authenticated; create role service_role;
         create schema auth;
         grant usage on schema auth to anon, authenticated;
-        create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb);
+        create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb,raw_app_meta_data jsonb,banned_until timestamptz,last_sign_in_at timestamptz);
+        create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
         create function auth.jwt() returns jsonb language sql stable as $$
           select nullif(current_setting('request.jwt.claims',true),'')::jsonb $$;
         create function auth.uid() returns uuid language sql stable as $$
@@ -46,7 +47,37 @@ for (const seeded of [false, true]) {
           await db.exec(migrations[1]);
           await db.exec(readFileSync("backend/tests/empty.sql", "utf8"));
           await db.exec("insert into auth.users(id) values(gen_random_uuid())");
-          for (const migration of migrations.slice(2)) await db.exec(migration);
+          await db.exec(migrations[2]);
+          await db.exec(
+            "begin;" +
+              readFileSync("backend/tests/mobile.sql", "utf8") +
+              "rollback;",
+          );
+          for (const migration of migrations.slice(3)) {
+            if (migration.includes("create table sozo_private.admin_users")) {
+              await db.exec(`insert into auth.users(id,email_confirmed_at,raw_app_meta_data) values ('11111111-1111-4111-8111-111111111111',now(),'{"sozo_admin":true}');
+ insert into auth.sessions values ('22222222-2222-4222-8222-222222222222','11111111-1111-4111-8111-111111111111',null);`);
+            }
+            await db.exec(migration);
+          }
+          await db.exec(
+            "begin;" +
+              readFileSync("backend/tests/access_switches.sql", "utf8") +
+              "rollback;begin;" +
+              readFileSync("backend/tests/main_admin.sql", "utf8") +
+              "rollback;begin;" +
+              readFileSync("backend/tests/directory_dates.sql", "utf8") +
+              "rollback;begin;" +
+              readFileSync("backend/tests/admin_management.sql", "utf8") +
+              "rollback;begin;" +
+              readFileSync("backend/tests/admin.sql", "utf8") +
+              "rollback;",
+          );
+          await db.exec(
+            "begin;" +
+              readFileSync("backend/tests/logins.sql", "utf8") +
+              "rollback;",
+          );
         }
       } finally {
         await db.close();

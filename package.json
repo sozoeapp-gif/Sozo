@@ -1,6 +1,9 @@
 {
   "name": "sozo",
   "private": true,
+  "overrides": {
+    "@firebase/util@1.x": "1.15.3"
+  },
   "version": "0.1.0",
   "workspaces": [
     "apps/*",
@@ -23,6 +26,7 @@
     "db:apply": "node backend/migrate.cjs apply",
     "db:verify": "node backend/migrate.cjs verify",
     "test": "node --test tests/*.test.cjs",
+    "check:mobile": "npm run lint && npm run format:check && npm run typecheck && node --test tests/database.test.cjs tests/docs.test.cjs tests/requests.test.cjs tests/signIn.test.cjs",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test"
   },
   "devDependencies": {
@@ -34,6 +38,9 @@
     "pg": "8.23.1",
     "playwright-core": "1.66.1",
     "prettier": "3.10.3",
+    "react-native-gesture-handler": "3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-worklets": "0.13.3",
     "sharp": "0.34.5",
     "supabase": "3.8.0",
     "typescript": "~6.0.3",

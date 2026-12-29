@@ -1,86 +1,37 @@
-import { useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  Image,
-  Pressable,
-  useWindowDimensions,
-} from "react-native";
-import { Phone, Button, Icon, art, s, colors as c } from "@sozo/ui";
-import { vehicle } from "@sozo/api";
-export default function Work() {
-  const [online, set] = useState(false);
-  const { width } = useWindowDimensions();
+import { useRestoredSession } from "@sozo/api/signIn";
+import { Redirect } from "expo-router";
+import { lazy, Suspense, useRef, useCallback } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { Welcome } from "@sozo/ui/welcome";
+const Preview = __DEV__ ? lazy(() => import("../HomePreview")) : null;
+export default function Entry() {
+  const restored = useRestoredSession();
+  const router = useRouter();
+  const { preview } = useLocalSearchParams();
+  const opening = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      opening.current = false;
+    }, []),
+  );
+  if (Preview && preview === "home")
+    return (
+      <Suspense fallback={null}>
+        <StatusBar style="dark" />
+        <Preview />
+      </Suspense>
+    );
+  if (restored === null) return null;
+  if (restored) return <Redirect href="/sign-in" />;
   return (
-    <Phone driver>
-      {(open) => (
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-          <View style={{ minHeight: 210, flex: 1 }}>
-            <Image
-              source={art.map}
-              style={{ width: "100%", height: "100%", position: "absolute" }}
-            />
-          </View>
-          <View
-            style={[
-              s.sheet,
-              {
-                marginTop: -18,
-                gap: 18,
-                paddingHorizontal: 16,
-                paddingBottom: 14,
-              },
-            ]}
-          >
-            <View style={[s.between, { flexWrap: "wrap" }]}>
-              <Text
-                style={[s.title, { fontSize: Math.min(30, width * 0.067) }]}
-              >
-                {online ? "You’re online" : "You’re offline"}
-              </Text>
-              <Button
-                compact
-                tone={online ? "soft" : "ink"}
-                label={online ? "Go offline" : "Go online"}
-                icon={online ? "pause" : "play"}
-                onPress={() => set(!online)}
-              />
-            </View>
-            <View style={s.row}>
-              <Image source={art.van} style={{ width: 88, height: 44 }} />
-              <View>
-                <Text style={s.name}>{vehicle.name}</Text>
-                <Text style={s.note}>
-                  {vehicle.registration} · {vehicle.payloadKg} kg
-                </Text>
-              </View>
-            </View>
-            <View style={s.row}>
-              {["My routes", "Find jobs"].map((label, i) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={label}
-                  style={[
-                    s.row,
-                    {
-                      flex: 1,
-                      backgroundColor: c.soft,
-                      justifyContent: "center",
-                      borderRadius: 14,
-                      minHeight: 57,
-                    },
-                  ]}
-                  onPress={() => open(label)}
-                >
-                  <Icon name={i ? "search" : "route"} />
-                  <Text style={[s.name, { fontSize: 15 }]}>{label}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        </ScrollView>
-      )}
-    </Phone>
+    <Welcome
+      role="driver"
+      onStart={() => {
+        if (opening.current) return;
+        opening.current = true;
+        router.replace("/sign-in");
+      }}
+    />
   );
 }

@@ -1,4 +1,3 @@
-import { Platform } from "react-native";
 import React, { useState } from "react";
 import {
   View,
@@ -8,8 +7,11 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  Easing,
+  Animated,
+  Platform,
 } from "react-native";
-import { useReducedMotion } from "./motion";
+import { GalleryMotion, useReducedMotion } from "./motion";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { paths } from "./icons";
@@ -34,17 +36,19 @@ export function Icon({
   name,
   size = 22,
   color = c.ink,
+  stroke = 1.8,
 }: {
   name: SymbolName;
   size?: number;
   color?: string;
+  stroke?: number;
 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
         d={paths[name]}
         stroke={color}
-        strokeWidth={1.8}
+        strokeWidth={stroke}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -99,14 +103,17 @@ export const s = StyleSheet.create({
   },
   tabs: {
     marginHorizontal: 12,
-    marginBottom: 12,
-    padding: 5,
+    marginBottom: 10,
+    marginTop: 2,
+    gap: 1,
+    paddingVertical: 5,
+    paddingHorizontal: 6,
     borderRadius: 36,
     borderWidth: 1,
     backgroundColor: c.surface,
     borderColor: "#16293F17",
     flexDirection: "row",
-    boxShadow: "0 4px 14px #10243816",
+    boxShadow: "0 7px 24px #10243824, 0 2px 5px #1421310d",
   },
   overlay: {
     flex: 1,
@@ -115,6 +122,7 @@ export const s = StyleSheet.create({
   },
   logo: { fontSize: 30, fontWeight: "800", letterSpacing: -1.65, color: c.ink },
 });
+const AnimatedButton = Animated.createAnimatedComponent(Pressable);
 export function Button({
   label,
   icon,
@@ -140,15 +148,34 @@ export function Button({
         ? c.ink
         : c.surface;
   const reduced = useReducedMotion();
+  const pulse = React.useRef(new Animated.Value(1)).current;
+  function animatePress() {
+    if (reduced) return;
+    pulse.stopAnimation();
+    pulse.setValue(1);
+    const step = (toValue: number, duration: number) =>
+      Animated.timing(pulse, {
+        toValue,
+        duration,
+        useNativeDriver: Platform.OS !== "web",
+        isInteraction: false,
+      });
+    Animated.sequence([
+      step(0.948, 105),
+      step(1.012, 120),
+      step(1, 75),
+    ]).start();
+  }
   return (
-    <Pressable
+    <AnimatedButton
+      onPressIn={animatePress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       aria-busy={loading}
       disabled={disabled || loading}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         s.button,
         { backgroundColor: disabled ? "#E3E6E6" : c[tone] },
         !disabled &&
@@ -158,7 +185,7 @@ export function Button({
             borderColor: "#D7ABA8",
           },
         compact && { minHeight: 46, paddingHorizontal: 12, borderRadius: 26 },
-        pressed && { opacity: 0.72 },
+        !reduced && { transform: [{ scale: pulse }] },
       ]}
     >
       {loading ? (
@@ -188,7 +215,7 @@ export function Button({
       {!loading && icon === "time" && (
         <Icon name="down" size={15} color={foreground} />
       )}
-    </Pressable>
+    </AnimatedButton>
   );
 }
 const customerTabs = [
@@ -203,30 +230,39 @@ const driverTabs = [
   ["Earnings", "earn"],
   ["Account", "user"],
 ] as const;
+const InDock = React.createContext(false);
 export function Phone({
+  accountHome,
+  onAccount,
   driver = false,
   children,
 }: {
   driver?: boolean;
+  onAccount?: () => void;
+  accountHome?: () => void;
   children: (open: (title: string) => void) => React.ReactNode;
 }) {
+  const [previewTab,preview]=useState(0);
+  const docked = React.useContext(InDock);
   const [panel, set] = useState("");
   const close = () => set("");
   return (
-    <SafeAreaView style={s.page}>
+    <SafeAreaView
+      edges={docked ? ["top", "left", "right"] : undefined}
+      style={s.page}
+    >
       <View
         style={[
           s.between,
           {
             height: 68,
             paddingHorizontal: 20,
-            paddingRight: __DEV__ && Platform.OS === "android" ? 62 : 20,
           },
         ]}
       >
         <Text style={s.logo}>Sozo</Text>
         <View style={s.row}>
-          {driver && (
+          {driver && !onAccount && !accountHome && (
             <Pressable
               onPress={() => set("Earnings")}
               style={{
@@ -244,6 +280,7 @@ export function Phone({
           <Pressable
             onPress={() => set("Notifications")}
             accessibilityLabel="Notifications"
+            accessibilityRole="button"
             style={s.circle}
           >
             <Icon name="bell" size={25} />
@@ -261,12 +298,19 @@ export function Phone({
           </Pressable>
         </View>
       </View>
-      {children(set)}
-      <Tabs
-        driver={driver}
-        selected={0}
-        onChange={(i, label) => (i ? set(label) : close())}
-      />
+      {previewTab ? <View style={{flex:1,padding:20,gap:16}}><Text style={s.title}>{(driver?driverTabs:customerTabs)[previewTab][0]}</Text><Text style={s.note}>This section is planned for a later development step.</Text></View>:children(set)}
+      {!docked && (
+        <Tabs
+          driver={driver}
+          selected={previewTab || (accountHome ? (driver ? driverTabs : customerTabs).length - 1 : 0)}
+          onChange={(i,label)=>{
+            if(i && label!=="Account"){preview(i);return}
+            preview(0);
+            if(!i)accountHome?.();
+            else onAccount?.();
+          }}
+        />
+      )}
       <Sheet title={panel} close={close}>
         <Text style={s.note}>
           This section is planned for a later development step.
@@ -362,26 +406,165 @@ export function Tabs({
       style={[s.tabs, !driver && { marginHorizontal: "5%" }]}
     >
       {(driver ? driverTabs : customerTabs).map(([label, icon], i) => (
-        <Pressable
+        <DockItem
           key={label}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: i === selected }}
-          aria-selected={i === selected}
-          style={[s.tab, i === selected && { backgroundColor: c.ink }]}
-          onPress={() => onChange(i, label)}
-        >
-          <Icon name={icon} color={i !== selected ? c.muted : c.surface} />
-          <Text
-            style={{
-              fontSize: 12,
-              fontWeight: "600",
-              color: i !== selected ? c.muted : c.surface,
-            }}
-          >
-            {label}
-          </Text>
-        </Pressable>
+          label={label}
+          icon={icon}
+          driver={driver}
+          active={i === selected}
+          open={() => onChange(i, label)}
+        />
       ))}
     </View>
+  );
+}
+
+function DockItem({
+  label,
+  icon,
+  driver,
+  active,
+  open,
+}: {
+  label: string;
+  icon: SymbolName;
+  driver: boolean;
+  active: boolean;
+  open: () => void;
+}) {
+  const reduced = useReducedMotion();
+  const progress = React.useRef(new Animated.Value(1)).current;
+  React.useEffect(() => {
+    if (!active || reduced) {
+      progress.setValue(1);
+      return;
+    }
+    progress.setValue(0);
+    const animation = Animated.timing(progress, {
+      toValue: 1,
+      duration: 380,
+      easing: Easing.bezier(0.2, 0.75, 0.22, 1),
+      useNativeDriver: Platform.OS !== "web",
+      isInteraction: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [active, reduced, progress]);
+  const wide = active && !driver;
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
+      aria-selected={active}
+      style={{ flex: wide ? 1.22 : 1, minWidth: 0 }}
+      onPress={() => {
+        if (!active) open();
+      }}
+    >
+      <Animated.View
+        style={[
+          s.tab,
+          { paddingVertical: 5 },
+          wide && { flexDirection: "row", gap: 6 },
+          active && {
+            backgroundColor: c.ink,
+            opacity: progress.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0.48, 1],
+            }),
+            transform: [
+              {
+                scale: progress.interpolate({
+                  inputRange: [0, 0.65, 1],
+                  outputRange: [0.9, 1.035, 1],
+                }),
+              },
+            ],
+          },
+        ]}
+      >
+        {active ? (
+          <GalleryMotion kind="tab">
+            <Icon name={icon} size={23} stroke={2.2} color={c.gold} />
+          </GalleryMotion>
+        ) : (
+          <Icon name={icon} size={23} color={c.muted} />
+        )}
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={{
+            flexShrink: 1,
+            fontSize: driver ? 12 : wide ? 14 : 13,
+            fontWeight: active ? "700" : "500",
+            color: active ? c.surface : c.muted,
+          }}
+        >
+          {label}
+        </Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+export function TabShell({
+  driver,
+  account,
+  middle,
+  select,
+  home,
+  profile,
+}: {
+  driver: boolean;
+  account: boolean;
+  middle: number;
+  select: (index: number, last: boolean) => void;
+  home: React.ReactNode;
+  profile: React.ReactNode;
+}) {
+  const items = driver ? driverTabs : customerTabs;
+  const index = middle || (account ? items.length - 1 : 0);
+  const title = items[index][0];
+  return (
+    <SafeAreaView edges={["bottom"]} style={s.page}>
+      <InDock.Provider value={true}>
+        <View style={{ flex: 1, display: index === 0 ? "flex" : "none" }}>
+          {home}
+        </View>
+        <View
+          style={{
+            flex: 1,
+            display: index === items.length - 1 ? "flex" : "none",
+          }}
+        >
+          {profile}
+        </View>
+        {!!middle && (
+          <Phone
+            driver={driver}
+            onAccount={() => select(items.length - 1, true)}
+          >
+            {() => (
+              <View style={{ flex: 1, padding: 20, gap: 16 }}>
+                <Text accessibilityRole="header" style={s.title}>
+                  {title}
+                </Text>
+                <View style={s.panel}>
+                  <Icon name={items[index][1]} />
+                  <Text style={s.note}>
+                    {title} will be available in a later build.
+                  </Text>
+                </View>
+              </View>
+            )}
+          </Phone>
+        )}
+      </InDock.Provider>
+      <Tabs
+        driver={driver}
+        selected={index}
+        onChange={(i) => select(i, i === items.length - 1)}
+      />
+    </SafeAreaView>
   );
 }

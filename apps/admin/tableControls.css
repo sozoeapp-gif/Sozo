@@ -1,0 +1,151 @@
+.desk .dateFilter > button {
+  background: white;
+  border: 1px solid #d9e1eb;
+  color: #52647a;
+  min-height: 46px;
+  padding: 10px 16px;
+  font-weight: 400;
+  border-radius: 25px;
+  font-size: 14px;
+}
+.dateFilter b {
+  font-weight: 600;
+  color: #173553;
+  margin-left: 6px;
+}
+.desk .dateFilter > button:hover {
+  background: #f2f6fc;
+}
+.desk .dateDialog {
+  width: min(92vw, 452px);
+  background: white;
+  border: none;
+  border-radius: 22px;
+  padding: 24px;
+  color: #14263b;
+  box-shadow: 0 20px 60px #132e4b22;
+}
+.dateDialog::backdrop {
+  background: #0b243d65;
+}
+.presets,
+.dateInputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.presets button {
+  background: #f2f5f8;
+  justify-content: center;
+  font-size: 14px;
+  min-height: 42px;
+}
+.presets button[aria-pressed="true"] {
+  background: #173553;
+  color: white;
+}
+.dateDialog h3 {
+  margin: 22px 0 12px;
+  font-size: 16px;
+}
+.desk .dateDialog .dateInputs label {
+  display: block;
+  padding: 0;
+  border: 0;
+  width: auto;
+  font-weight: 600;
+  font-size: 14px;
+}
+.dateInputs input {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #d5dee8;
+  border-radius: 12px;
+  padding: 12px 8px;
+  margin: 6px 0 10px;
+  font-weight: 400;
+}
+.dateDialog .dateActions,
+.tablePager > div,
+.dateEmpty,
+.rangeBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dateDialog .dateActions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.desk .tablePager {
+  justify-content: space-between;
+  margin: 0;
+  padding: 14px 22px;
+  border-top: 1px solid #e5ebf1;
+  font-size: 14px;
+}
+.desk .tablePager button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.desk .tablePager button:disabled {
+  opacity: 0.4;
+}
+.dateEmpty {
+  padding: 26px;
+  justify-content: center;
+  color: #52647a;
+}
+.dateEmpty button {
+  color: #173553;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+}
+.desk .directoryTools {
+  justify-content: flex-start;
+}
+.desk .directoryTools > .primary {
+  margin-left: auto;
+}
+.rangeBar {
+  padding: 18px 24px;
+  justify-content: space-between;
+}
+.desk .rangeBar h2 {
+  padding: 0;
+}
+.directoryFrame {
+  overflow: hidden;
+}
+.directoryScroll {
+  overflow: auto;
+}
+@media (max-width: 520px) {
+  .desk .dateDialog {
+    padding: 18px;
+  }
+  .dateInputs {
+    grid-template-columns: 1fr;
+  }
+  .desk .tablePager {
+    justify-content: center;
+    padding: 14px 8px;
+  }
+  .desk .directoryTools > .primary {
+    margin-left: 0;
+  }
+  .dateFilter > button {
+    flex-wrap: wrap;
+  }
+  .dateFilter {
+    max-width: 100%;
+  }
+  .rangeBar {
+    padding: 14px;
+  }
+}

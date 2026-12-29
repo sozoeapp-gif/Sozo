@@ -44,7 +44,7 @@ async function verify() {
       "begin; set local lock_timeout='4s'; set local statement_timeout='20s'",
     );
     await db.query(
-      fs.readFileSync(path.join(__dirname, "tests/empty.sql"), "utf8"),
+      fs.readFileSync(path.join(__dirname, "tests/logins.sql"), "utf8"),
     );
   } finally {
     try {

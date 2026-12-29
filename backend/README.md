@@ -1,6 +1,21 @@
 # Sozo-Dev · Identity and access
 
-Sozo-Dev has zero application tables. [Migration 20261225000200](migrations/20261225000200_retire_empty_identity.sql) retired the empty schema through the dashboard and recorded its version in the same transaction. The dashboard showed zero Auth users and zero rows in all four tables before cleanup. No backup was taken. The project name, URL, keys and managed tables remain unchanged. Finalize names and relationships when authentication begins in P02. Keep the two historical migrations in order. The first migration is [20261225000100](migrations/20261225000100_identity_access.sql). The local CLI targets this project directly over verified TLS. No dashboard token or linked production project is needed.
+## Current mobile access
+
+[Migration 20261226000200](migrations/20261226000200_mobile_logins.sql) was applied on Sozo-Dev in a transaction that also recorded the version. The previous public mobile_session function moved to sozo_private. Deploy the updated mobile client with this change. Older builds cannot use the previous lookup.
+
+The mobile_access function accepts an app label, an optional confirmed name and an optional sign-in time to revoke. It validates the Firebase claims through the private helper. The private mobile_logins table has RLS and no direct client privileges. Only sessions belonging to the verified Firebase UID are returned or revoked. The app label is descriptive and never grants permissions. Sessions are grouped by signed Firebase auth_time in seconds, so simultaneous sign-ins for one UID in the same second share a record. The list describes observed Sozo sign-ins, not hardware identifiers. Offline sign-out and abandoned installs may leave stale entries. Revocation denies that login on the next Sozo check. It does not revoke the Google account or every Firebase refresh token. Future protected operations must also enforce restrictions and revocation.
+
+[Migration 20261226000100](migrations/20261226000100_mobile_session.sql) is deployed to Sozo-Dev. The dashboard transaction recorded its version after checking both previous versions. Firebase third-party authentication is enabled for sozo-dev-a6125.
+
+- sozo_private.profiles uses the Firebase UID as its text primary key and stores the confirmed name and restriction flag. The optional driver_applications row references that key and holds the review state. Both tables have RLS enabled with direct client access revoked.
+- The private mobile_session helper derives the UID only from the validated token. It checks issuer, audience, verified email and Google provider. Firebase tokens without a PostgreSQL role run as anon. Only the public mobile_access wrapper accepts both anon and authenticated callers and it rejects missing or invalid identities. No service key, custom role assignment or dashboard token is needed on mobile.
+- The optional confirmed_name creates a missing profile once. Repeat calls cannot change an existing profile, restriction or approval. The function returns only the current status. New protected operations must enforce their own permissions server-side.
+- Run npm run test:database for isolated identity, restriction and driver state checks. Run npm run check:backend to confirm unauthenticated requests are denied.
+
+## Historical reset
+
+ [Migration 20261225000200](migrations/20261225000200_retire_empty_identity.sql) retired the empty schema through the dashboard and recorded its version in the same transaction. The dashboard showed zero Auth users and zero rows in all four tables before cleanup. No backup was taken. The project name, URL, keys and managed tables remain unchanged. Keep the two historical migrations in order. The first migration is [20261225000100](migrations/20261225000100_identity_access.sql). The local CLI targets this project directly over verified TLS. No dashboard token or linked production project is needed.
 
 ## Historical access model · retired
 
@@ -20,8 +35,8 @@ Use Node 22 and the locked CLI via npm ci. Keep ordered SQL in backend/migration
 1. Run npm run test:database. Local PostgreSQL tests simulate Auth functions and run from empty and seeded databases. Review SQL and grants before deployment.
 2. For hosted commands, provide PGPASSWORD privately in the deployment session and set PGSSLROOTCERT to the path of the official [Supabase database certificate](https://supabase.com/docs/guides/platform/ssl-enforcement). Never use EXPO_PUBLIC variables for these. Clear credentials after use.
 3. Run npm run db:list and npm run db:plan. Stop if the project or pending files differ from the expected change. Only run npm run db:apply for an approved batch. It confirms automatically and skips Vault and seed data.
-4. Repeat list and plan, then run npm run db:verify. This runs [empty schema checks](tests/empty.sql) inside a transaction rolled back on success or failure. Never run this SQL directly without a rollback wrapper. Use only the designated development database.
-5. Run npm run check:backend to verify public API access boundaries, then npm run check with all three servers. Update [client types](../packages/types/database.ts), API helpers and checks when P02 adds new tables. The old helpers and types in backend/history are reference examples only.
+4. Repeat list and plan, then run npm run db:verify. This runs [login checks](tests/logins.sql) inside a transaction rolled back on success or failure. Never run this SQL directly without a rollback wrapper. Use only the designated development database.
+5. Run npm run check:backend to verify public API access boundaries, then npm run check with all three servers. Keep [client types](../packages/types/database.ts), API helpers and checks aligned with future migrations. The old helpers and types in backend/history are reference examples only.
 
 ## Recovery
 
@@ -30,3 +45,65 @@ Keep existing history intact. The retirement migration rejects populated databas
 ## Verification before retirement
 
 On Sozo-Dev, the initial dry run listed only identity_access. The hosted rollback rehearsal passed, followed by application and a second successful rollback suite. Four tables had RLS enabled. Auth users, profiles and audit events were empty after testing. CLI history matched the local version with no pending migration. The authenticated tests simulate database roles and JWT claims. They do not substitute for Google OAuth, real MFA enrollment, or session tests.
+
+## Admin dashboard login
+
+S08 uses hosted Supabase email and password. A confirmed Admin with a valid session and the `dashboard.view` permission can open the A01 account dashboard and sign out. There is no public signup, Google popup or second step. One Sozo-Dev Admin account is active. Chrome verified login, A01 after refresh, sign-out and S08 after refresh. The unshipped Firebase draft 00300 was retired. Migrations 00400 and 00410 are deployed on Sozo-Dev. Future private data must be protected with server-side authorization.
+
+After approval, trusted operators would issue a normalized Google email invitation with an expiry and reviewer or admin role. No mail is sent. A fresh verified Google session with the expected [Firebase second factor claim](https://firebase.google.com/docs/reference/admin/node/firebase-admin.auth.decodedidtoken) must accept before expiry. The first acceptance binds the UID. The invitation expiry governs first use only. Set revoked_at to withdraw access before reissuing. The session window is eight hours. Recheck the private helper and required role inside each future protected operation. No dashboard data is granted by this lookup.
+
+## S15 profile editing · deployed
+
+[20261226000250](migrations/20261226000250_edit_profile.sql) was deployed alone to Sozo-Dev through the SQL editor. The transaction checked the previous version, applied the schema and function changes, recorded migration history and requested a PostgREST reload. The committed result returned 20261226000250 edit_profile. Staff migration 00300 remains local. No profile write was tested.
+
+The wrapper returns name, contact and revision only to the active account. The write uses the verified identity, locks its profile, requires an existing active login and compares the revision. Both roles share these fields. An empty contact clears the number. Treat this number as unverified and never use it for recovery or authorization. Do not log profile payloads. Google identity, driver approval and account restrictions remain separate.
+
+## S15 private profile photo · deployed
+
+[20261226000260](migrations/20261226000260_profile_photo.sql) was applied alone to Sozo-Dev after checking 00250. The committed result returned 20261226000260 profile_photo. my_profile_photo returns only the current verified account's thumbnail with an active Sozo login. edit_mobile_profile_photo uses the S15 edit guard and transaction for both changes. No public image URL. The app re-encodes a square 320 px JPEG. The database limits it to 96 KiB and checks JPEG markers. Never log image data. Keep full documents out of this field.
+
+## S08 · Dedicated Admin membership
+
+[Migration 20261226000400](migrations/20261226000400_admin_users.sql) creates `sozo_private.admin_users`. Each row references the existing Supabase Auth UUID. Membership is active while `revoked_at` is null. Email and password hashes stay in Auth. Only trusted database operators manage rows. The migration imports confirmed accounts carrying the old server-managed flag once. Never use that flag to grant or revoke access after migration.
+
+Call `public.is_sozo_admin()` with the signed-in user's token. It checks the caller's session, confirmed account, ban status and active membership. Enforce this check on future protected operations as well as dashboard entry.
+
+### Moving servers
+
+A migration recreates structure. To keep existing logins, restore Supabase Auth and the private schema together, preserving user IDs and revoked rows. Restore migration history and check the latest version before applying any outstanding migrations. Avoid replaying the initial import over restored data. For a new installation with empty Auth, create a confirmed user and have a trusted operator grant membership by UUID. Configure the new endpoint, publishable key and auth settings. The current app URL checks and deployment helper target managed Supabase and need adapting for a custom Hostinger domain. Verify access, logout and denial before changing traffic.
+
+## A33 · Roles and permissions
+
+[Migration 20261226000410](migrations/20261226000410_admin_roles.sql) adds four private tables alongside admin_users. Define roles in admin_roles and capabilities in admin_permissions. Link users to roles in admin_user_roles and roles to capabilities in admin_role_permissions. The initial admin role includes dashboard.view and roles.manage. Other users receive nothing by default.
+
+Check `public.has_admin_permission('dashboard.view')` for A01. The membership check alone does not establish permission. Restrict writes to trusted operators until A33 management APIs enforce roles.manage, preserve the final active administrator and record changes for A34. Client accounts cannot edit these tables directly. No role editor is included in these migrations.
+
+## A01 and A33 · Live account directory
+
+[00420](migrations/20261226000420_admin_directory.sql) is deployed to Sozo-Dev. admin_directory checks dashboard.view and the requested page permission on every read. The initial Administrator role has customers.view, drivers.view, admins.view, dashboard.view and roles.manage. Each overview total requires its own permission. A33 uses roles.manage to show the role matrix. Changes use separate protected operations from 00430.
+
+The private directory_profiles view groups recorded mobile logins by profile and app, including previous sessions. A driver application also establishes driver membership. Dual-app users count once in each app. A profile without an app login or driver application cannot be classified. Only the last four contact digits are returned. Profile creation is shared across apps. The app refreshes when navigating or searching and on manual Refresh. The legacy API returns 15 records per batch. The Admin UI displays 50 per page.
+
+## A33 · Dashboard access changes
+
+Deployed on Sozo-Dev. For another environment apply [00430](migrations/20261226000430_admin_management.sql) after 00420, then publish [create-dashboard-user](functions/create-dashboard-user/index.ts) to the same Supabase project. Use Supabase Auth for passwords. Keep service credentials inside the hosted function. The function calls the Auth Admin API only after checking the caller identity and current access. It creates a confirmed login without sending email. The Auth insert trigger uses server-managed metadata to assign roles and record provisioning atomically. Include that trigger in a future self-hosted restore.
+
+The built-in Administrator role can assign accounts and requires dashboard.view, admins.view and roles.manage. Custom role managers can maintain custom roles within their permission set. Every role requires dashboard.view. Existing assignments must be removed before deleting a custom role. Suspend dashboard membership to block future reads and writes. Session tokens may still exist. User deletion and password changes are outside A33.
+
+The database serializes writes, compares the previous grant set for stale edits and records changes in sozo_private.admin_access_log. Protected operations must check the applicable permission each time. The separate A34 history viewer remains pending. Rotate the original weak development credential before adding users.
+
+## Directory date filters
+
+[Migration 00440](migrations/20261226000440_directory_dates.sql) adds admin_directory_page. Deployed on Sozo-Dev. The query checks dashboard and section access before filtering and counting. Use local midnight as the inclusive start and the following local midnight as the exclusive end. Null bounds mean All dates. A33 filters current role columns by recorded creation and edit events. It does not reconstruct historical grants. Undated roles are available under All dates. Members filters access grant dates.
+
+While the new function is missing, existing approved directory batches are filtered in the client. This can be slower on large data sets. No fallback runs for denied database access. The older API has no role change dates.
+
+## A33 · Main Admin protection
+
+[00450](migrations/20261226000450_main_admin.sql) is deployed on Sozo-Dev. It identifies the original confirmed Administrator from the initial server-managed grant exactly once. The migration rejects ambiguous existing installations. In an empty installation the trusted bootstrap operator must mark the first Administrator is_main. The unique index permits one protected membership. The private table rejects a revoked timestamp for that user. Only the guarded public management function is callable by authenticated clients.
+
+Disabling another dashboard membership sets revoked_at and keeps credentials and assigned roles. Protected calls reject that session immediately. Restoring access permits valid sessions again. This is a dashboard access control, separate from banning a Supabase Auth identity or disabling a mobile profile.
+
+## A01 and A33 · Access switches
+
+[00460](migrations/20261226000460_access_switches.sql) is deployed on Sozo-Dev after 00440 and 00450. The set_directory_access function requires an authorized Administrator with dashboard, section and role management permissions. It rejects stale changes and protects the main Admin and the caller. Dashboard changes preserve assigned roles. Customer and Driver restrictions apply independently to the selected app. They leave Google and Firebase accounts unchanged. A global profile restriction still takes precedence. See [access tests](tests/access_switches.sql).

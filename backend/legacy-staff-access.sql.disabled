@@ -1,0 +1,47 @@
+-- Provision from a trusted operator session only. No public registration or role assignment.
+create table sozo_private.staff_memberships (
+  firebase_uid text primary key check (length(firebase_uid) between 1 and 128),
+  email text not null check (email = lower(btrim(email)) and position('@' in email)>1),
+  staff_role text not null check (staff_role in ('admin','reviewer')),
+  granted_at timestamptz not null default now(),
+  expires_at timestamptz,
+  revoked_at timestamptz,
+  check (expires_at is null or expires_at > granted_at)
+);
+create unique index staff_one_active_email on sozo_private.staff_memberships(email)
+  where revoked_at is null;
+alter table sozo_private.staff_memberships enable row level security;
+revoke all on sozo_private.staff_memberships from public,anon,authenticated;
+
+-- Every protected operation must check this helper and its required role server-side.
+create function sozo_private.staff_role() returns text
+language plpgsql stable security definer set search_path='' as $$
+declare
+  claims jsonb:=auth.jwt();
+  login_at timestamptz;
+begin
+  if claims->>'iss' is distinct from 'https://securetoken.google.com/sozo-dev-a6125'
+    or claims->>'aud' is distinct from 'sozo-dev-a6125'
+    or claims#>>'{firebase,sign_in_provider}' is distinct from 'password'
+    or claims->'email_verified' is distinct from 'true'::jsonb
+    or coalesce(claims->>'auth_time','') !~ '^[0-9]{1,10}$'
+  then return null; end if;
+  login_at:=to_timestamp((claims->>'auth_time')::bigint);
+  if login_at <= now()-interval '8 hours' or login_at > now()+interval '1 minute'
+  then return null; end if;
+  return (select m.staff_role from sozo_private.staff_memberships m
+    where m.firebase_uid=claims->>'sub'
+      and m.email=lower(btrim(claims->>'email'))
+      and m.revoked_at is null and m.granted_at<=login_at
+      and (m.expires_at is null or m.expires_at>now())
+      and not exists(select from sozo_private.profiles p
+        where p.firebase_uid=m.firebase_uid and p.restricted));
+end;
+$$;
+revoke all on function sozo_private.staff_role() from public,anon,authenticated;
+create function public.staff_access() returns text
+language sql stable security definer set search_path='' as $$
+  select coalesce(sozo_private.staff_role(),'denied')
+$$;
+revoke all on function public.staff_access() from public;
+grant execute on function public.staff_access() to anon,authenticated;

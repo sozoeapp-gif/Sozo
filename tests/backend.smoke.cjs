@@ -33,7 +33,52 @@ async function check() {
       requested_role: "admin",
     });
     assert.equal(probe.status, 404, role + " retired role function");
-    console.log(role + " retired endpoints absent");
+    assert.equal((await client.rpc("mobile_session")).status, 404);
+    const session = await client.rpc("mobile_access", { app_name: "customer" });
+    assert.ok(
+      [401, 403].includes(session.status),
+      role + " anonymous session rejected: " + session.status,
+    );
+    console.log(role + " private profile access blocked without Firebase");
+    if (role === "admin") {
+      for (const [rpc, args] of [
+        ["admin_access_state", {}],
+        ["admin_directory", { section: "admins" }],
+        [
+          "manage_admin_access",
+          {
+            operation: "invalid",
+            target: "",
+            title: "",
+            selected: [],
+            expected: {},
+          },
+        ],
+      ]) {
+        const { status } = await client.rpc(rpc, args);
+        assert.ok(
+          [401, 403].includes(status),
+          rpc + " denied to anonymous callers: " + status,
+        );
+      }
+      const response = await fetch(
+        new URL("/functions/v1/create-dashboard-user", url),
+        {
+          method: "POST",
+          headers: { apikey: key, "Content-Type": "application/json" },
+          body: "{}",
+          redirect: "error",
+          signal: AbortSignal.timeout(15000),
+        },
+      );
+      assert.ok(
+        [401, 403].includes(response.status),
+        "Anonymous provisioning rejected: " + response.status,
+      );
+      console.log(
+        "Anonymous dashboard reads, writes and provisioning rejected",
+      );
+    }
   }
 }
 

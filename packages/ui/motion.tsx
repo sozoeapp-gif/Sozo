@@ -1,5 +1,106 @@
 import React, { useEffect, useState, useRef } from "react";
-import { AccessibilityInfo, Animated, Platform } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Platform } from "react-native";
+export function GalleryMotion({
+  kind,
+  children,
+}: {
+  kind: "photo" | "tab" | "progress" | "saved" | "error";
+  children?: React.ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (reduced) {
+      v.setValue(1);
+      return;
+    }
+    v.setValue(0);
+    const animation = Animated.timing(v, {
+      toValue: 1,
+      duration: { tab: 500, progress: 860, photo: 360, saved: 360, error: 320 }[
+        kind
+      ],
+      easing:
+        kind === "progress"
+          ? Easing.out(Easing.ease)
+          : Easing.bezier(0.2, 0.75, 0.22, 1),
+      useNativeDriver: Platform.OS !== "web",
+      isInteraction: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [kind, reduced, v]);
+  if (kind === "saved" || kind === "error")
+    return (
+      <Animated.View
+        style={{
+          opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }),
+          transform: [
+            {
+              translateY: v.interpolate({
+                inputRange: [0, 1],
+                outputRange: [kind === "error" ? -3 : 10, 0],
+              }),
+            },
+          ],
+        }}
+      >
+        {children}
+      </Animated.View>
+    );
+  if (kind === "progress")
+    return reduced ? null : (
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: "5%",
+          width: "90%",
+          height: 3,
+          borderRadius: 4,
+          backgroundColor: "#FFBF24",
+          transformOrigin: "left center",
+          opacity: v.interpolate({
+            inputRange: [0, 0.8, 1],
+            outputRange: [1, 1, 0],
+          }),
+          transform: [
+            {
+              scaleX: v.interpolate({
+                inputRange: [0, 0.8, 1],
+                outputRange: [0, 1, 1],
+              }),
+            },
+          ],
+        }}
+      />
+    );
+  const step = (outputRange: number[]) =>
+    v.interpolate({ inputRange: [0, 0.55, 1], outputRange });
+  return (
+    <Animated.View
+      style={
+        kind === "tab"
+          ? {
+              transform: [
+                { translateY: step([5, -3, 0]) },
+                { scale: step([0.72, 1.16, 1]) },
+              ],
+            }
+          : {
+              opacity: v.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0.18, 1],
+              }),
+              transform: [{ translateY: step([12, 5, 0]) }],
+            }
+      }
+    >
+      {children}
+    </Animated.View>
+  );
+}
 export function useReducedMotion() {
   const [reduced, set] = useState(true);
   useEffect(() => {

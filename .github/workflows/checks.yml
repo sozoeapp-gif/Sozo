@@ -42,7 +42,7 @@ jobs:
       - name: Isolated database migrations and permissions
         run: npm run test:database
       - name: Shared API error handling
-        run: node --test tests/requests.test.cjs
+        run: node --test tests/requests.test.cjs tests/signIn.test.cjs
       - name: Build prototype
         run: npm run build
       - name: Test Customer, Driver and Admin in Chrome

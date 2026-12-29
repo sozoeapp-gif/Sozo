@@ -4,7 +4,7 @@
 
 Mubashir currently covers all 131 screens. Work is shared across the team as it grows. Claim individual tasks through the [team workflow](../CONTRIBUTING.md). Check each once after implementation, tests and review. Add the pull request and test evidence beside the item. Use the corresponding screen ID in GitHub. P01 sets up the workspace. P09 and P10 cover pilot and launch decisions.
 
-## P01 · Workspace and browser-first setup
+## P01 · Workspace setup
 
 Use [roadmap section 3.1](ROADMAP.md) for development order. Start with S01 after setup. Record section 5 test results per feature, including blocked device tests. The groups below track coverage by role.
 
@@ -28,40 +28,41 @@ Use [roadmap section 3.1](ROADMAP.md) for development order. Start with S01 afte
 
 - [x] [Firebase console](SETUP.md#firebase-authentication) · Google enabled, localhost authorized, three web and two Android clients registered. Expo resolves both local Android configurations.
 
-- [ ] Connect Firebase Authentication to the Customer, Driver and Admin apps. Test verified identity, profile isolation, staff restrictions and sign-out with Supabase.
+- [x] Verified Firebase Google sign-in and profile display on the Customer and Driver Android debug builds.
+- [ ] Connect Admin authentication and verify server-enforced profile isolation, staff restrictions and sign-out with Supabase.
 
-- [ ] During authentication, finalize table names and relationships, add fresh migrations, types, policies and signed-in tests.
+- [x] Connect Firebase to Supabase and verify [signed-in navigation](HANDOFF.md#mobile-session-routing) with private profiles, application status and access tests.
 
-- [ ] [S01 · Welcome](../gallery/index.html#role=customer&id=S01&focus=1)
-- [ ] [S02 · Google sign-in](../gallery/index.html#role=customer&id=S02&focus=1)
-- [ ] [S03 · Account selection](../gallery/index.html#role=customer&id=S03&focus=1)
-- [ ] [S04 · Sign-in return](../gallery/index.html#role=customer&id=S04&focus=1)
-- [ ] [S05 · Confirm profile](../gallery/index.html#role=customer&id=S05&focus=1)
-- [ ] [S06 · Account help](../gallery/index.html#role=customer&id=S06&focus=1)
-- [ ] [S07 · Provider recovery](../gallery/index.html#role=customer&id=S07&focus=1)
-- [ ] [S08 · Admin sign-in](../gallery/index.html#role=admin&id=S08&focus=1)
-- [ ] [S09 · Staff verification](../gallery/index.html#role=admin&id=S09&focus=1)
-- [ ] [S10 · Access restricted](../gallery/index.html#role=admin&id=S10&focus=1)
-- [ ] [S11 · Session expired](../gallery/index.html#role=customer&id=S11&focus=1)
-- [ ] [S14 · Account](../gallery/index.html#role=customer&id=S14&focus=1)
-- [ ] [S15 · Edit profile](../gallery/index.html#role=customer&id=S15&focus=1)
-- [ ] [S16 · Settings](../gallery/index.html#role=customer&id=S16&focus=1)
-- [ ] [S17 · Notification preferences](../gallery/index.html#role=customer&id=S17&focus=1)
-- [ ] [S18 · Location and privacy](../gallery/index.html#role=customer&id=S18&focus=1)
-- [ ] [S19 · Security and sessions](../gallery/index.html#role=customer&id=S19&focus=1)
-- [ ] [S20 · Sign out](../gallery/index.html#role=customer&id=S20&focus=1)
+- [ ] [S01 · Welcome](../gallery/index.html#role=customer&id=S01&focus=1) · Signed-out flow passed Android emulator and [Chrome tests](../tests/screens.test.cjs) for both apps. Signed-in cold starts reached C01 and D01. Installed offline launch and review remain open.
+- [ ] [S02 · Google sign-in](../gallery/index.html#role=customer&id=S02&focus=1) · Android profile, keyboard and cold restart passed on both apps. Both apps passed sign-out and repeat sign-in independently. Driver interruption recovery passed. Switching to another identity remains in the [test matrix](ROADMAP.md).
+- [ ] [S03 · Account selection](../gallery/index.html#role=customer&id=S03&focus=1) · Account row with gallery chevron, native chooser, cancellation, repeated taps and same-account selection passed on both Android builds. S04 handoff passed. A second identity remains untested.
+- [ ] [S04 · Sign-in return](../gallery/index.html#role=customer&id=S04&focus=1) · Android loading, Retry, S06 help and Back tested. Driver interruption checks passed. [S04-06](ROADMAP.md) tracks remaining live status tests.
+- [x] [S05 · Confirm profile](../gallery/index.html#role=customer&id=S05&focus=1) · Firebase name save, validation and restart passed on both Android apps. Existing server profiles skip S05 across apps.
+- [x] [S06 · Account help](../gallery/index.html#role=customer&id=S06&focus=1) · Customer and Driver Android screens, Back and native retry tested. Recovery opens S07. Full guest support remains under S21.
+- [x] [S07 · Provider recovery](../gallery/index.html#role=customer&id=S07&focus=1) · Both Android screens and signed-in returns verified. Handler resolved. External recovery was not performed.
+- [x] [S08 · Admin sign-in](../gallery/index.html#role=admin&id=S08&focus=1) · S08 uses hosted Supabase email and password. A confirmed Admin with a valid session and the `dashboard.view` permission can open the A01 account dashboard and sign out. There is no public signup, Google popup or second step. One Sozo-Dev Admin account is active. Chrome verified login, A01 after refresh, sign-out and S08 after refresh.
+- [ ] [S09 · Staff verification](../gallery/index.html#role=admin&id=S09&focus=1) · Deferred for the simple login flow.
+- [ ] [S10 · Access restricted](../gallery/index.html#role=admin&id=S10&focus=1) · Mobile and Admin restriction screens implemented. Test denial using a separate non-admin account when available.
+- [ ] [S11 · Session expired](../gallery/index.html#role=customer&id=S11&focus=1) · Admin returns to sign-in on session loss. Expiry checks pending.
+- [ ] [S14 · Account](../gallery/index.html#role=customer&id=S14&focus=1) · Both mobile menus, Google identity, Settings, help and sign-out navigation added. Vehicle details and notification inbox remain pending.
+- [ ] [S15 · Edit profile](../gallery/index.html#role=customer&id=S15&focus=1) · Sozo-Dev migration 00250 deployed. Customer and Driver forms previewed on Android. Photo migration 00260 deployed. Customer and Driver pickers opened and cancelled. The emulator gallery was empty. Save, conflict, photo sync and access checks pending.
+- [ ] [S16 · Settings](../gallery/index.html#role=customer&id=S16&focus=1) · S17–S19 linked in both apps. Legal copy and verification pending.
+- [ ] [S17 · Notification preferences](../gallery/index.html#role=customer&id=S17&focus=1) · Local save by role and account added. Labels toggle preferences. Unchanged settings disable Save. Server sync, push and verification pending.
+- [ ] [S18 · Location and privacy](../gallery/index.html#role=customer&id=S18&focus=1) · Approximate Android permission request and device settings linked. Deletion workflow, iOS and verification pending.
+- [ ] [S19 · Security and sessions](../gallery/index.html#role=customer&id=S19&focus=1) · Session list and confirmed Sozo revocation implemented. End-to-end verification pending.
+- [ ] [S20 · Sign out](../gallery/index.html#role=customer&id=S20&focus=1) · Confirmation and local sign-out implemented. Online and offline verification pending.
 - [ ] [A27 · Configuration](../gallery/index.html#role=admin&id=A27&focus=1)
 - [ ] [A28 · Vehicles and units](../gallery/index.html#role=admin&id=A28&focus=1)
 - [ ] [A29 · Document requirements](../gallery/index.html#role=admin&id=A29&focus=1)
 - [ ] [A30 · Booking rules](../gallery/index.html#role=admin&id=A30&focus=1)
 - [ ] [A31 · Payment methods](../gallery/index.html#role=admin&id=A31&focus=1)
 - [ ] [A32 · Notification templates](../gallery/index.html#role=admin&id=A32&focus=1)
-- [ ] [A33 · Role permissions](../gallery/index.html#role=admin&id=A33&focus=1)
+- [ ] [A33 · Role permissions](../gallery/index.html#role=admin&id=A33&focus=1) · Migration 00430 and create-dashboard-user deployed to Sozo-Dev. Role selection, permission comparison, Members and editor cancellation verified in Chrome. Anonymous requests denied. Live write verification pending.
 - [ ] [A34 · Audit log](../gallery/index.html#role=admin&id=A34&focus=1)
 
 ## P03 · Driver approval
 
-- [ ] [D01 · Driver registration](../gallery/index.html#role=driver&id=D01&focus=1)
+- [ ] [D01 · Driver registration](../gallery/index.html#role=driver&id=D01&focus=1) · Continue opens offline Work. Document onboarding remains pending.
 - [ ] [D02 · Driver details](../gallery/index.html#role=driver&id=D02&focus=1)
 - [ ] [D03 · Vehicle details](../gallery/index.html#role=driver&id=D03&focus=1)
 - [ ] [D04 · Document checklist](../gallery/index.html#role=driver&id=D04&focus=1)
@@ -180,7 +181,17 @@ Use [roadmap section 3.1](ROADMAP.md) for development order. Start with S01 afte
 - [ ] [S21 · Help](../gallery/index.html#role=customer&id=S21&focus=1)
 - [ ] [S22 · Report issue](../gallery/index.html#role=customer&id=S22&focus=1)
 - [ ] [S23 · Issue status](../gallery/index.html#role=customer&id=S23&focus=1)
-- [ ] [A01 · Operations dashboard](../gallery/index.html#role=admin&id=A01&focus=1)
+- [ ] [A01 · Operations dashboard](../gallery/index.html#role=admin&id=A01&focus=1) · Live dashboard and separate customer, driver and administrator pages verified. Operational queues await real sources.
 - [ ] [A02 · Alerts](../gallery/index.html#role=admin&id=A02&focus=1)
 - [ ] [A35 · Issues](../gallery/index.html#role=admin&id=A35&focus=1)
 - [ ] [A36 · Issue resolution](../gallery/index.html#role=admin&id=A36&focus=1)
+Mobile tabs · Customer Home and Account previewed. Driver and middle-tab routing need final emulator verification.
+
+- [x] A01 and A33 · 00440 live with date filters and 50-row pages. Compare roles verified in Chrome.
+
+- [x] A33 · 00450 live. Main Admin protection verified in Chrome.
+- [x] A01 and A33 · 00460 live. Verified Actions switches in all three directories and tested disable and restore in isolation.
+
+- [x] A01 and A33 · Collapsible navigation, full screen, tighter layout and account access filters. Chrome verified the controls.
+
+- [x] Admin sign-in, A01 and A33 · Shared loading states, animated success and error messages, retry and busy actions across all current Admin pages. Verified in isolated Chrome.
