@@ -1,0 +1,41 @@
+// Historical only. Migration 20261225000200 retired this schema.
+export type MembershipRole = "customer" | "driver" | "reviewer" | "admin";
+export type Profile = {
+  id: string;
+  display_name: string | null;
+  restricted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+export type Membership = {
+  user_id: string;
+  role: MembershipRole;
+  granted_at: string;
+  revoked_at: string | null;
+};
+export type Database = {
+  public: {
+    Tables: {
+      profiles: {
+        Row: Profile;
+        Insert: never;
+        Update: Pick<Profile, "display_name">;
+        Relationships: [];
+      };
+      role_memberships: {
+        Row: Membership;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+    };
+    Views: Record<never, never>;
+    Functions: {
+      has_sozo_role: { Args: { requested_role: MembershipRole }; Returns: boolean };
+      start_driver_onboarding: { Args: Record<never, never>; Returns: undefined };
+      accept_staff_invitation: { Args: { invitation: string }; Returns: undefined };
+    };
+    Enums: Record<never, never>;
+    CompositeTypes: Record<never, never>;
+  };
+};

@@ -30,8 +30,4 @@ Check physical keyboard clearance, browser address-bar collapse, safe areas and 
 
 [Fold](fold.html) · [Three-screen preview](fold.png) · Standalone visual proposal for C01, D11 and A01. Run node gallery-src/check_fold.cjs after building the colour preview. No prototype changes.
 
-[Colour-only review](colours-only.html) · [C08 comparison](colours-only.png) · This replaces Fold as the current proposal. Retain the original design. Run node gallery-src/check_colours_only.cjs after building colour-preview.html.
-
-[Citron preview](citrus.html) · [C08](citrus-C08.png) · [C01](citrus-C01.png) · [D11](citrus-D11.png) · [A01](citrus-A01.png). Colour-only preview of 25 gallery screens in a single phone. Rebuild and check element positions and sizes with node gallery-src/check_citrus.cjs. No changes to the prototype.
-
-Citron defaults to 250% of the original tint (#F0F8CD). The preview slider runs from 0% to 300%. Primary buttons remain #D4EC74. Active tabs and time selections use #C4EB39. Orange is removed from this preview.
+[Colour-only review](colours-only.html) · [C08 comparison](colours-only.png) · Historical comparison only. Use the [original gallery](../../gallery/index.html) for app development. Run node gallery-src/check_colours_only.cjs after building colour-preview.html.

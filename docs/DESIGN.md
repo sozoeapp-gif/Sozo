@@ -1,7 +1,124 @@
-# Citron design
+# Sozo gallery design reference
 
-Follow Mubashir’s current C01 and D11 gallery and desktop A01 reference. Preserve hierarchy, rounded sheets, tabs and scrolling. Pixel-level review remains pending.
+D02 and D03 retain the gallery headers, rounded fields and Continue button. Personal details use the current account photo, email and contact number. Licence and vehicle values remain pending until approval. There are no editable driver fields, confirmation checkbox or vehicle dimensions. After approval the additional verified rows are visible.
 
-Shared colors live in packages/ui/index.tsx. Primary #D4EC74, page #F0F8CD from the 250% study, soft #E7F799, deep #304514, text #15191C and white cards. Success #22593E and error #952F22 retain labels. Android development reserves room for Expo tools.
+Admin Verification uses the dashboard’s existing dialog, inputs and colours. A07 exposes a blank extraction prompt. A08 shows one submitted file beside editable transcription fields. On narrow screens the document sits above the fields. A10 remains separate so saving data never approves the application.
+
+Driver D04 and D05 reuse the gallery’s folder illustration in `apps/driver/documentArt.ts`, plus the shared header, rounded icon rows, progress, buttons, loading skeleton and feedback motion. A two-sided requirement counts once after both files are valid. D06 displays the actual preview and page controls for multipage PDFs. The D04 footer opens D07. The back arrow returns to setup. D07 keeps the gallery artwork, progress and rounded rows. It links to the actual uploaded files and explains the first missing item above the disabled submission button. Drivers enter no extracted fields.
+
+D08 shows pending review. D09 shows the requested document and reviewer feedback. D10 shows rejection feedback. Approval opens D11. Admin → Verification adapts gallery A07–A11 to the dashboard table and dialog, with a preview, per-file checks, explicit decision confirmation and historical versions. Documents remains the configuration page.
+
+In the Documents table, use the shared pencil icon beside the status switch. Keep the document name in the edit tooltip and accessible label.
+
+Admin Documents follows the dashboard directory layout. Use the existing sidebar, document icon, date and status filters, search, table, pagination, access switches, skeleton and feedback. The editor follows the existing Admin dialog. Show the CC threshold only for conditional rules.
+
+Use the original Sozo header, role artwork, pin and bell icons, motion and buttons for the dedicated permission screen. Explain each missing permission before requesting it. Android owns the system dialogs. Use one Grant permissions button, no skip, and prevent duplicate taps. Request location first and notifications second at signup. Show Open settings when Android blocks a retry. Returning users see only missing location access.
+
+Use Mubashir’s [original screen gallery](../gallery/index.html) as the source of truth for Customer, Driver, Admin and all new shared components. Inspect the rendered screen, including the final CSS overrides. Preserve its hierarchy, artwork, rounded sheets, tabs, motion and scrolling. Keep the responsive desktop layout for A01. Historical colour reviews are separate experiments.
+
+The [shared S01 screen](../packages/ui/welcome.tsx) uses the [original night artwork](../packages/ui/night.webp) copied from the gallery’s `--night` asset. Keep the image centred and scaled to cover, with the dark fade beginning at 55%. Preserve the white wordmark, role-specific heading and white Get started button. The close control belongs to the gallery viewer. Allow for system bars, scrolling on short screens and reduced motion.
+
+[S02](../gallery/index.html#role=customer&id=S02&focus=1) keeps the same night art, white back arrow, wordmark, rounded white sheet and outlined Google action. The legal copy matches the gallery. Terms and Privacy are plain labels until Sozo supplies approved URLs. Keep the app on S02 after cancellation. The provider owns the actual Google picker. Use the gallery’s 58 px round avatar beside the signed-in name and email. While the photo loads, or if it is missing or unavailable, show initials on the honey background. Keep Sign out below the account. Use the S03 right chevron on the signed-in account row. The whole row opens the native chooser. Keep the back arrow beside Sozo and leave the Google button without a chevron.
+
+[S03](../gallery/index.html#role=customer&id=S03&focus=1) uses Google’s native account list. Keep the gallery’s plain Switch account action below Sign out on the signed-in sheet. Show the busy indicator on the chosen action, disable both actions during selection and preserve the profile on cancellation. The gallery’s sample users stay in the prototype.
+
+[S04](../gallery/index.html#role=customer&id=S04&focus=1) keeps the S02 night artwork, header and rounded sheet. After selection show Signing in… with a 34 px ring, 3 px stroke and one-second turn. Reduced motion keeps the ring still. The gallery’s 850 ms minimum runs alongside the actual request. Errors use the gallery’s Sign-in failed heading, safe message, dark Retry button and plain Get help action. Get help opens S06. Back returns to the sign-in flow.
+
+[Shared colours](../packages/ui/index.tsx) follow the rendered gallery at 390 × 844.
+
+| Use | Colour |
+| --- | --- |
+| Pages, sheets and text on dark actions | White `#FFFFFF` |
+| Text, selected tabs and D11 Go online | Ink `#111923` |
+| C01 Find a carrier | `#10141B` |
+| Input groups, time selector and shortcuts | Mist `#F3F4F6` |
+| Secondary text and borders | `#505966` and `#DFE3E4` |
+| Pickup, notification dot and play icon | Saffron `#FFBF24` |
+| Post a load icon background | `#FFF0C3` |
+| Route accents | Deep blue `#173553` |
+
+Android development reserves room for Expo tools. The current entry screens are partial implementations.
+
+## Shared components
+
+Import reusable controls from `@sozo/ui`. [Base components](../packages/ui/base.tsx) hold the palette, shared styles, icons, actions, phone layout, tabs, artwork and sheet. [Form and feedback controls](../packages/ui/controls.tsx) and [motion](../packages/ui/motion.tsx) are shared across the workspaces.
+
+Use the shared skeleton for dynamic lists. Add placeholders that match each other dynamic section when implementing its screen. Keep real request status and retries in the calling screen. Reduced motion disables the moving shimmer, animated toggle, fades and sheet slides. Full screen transitions and real data belong to their individual flows.
 
 The UI package copies design/art/day.png and renders the original gallery van and map locally. Icon paths come from gallery-src/gallery.template.html and screens.js. No runtime dependency on the prototype.
+
+[S05](../gallery/index.html#role=customer&id=S05&focus=1) uses the white Sozo header, Customer day artwork or Driver artwork extracted from the gallery, a rounded Full name field, read-only email and fixed Continue button. The banner hides while the keyboard is open to keep validation and Continue visible. The name must contain a letter and fit within 60 characters.
+
+## Signed-in destinations
+
+Keep the original gallery artwork, Sozo wordmark, typography and controls. C01 uses the Customer home layout with no fictional history. D01 uses the Driver image and four setup steps. Its top-right Account icon opens the existing signed-in sheet until full onboarding navigation is built. D08 and D09 show status only. D11 hides sample earnings and vehicle details. S10 keeps access blocked. The error screen offers Retry and Account. These are routing destinations with feature work tracked separately.
+
+## S06 Account Help
+
+Follow [the original screen](../gallery/index.html#role=customer&id=S06&focus=1) in both apps. Use the white background, back arrow alone in a 62 px header, Trouble signing in? heading and short Google reminder. The two light gray rows have 14 px corners, 60 px minimum height, navy shield and help icons, and right chevrons. Keep the dark Try another account button in the safe-area footer while the content scrolls. Guest support is temporary pending S21.
+
+## S07 Google Account Recovery
+
+Use the shared [gallery design](../gallery/index.html#role=customer&id=S07&focus=1) for both apps. The night artwork has a shaded white back arrow and Sozo wordmark. The rounded white sheet overlaps the artwork by 32 px. Keep the gray Continue with Google panel, dark Back to sign-in action and plain Get help. The panel is an accessible external link. Keep a selectable fallback address visible only if launching fails. Use smaller gaps at heights up to 670 px and allow the whole screen to scroll.
+
+## S10, S11, S19 and S20
+
+Customer and Driver share the S07 night artwork, back arrow and rounded sheet for restricted access and session expiry. Security uses the gallery’s white page, device rows and bottom confirmation sheet. S20 includes Cancel and a separate Sign out action. Omit prototype expiry controls and sample devices. Account → Settings → Security opens the session list. The Google identity row retains the existing account management actions.
+
+D01 retains the artwork and four setup rows. The temporary Continue button opens an offline Work view, with a setup reminder and disabled availability. It never marks a step complete.
+
+## S08–S11 Admin
+
+S08 uses the gallery dispatch artwork, Sozo wordmark, email and password fields, Show or Hide and a single Sign in button. The narrow layout stacks the artwork above the form. S09 is deferred.
+
+## S14 and S16 mobile menus
+
+Show the current Firebase identity above the account menu. Only Driver shows Vehicle and documents. Account remains selected in the role-specific tab bar. Settings lists notifications, location and privacy, and Security. Unfinished destinations explain their availability without displaying fictional account records.
+
+## S17 and S18 · Customer and Driver
+
+Follow gallery-src/settings.js. S17 keeps the three native switches, On/Off labels, device section and fixed Save preferences action. Tapping a label toggles the corresponding native switch. Keep Save disabled until something changes. Confirm a successful save back on S16. S18 keeps the pin, role-specific explanation, settings action and Your data section. Show unavailable services honestly. Both views use the shared colors, buttons, safe area and reduced-motion preference.
+
+### S15 profile editing
+
+The current photo and Google email appear side by side. Tap the image or Change photo to select a replacement. Initials are the fallback. The full name, optional contact, read-only Google email, Cancel and Save changes are shared across both roles. Show the Sozo display name on S14. Keep Google identity separate on S03. Back and Cancel discard edits. Never report a successful save before server acknowledgement.
+
+If a newer saved revision arrives during editing, keep the draft visible, disable Save and offer Load latest profile with a replacement warning. Clear field errors on correction.
+
+## Mobile motion reference
+
+Use gallery-src/motion.css, presentation.css and the gallery Assets tiles. GalleryMotion in packages/ui/motion.tsx covers photo reveal (360 ms), gold upload feedback (860 ms), selected tab (500 ms), saved message (360 ms) and inline error (320 ms). Shared Button uses a 300 ms press pulse. Respect reduced motion. The upload strip is visual feedback only. Wait for the server before announcing success. The notification bell aligns with the 20 point header inset in Android development and release layouts. Future booking, route, search and notification list effects remain tracked with their screens.
+
+## Bottom tabs · C01, C27, S14, D11, D16, D28 and D38
+
+Follow gallery-src/screens.js and screens.css. Customer has three tabs with a wider horizontal active label and Driver keeps five stacked labels. Selected pills use the ink background, white label and 23 point gold icon. Match phoneChoose at 380 ms and phoneTab at 500 ms, respecting reduced motion. Keep the shared navigation visible across top-level destinations. Opening account details or settings may cover it.
+
+### A01 and A33 · Admin data
+
+Show only real records on Dashboard, Customers, Drivers, Administrators and Roles & permissions. Preserve the navy navigation, shared icons, timestamp, Refresh and separate loading, failure and empty states. Keep the original gallery untouched. Show disabled or missing data accurately and avoid sample fallback values.
+
+### A33 controls
+
+A33 uses a role list and detail panel. Show the selected role, membership count and plain-language permissions. Keep the side-by-side matrix under Compare roles. On smaller screens the role list scrolls horizontally above the detail panel. Show Members only with admins.view and Manage only for eligible Administrators. Show the selected count and required permissions in the editor. Confirm changes before saving.
+
+### Date controls
+
+Show the filtered date field and current preset beside search. Start on This month and order by the filtered date, newest first, before pagination. Offer Today, Yesterday, Last 7 days, Last 30 days, This month, All dates and inclusive custom dates. Always show the page position and 50-record limit. Empty periods offer Show all dates. Search and date changes return to page one.
+
+### A33 · Account status
+
+End Customers, Drivers and Administrators with Actions. Place Enabled or Disabled inside the switch and ask for confirmation before changing access. Keep the switch locked for protected accounts and viewers without permission. Show Main Admin · Protected and View access for the original Admin. Keep Manage for editing other staff roles. Use the same labelled switch in Documents and for individual permissions in the role editor. Keep required permissions locked. Role summaries and comparisons show read-only grants.
+
+A01 and A33 · Use a 24px desktop content inset and 16px on narrow screens. Keep the sidebar control beside the title and full screen beside Refresh. Group date and access filters on the right above Customers, Drivers and Administrators.
+
+Admin feedback · Use a shimmer for pending data and a labelled spinner for pending actions. Keep filters available while results load. Show a dismissible green toast after a confirmed change or refresh. Keep red errors beside the failed action. Respect reduced motion. Ordinary filters update results without repeated success messages.
+
+Admin option styling · Access filters use status dots, labels and a selected checkmark. Date presets and assigned permission rows use the same pale blue selection background. Keep native select behaviour and a standard menu fallback where custom picker styling is unavailable.
+
+Admin universal search · Center the launcher in the header. The animated dialog occupies 80% of the viewport in both dimensions, widening to 94% on phones for readability. Scope chips filter suggestions by directory. Offer This month and All dates with newest suggestions first in each group. Show only categories available to the signed-in user. Respect reduced motion.
+
+Universal search refinement · The input has a visible focus ring and a category-specific hint. Match highlights use the gallery honey colour. Multiple groups use two columns at 960px and above. A single category uses the full width. Motion follows the device preference.
+
+### S12–S23
+
+Follow the gallery notification groups Recent and Earlier with separate rows and gold unread marks. Use the standard panel, arrow, spacing and gallery motion in both mobile apps. S22 keeps the visible label What happened? and the placeholder Describe what happened. A blank or whitespace-only description cannot be submitted. Confirmation is required to discard unsent text or a photo.

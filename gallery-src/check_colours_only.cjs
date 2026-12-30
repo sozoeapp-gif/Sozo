@@ -10,7 +10,7 @@ const html=source.split('<main>')[0].replace('Sozo · Colour review','Sozo · Co
 const {cards,css}=${data}
 const options=[
  ['Mulberry + melon','#55244B','#FFAF88','#F6EEF4','#FFE5D7'],
- ['Marine + citron','#103E51','#D4EC74','#EAF2F5','#F1F8D9'],
+ ['Gallery','#111923','#FFBF24','#F3F4F6','#FFF0C3'],
  ['Cocoa + sky','#51342D','#93D5FF','#F6F1EC','#E0F3FF']]
 const base=new CSSStyleSheet()
 base.replaceSync(css+':host{display:block;container-type:size;font:16px "Segoe UI",system-ui,sans-serif}.app *{animation:none!important}.app :is(button,input,textarea,select){pointer-events:none}')
@@ -25,8 +25,8 @@ const samples=options.map((opt,i)=>{
  function fit(){const w=Math.min(el.clientWidth-34,340);host.style.transform='scale('+w/390+')';host.parentNode.style.cssText='width:'+w+'px;height:'+w*844/390+'px'}
  new ResizeObserver(fit).observe(el);fit()
  return ()=>{
- const original=!i&&check.checked
- const [name,p,a,t,h]=original?['Original','#111923','#FFBF24','#F3F4F6','#FFF0C3']:opt
+ const original=i===(check.checked?0:1)
+ const [name,p,a,t,h]=original?['Original','#111923','#FFBF24','#F3F4F6','#FFF0C3']:(i===1?options[0]:opt)
  el.querySelector('h2').textContent=name
  el.querySelector('.swatches').innerHTML=[p,a,t].map(x=>'<span><i style="background:'+x+'"></i>'+x+'</span>').join('')
  root.innerHTML=cards[select.value][1]

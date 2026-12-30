@@ -1,4 +1,5 @@
 export type Role = "customer" | "driver" | "admin";
+export type { Database } from "./database";
 export type Trip = {
   id: string;
   pickup: string;

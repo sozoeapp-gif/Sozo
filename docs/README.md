@@ -1,11 +1,13 @@
 # Sozo documentation
 
+Setting up a new laptop? Follow [First day on Sozo](NEW-DEVELOPER.md) before the screen-specific checks.
+
 Start with the [handoff](HANDOFF.md) for current functionality, [setup](SETUP.md) for running the applications and [project guide](PROJECT-GUIDE.md) for maintaining the gallery.
 
 ## Development
 
 - [Roadmap](ROADMAP.md) and [screen checklist](TRACKER.md)
-- [Citron design system](DESIGN.md) and [backend conventions](../backend/README.md)
+- [Gallery design reference](DESIGN.md) and [backend conventions](../backend/README.md)
 - [Project context and progress](../SOZO.md)
 
 ## Prototype references

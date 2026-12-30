@@ -31,10 +31,18 @@ jobs:
           node-version: '22.22.3'
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier
+        run: npm run format:check
       - name: TypeScript
         run: npm run typecheck
       - name: Documentation links
         run: node --test tests/docs.test.cjs
+      - name: Isolated database migrations and permissions
+        run: npm run test:database
+      - name: Shared API error handling
+        run: node --test tests/requests.test.cjs tests/signIn.test.cjs
       - name: Build prototype
         run: npm run build
       - name: Test Customer, Driver and Admin in Chrome

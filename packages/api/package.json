@@ -3,7 +3,18 @@
   "private": true,
   "version": "0.1.0",
   "main": "index.ts",
+  "peerDependencies": {
+    "@react-native-async-storage/async-storage": "*",
+    "@react-native-google-signin/google-signin": "*",
+    "expo": "*",
+    "expo-constants": "*",
+    "react": "*",
+    "react-native": "*"
+  },
   "dependencies": {
-    "@sozo/types": "*"
+    "@sozo/types": "*",
+    "@supabase/supabase-js": "^2.121.0",
+    "firebase": "12.19.0",
+    "react-native-url-polyfill": "^3.0.0"
   }
 }

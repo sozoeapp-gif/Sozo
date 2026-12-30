@@ -1,0 +1,477 @@
+.desk main {
+  container-type: inline-size;
+}
+.desk main > header {
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 36%) 1fr;
+  align-items: center;
+}
+.desk header .actions {
+  justify-self: end;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.desk .searchLaunch {
+  background: #fff;
+  border: 1px solid #d9e1eb;
+  border-radius: 26px;
+  color: #52647a;
+  min-height: 48px;
+  box-shadow: 0 2px 5px #17355308;
+  gap: 10px;
+  padding: 8px 14px 8px 18px;
+  font-weight: 400;
+  font-size: 14px;
+}
+.searchLaunch span {
+  margin-right: auto;
+}
+.searchLaunch kbd + kbd {
+  margin-left: -6px;
+}
+.searchLaunch kbd,
+.searchTips kbd {
+  font-weight: 500;
+  color: #52647a;
+  font-family: inherit;
+  font-size: 12px;
+  background: #f5f6f8;
+  border: 1px solid #e1e6ed;
+  border-radius: 7px;
+  padding: 4px 7px;
+}
+.desk .searchLaunch:hover {
+  background: #fff;
+  border-color: #94abc2;
+  box-shadow: 0 4px 14px #1735530e;
+}
+.searchModal {
+  width: 80vw;
+  height: 80dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  color: #111923;
+  background: white;
+  box-shadow: 0 24px 90px #081c3540;
+  opacity: 0;
+  transform: translateY(20px) scale(0.96);
+  transition:
+    opacity 0.2s,
+    transform 0.24s cubic-bezier(0.25, 0.8, 0.3, 1),
+    overlay 0.24s allow-discrete,
+    display 0.24s allow-discrete;
+}
+.searchModal[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.32s;
+}
+.searchModal::backdrop {
+  background: #0d213d70;
+  opacity: 0;
+  transition:
+    opacity 0.24s ease,
+    overlay 0.24s allow-discrete,
+    display 0.24s allow-discrete;
+  backdrop-filter: blur(4px);
+}
+.searchModal[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .searchModal[open]::backdrop {
+    opacity: 0;
+  }
+  .searchModal[open] {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+}
+.desk:has(.searchModal[open]) {
+  overflow: hidden;
+}
+.searchBody {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.searchLine,
+.searchScopes,
+.searchGroupTitle,
+.searchTips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.searchLine {
+  padding: 24px 26px 12px;
+  gap: 14px;
+}
+.searchField {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 14px;
+  padding: 0 18px;
+  min-height: 56px;
+  border-radius: 17px;
+  background: #f5f7fa;
+  border: 1px solid #d9e1eb;
+  cursor: text;
+}
+.searchField:focus-within {
+  background: white;
+  border-color: #6c8cae;
+  box-shadow: 0 0 0 4px #1735530e;
+}
+.searchField svg {
+  flex: none;
+}
+.searchField button {
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #edf1f6;
+}
+.searchLine input {
+  min-width: 0;
+  flex: 1;
+  font-size: 18px;
+  color: #111923;
+  outline: none;
+  padding: 8px 0;
+}
+.searchLine button,
+.searchGroupTitle button {
+  font-size: 14px;
+  color: #173553;
+}
+.searchLine > button {
+  border-radius: 50%;
+  background: #f3f6f9;
+  padding: 11px;
+  border: 1px solid #e1e6ed;
+}
+.searchLine input::placeholder {
+  color: #67788b;
+}
+.searchScopes {
+  padding: 8px 26px 20px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e1e6ed;
+}
+.searchScopes button {
+  border-radius: 24px;
+  border: 1px solid #d9e1eb;
+  font-size: 14px;
+  color: #173553;
+  padding: 9px 16px;
+  gap: 7px;
+}
+.desk .searchScopes button[aria-pressed="true"] {
+  color: white;
+  background: #173553;
+  border-color: #173553;
+}
+.searchResults {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px 26px;
+  background: #f5f6f8;
+}
+.resultGrid {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 960px) {
+  .resultGrid.multiple {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.searchSummary strong {
+  font-size: 15px;
+  color: #173553;
+  font-weight: 600;
+}
+.desk .searchSummary .searchPeriod {
+  padding: 6px 11px;
+  background: #fff;
+  border: 1px solid #dce3eb;
+  border-radius: 18px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.searchSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #59687a;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.searchGroup {
+  border: 1px solid #e1e6ed;
+  border-radius: 18px;
+  background: white;
+  padding: 8px;
+  box-shadow: 0 2px 4px #17355304;
+}
+.searchGroupTitle {
+  justify-content: space-between;
+  padding: 8px 12px 12px;
+  border-bottom: 1px solid #edf1f6;
+  margin-bottom: 4px;
+}
+.searchGroupTitle h2 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.desk .searchGroupTitle small {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #edf1f6;
+  font-size: 12px;
+  color: #173553;
+  font-weight: 600;
+  margin-left: 5px;
+}
+.searchHit {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  gap: 14px;
+}
+.searchGlyph {
+  display: grid;
+  place-items: center;
+  background: #edf4fb;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex: none;
+}
+.searchHit span:nth-child(2) {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.searchHit mark {
+  background: #fff0c3;
+  color: inherit;
+  border-radius: 3px;
+}
+.searchHit > svg {
+  flex: none;
+}
+.desk .searchHit small {
+  font-size: 13px;
+  display: block;
+  margin-top: 4px;
+}
+.searchHit:focus-visible,
+.searchScopes button:focus-visible,
+.searchLaunch:focus-visible {
+  outline: 2px solid #173553;
+  outline-offset: 1px;
+}
+.searchEmpty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 40px 12px;
+}
+.searchTips {
+  justify-content: center;
+  padding: 14px 24px;
+  font-size: 13px;
+  gap: 24px;
+  color: #59687a;
+  border-top: 1px solid #e1e6ed;
+}
+.searchTips span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+@container (max-width:1120px) {
+  .desk header .actions small {
+    display: none;
+  }
+  .desk .pageHeading h1 {
+    font-size: 25px;
+  }
+}
+@container (max-width:850px) {
+  .desk main > header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .searchLaunch {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
+@container (max-width:490px) {
+  .desk .pageHeading h1 {
+    font-size: 21px;
+    overflow-wrap: anywhere;
+  }
+  .desk header .actions {
+    gap: 6px;
+  }
+  .desk header .actions button:not(.layoutControl) {
+    padding: 9px;
+  }
+  .searchLaunch kbd {
+    display: none;
+  }
+}
+.shortScope {
+  display: none;
+}
+@media (min-width: 960px) and (max-height: 820px) {
+  .searchLine {
+    padding: 18px 24px 8px;
+  }
+  .searchScopes {
+    padding: 6px 24px 14px;
+  }
+  .searchResults {
+    padding: 14px 24px;
+  }
+  .searchGroupTitle {
+    padding: 4px 10px 8px;
+  }
+  .searchHit {
+    padding: 8px 10px;
+  }
+  .searchTips {
+    padding: 9px 24px;
+  }
+}
+@media (max-width: 670px) {
+  .searchModal {
+    width: 94vw;
+    height: 80dvh;
+    border-radius: 18px;
+  }
+  .searchLine {
+    padding: 12px;
+    gap: 8px;
+  }
+  .searchField {
+    gap: 7px;
+    padding: 0 9px;
+    min-height: 48px;
+    border-radius: 14px;
+  }
+  .searchField svg {
+    width: 18px;
+  }
+  .searchField button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .searchLine > button {
+    padding: 7px;
+  }
+  .searchLine input {
+    font-size: 16px;
+  }
+  .searchScopes {
+    padding: 0 12px 12px;
+    gap: 6px;
+  }
+  .searchScopes button {
+    font-size: 13px;
+    padding: 8px 7px;
+  }
+  .shortScope {
+    display: inline;
+  }
+  .fullScope,
+  .searchScopes svg,
+  .searchTips {
+    display: none;
+  }
+  .searchResults {
+    padding: 12px;
+  }
+  .searchHit {
+    padding: 10px 6px;
+    gap: 8px;
+  }
+  .searchGroupTitle {
+    padding: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk .searchLaunch,
+  .searchField,
+  .searchScopes button,
+  .searchHit,
+  .searchHit > svg,
+  .searchGlyph,
+  .searchLine button {
+    transition:
+      background-color 0.18s,
+      border-color 0.18s,
+      box-shadow 0.18s,
+      transform 0.2s;
+  }
+  .searchLaunch:hover {
+    transform: translateY(-1px);
+  }
+  .searchLaunch:active,
+  .searchScopes button:active {
+    transform: scale(0.98);
+  }
+  .searchHit:is(:hover, :focus-visible) > svg {
+    transform: translateX(3px);
+  }
+  .searchHit:is(:hover, :focus-visible) .searchGlyph {
+    background: white;
+    transform: scale(1.05);
+  }
+  .searchModal[open] .searchScopes {
+    animation: searchReveal 0.32s 0.06s both;
+  }
+  .searchGroup,
+  .searchEmpty {
+    animation: searchReveal 0.26s both;
+  }
+  .searchGroup:nth-child(2) {
+    animation-delay: 0.04s;
+  }
+  .searchGroup:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+  .searchGroup:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+  @keyframes searchReveal {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .searchModal,
+  .searchModal[open],
+  .searchModal::backdrop {
+    transition: none;
+  }
+}

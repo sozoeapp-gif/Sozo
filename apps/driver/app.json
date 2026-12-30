@@ -12,10 +12,22 @@
       "bundler": "metro"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": false,
+          "microphonePermission": false,
+          "photosPermission": "Choose a picture for your Sozo profile."
+        }
+      ]
     ],
     "android": {
-      "package": "app.sozo.driver"
+      "package": "app.sozo.driver",
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
     },
     "ios": {
       "bundleIdentifier": "app.sozo.driver"

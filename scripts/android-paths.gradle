@@ -1,0 +1,14 @@
+// Have CMake hash long object paths before Ninja hits the Windows path limit.
+gradle.beforeProject { project ->
+    ['com.android.library', 'com.android.application'].each { id ->
+        project.pluginManager.withPlugin(id) {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                if (id == 'com.android.application') {
+                    android.externalNativeBuild.cmake.buildStagingDirectory =
+                        new File(project.gradle.gradleUserHomeDir, "sz/" + Integer.toHexString(project.rootDir.path.hashCode()))
+                }
+                android.defaultConfig.externalNativeBuild.cmake.arguments.add('-DCMAKE_OBJECT_PATH_MAX=245')
+            }
+        }
+    }
+}

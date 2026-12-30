@@ -1,0 +1,49 @@
+.docStatus select {
+  min-width: 166px;
+  white-space: nowrap;
+}
+.docActions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.docActions .docEdit {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+.docGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.docGrid label {
+  min-width: 0;
+}
+.docDialog select {
+  display: block;
+  width: 100%;
+  padding: 13px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #f3f4f6;
+  color: #111923;
+  margin: 7px 0 14px;
+  font: inherit;
+  font-weight: 400;
+}
+.docDialog .grant {
+  margin-top: 18px;
+}
+.docDialog select:focus-visible {
+  outline: 2px solid #173553;
+}
+@media (max-width: 520px) {
+  .docGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

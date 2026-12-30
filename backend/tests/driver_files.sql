@@ -1,0 +1,44 @@
+do $test$
+declare
+ jwt jsonb:='{"iss":"https://securetoken.google.com/sozo-dev-a6125","aud":"sozo-dev-a6125","sub":"driver-file-test","firebase":{"sign_in_provider":"google.com"},"email_verified":true,"auth_time":123}';
+ r jsonb; p jsonb; a jsonb; v jsonb; b jsonb;
+begin
+ if has_table_privilege('anon','sozo_private.driver_files','select,insert,update,delete') then raise exception 'Direct access';end if;
+ set local role anon;
+ begin perform public.driver_documents(); raise exception 'Anonymous';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claims',jwt::text,true);
+ perform public.mobile_access('customer','Test');
+ begin perform public.driver_documents(); raise exception 'Customer';exception when insufficient_privilege then null;end;
+ jwt:=jwt||'{"auth_time":124}';
+ perform set_config('request.jwt.claims',jwt::text,true);
+ perform public.mobile_access('driver');
+ a:=public.driver_documents();
+ if jsonb_array_length(a->'rules')<>3 then raise exception 'Disabled rule exposed';end if;
+ r:=a->'rules'->0;
+ p:=jsonb_build_object('id',r->>'id','revision',r->'revision','side','front','mime','image/jpeg','content','/9j/2Q==');
+ begin perform public.driver_documents('save',p||'{"side":"single"}'); raise exception 'Side';exception when invalid_parameter_value then null;end;
+ begin perform public.driver_documents('save',p||'{"content":"YWJjZA=="}'); raise exception 'Header';exception when invalid_parameter_value then null;end;
+ begin perform public.driver_documents('save',p||jsonb_build_object('content',repeat('A',5592409))); raise exception 'Oversize';exception when invalid_parameter_value then null;end;
+ a:=public.driver_documents('save',p);
+ v:=a#>'{rules,0,files,front,version}';
+ if v is null or a::text like '%/9j/2Q==%' then raise exception 'List';end if;
+ if public.driver_documents('save',p)->>'error' is distinct from 'changed' then raise exception 'Overwrite';end if;
+ p:=p||jsonb_build_object('version',v);
+ if public.driver_documents('read',p)->>'content' is distinct from '/9j/2Q==' then raise exception 'Read';end if;
+ perform set_config('request.jwt.claims',(jwt||'{"sub":"other-driver"}')::text,true);
+ perform public.mobile_access('driver','Other');
+ if public.driver_documents('read',p)->>'error' is distinct from 'changed' then raise exception 'Isolation';end if;
+ perform set_config('request.jwt.claims',jwt::text,true);
+ b:=p||jsonb_build_object('mime','application/pdf','content',encode(convert_to('%PDF-1.4 %%EOF','UTF8'),'base64'));
+ a:=public.driver_documents('save',b);
+ if public.driver_documents('remove',p)->>'error' is distinct from 'changed' then raise exception 'Stale delete'; end if;
+ a:=public.driver_documents('remove',p||jsonb_build_object('version',a#>'{rules,0,files,front,version}'));
+ if a#>'{rules,0,files}'<>'{}' then raise exception 'Remove';end if;
+ reset role;
+ update sozo_private.driver_document_rules set formats='pdf',revision=revision+1 where id=(r->>'id')::uuid;
+ set local role anon;
+ if public.driver_documents('save',p)->>'error' is distinct from 'changed' then raise exception 'Stale rule';end if;
+ begin perform public.driver_documents('save',p||'{"revision":2,"version":null}'); raise exception 'Format';exception when invalid_parameter_value then null;end;
+ perform public.mobile_access('driver',null,124);
+ begin perform public.driver_documents(); raise exception 'Revoked';exception when insufficient_privilege then null;end;
+end $test$;
