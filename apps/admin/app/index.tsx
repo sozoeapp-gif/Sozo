@@ -1,7 +1,7 @@
 import { Busy, Feedback, Loading } from "../Feedback";
 import { useEffect, useState, useRef } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { Icon } from "@sozo/ui/base";
+import { Icon } from "../Icon";
 import type { DirectoryResult, DirectorySection } from "@sozo/types/database";
 import { AccessSwitch } from "../AccessSwitch";
 import { AccessEditor, type EditorTarget } from "../AccessEditor";
@@ -12,6 +12,9 @@ import { DateFilter, Pager, NoMatches, useTableWindow } from "../TableControls";
 import { loadAccounts, type AccessFilter } from "../directoryPage";
 import { PAGE_SIZE } from "../dateRange";
 import { Roles } from "../Roles";
+import { Verification } from "../Verification";
+import { Documents } from "../Documents";
+import { DashboardSearch, type Destination } from "../DashboardSearch";
 
 const pages = [
   {
@@ -31,6 +34,18 @@ const pages = [
     title: "Drivers",
     icon: "truck",
     permission: "drivers.view",
+  },
+  {
+    id: "verification",
+    title: "Verification",
+    icon: "shield",
+    permission: "applications.review",
+  },
+  {
+    id: "documents",
+    title: "Documents",
+    icon: "doc",
+    permission: "documents.manage",
   },
   {
     id: "admins",
@@ -61,6 +76,7 @@ function Dashboard({ logout }: { logout: () => void }) {
   const { section } = useLocalSearchParams();
   const active = pages.find((p) => p.id === section) ?? pages[0];
   const [allowed, allow] = useState<string[] | null>(null);
+  const [jump, setJump] = useState<{ target: Destination; sequence: number }>();
   const [refresh, reload] = useState(0);
   const [loading, setLoading] = useState(true);
   const [stamp, updated] = useState("");
@@ -82,7 +98,8 @@ function Dashboard({ logout }: { logout: () => void }) {
       setScreenError(true);
     }
   }
-  function go(id: DirectorySection) {
+  function go(id: DirectorySection | "documents" | "verification") {
+    setJump(undefined);
     router.setParams({ section: id });
   }
   const visible = pages.filter(
@@ -142,6 +159,16 @@ function Dashboard({ logout }: { logout: () => void }) {
             </button>
             <h1>{active.title}</h1>
           </div>
+          <DashboardSearch
+            allowed={allowed}
+            onPick={(target) => {
+              setJump((prev) => ({
+                target,
+                sequence: (prev?.sequence ?? 0) + 1,
+              }));
+              router.setParams({ section: target.section });
+            }}
+          />
           <div className="actions">
             {stamp && (
               <small>
@@ -188,20 +215,65 @@ function Dashboard({ logout }: { logout: () => void }) {
             Full screen is unavailable. Try your browser’s full-screen command.
           </Feedback>
         )}
-        <Directory
-          key={active.id}
-          id={active.id}
-          refresh={refresh}
-          setLoading={setLoading}
-          allow={allow}
-          updated={updated}
-          go={go}
-        />
+        {active.id === "verification" ? (
+          <Verification
+            key={jump?.target.section === "verification" ? jump.sequence : 0}
+            initialQuery={
+              jump?.target.section === "verification"
+                ? jump.target.value
+                : undefined
+            }
+            period={
+              jump?.target.section === "verification"
+                ? jump.target.period
+                : undefined
+            }
+            refresh={refresh}
+            setLoading={setLoading}
+            allow={allow}
+            updated={updated}
+          />
+        ) : active.id === "documents" ? (
+          <Documents
+            key={jump?.target.section === "documents" ? jump.sequence : 0}
+            initialQuery={
+              jump?.target.section === "documents"
+                ? jump.target.value
+                : undefined
+            }
+            period={
+              jump?.target.section === "documents"
+                ? jump.target.period
+                : undefined
+            }
+            refresh={refresh}
+            setLoading={setLoading}
+            allow={allow}
+            updated={updated}
+          />
+        ) : (
+          <Directory
+            key={
+              active.id +
+              (jump?.target.section === active.id ? jump.sequence : "")
+            }
+            target={
+              jump?.target.section === active.id ? jump.target : undefined
+            }
+            id={active.id}
+            refresh={refresh}
+            setLoading={setLoading}
+            allow={allow}
+            updated={updated}
+            go={go}
+          />
+        )}
       </main>
     </div>
   );
 }
 function Directory({
+  target,
   id,
   refresh,
   setLoading,
@@ -209,6 +281,7 @@ function Directory({
   updated,
   go,
 }: {
+  target?: Destination;
   id: DirectorySection;
   refresh: number;
   setLoading: (v: boolean) => void;
@@ -216,7 +289,9 @@ function Directory({
   updated: (v: string) => void;
   go: (id: DirectorySection) => void;
 }) {
-  const [selected, select] = useState("admin");
+  const [selected, select] = useState(
+    target?.section === "roles" ? target.value : "admin",
+  );
   const [edit, open] = useState<EditorTarget>();
   const [version, reload] = useState(0);
   const [notice, setNotice] = useState({ id: 0, text: "" });
@@ -226,10 +301,11 @@ function Directory({
   }
   const [mainEmail, setMainEmail] = useState<string | null>(null);
   const [owner, setOwner] = useState(false);
-  const [input, type] = useState("");
-  const [query, search] = useState("");
+  const initialQuery = target && target.section !== "roles" ? target.value : "";
+  const [input, type] = useState(initialQuery);
+  const [query, search] = useState(initialQuery);
   const [accessFilter, filterAccess] = useState<AccessFilter>("all");
-  const control = useTableWindow();
+  const control = useTableWindow(target?.period);
   const { page, move, start_at, end_before } = control;
   const [result, show] = useState<DirectoryResult | null>(null);
   const [message, report] = useState("");
@@ -367,18 +443,21 @@ function Directory({
               control={control}
               field={id === "admins" ? "Access granted" : "Profile created"}
             />
-            <select
-              aria-label="Filter by access"
-              value={accessFilter}
-              onChange={(e) => {
-                filterAccess(e.target.value as AccessFilter);
-                move(1);
-              }}
-            >
-              <option value="all">All access</option>
-              <option value="enabled">Enabled</option>
-              <option value="disabled">Disabled</option>
-            </select>
+            <div className="accessPicker" data-value={accessFilter}>
+              <select
+                aria-label="Filter by access"
+                value={accessFilter}
+                onChange={(e) => {
+                  filterAccess(e.target.value as AccessFilter);
+                  move(1);
+                }}
+              >
+                <option value="all">All access</option>
+                <option value="enabled">Enabled</option>
+                <option value="disabled">Disabled</option>
+              </select>
+              <Icon name="down" size={16} color="#173553" />
+            </div>
             {id === "admins" && owner && result && (
               <button
                 className="primary"
@@ -407,6 +486,7 @@ function Directory({
           <h2>Accounts & access</h2>
           <div className="cards">
             {pages
+              .filter((p) => p.id !== "documents" && p.id !== "verification")
               .filter((p) => result.counts?.[p.id] !== undefined)
               .map((p) => (
                 <button key={p.id} onClick={() => go(p.id)}>

@@ -10,7 +10,7 @@ export function destination(role: MobileRole, status: unknown) {
     case "pending":
       return role === "customer" ? "C01" : "D08";
     case "rejected":
-      return role === "customer" ? "C01" : "D09";
+      return role === "customer" ? "C01" : "D10";
     case "approved":
       return role === "customer" ? "C01" : "D11";
     default:

@@ -5,11 +5,193 @@ export type LoginDevice = {
   current: boolean;
   seen: string;
 };
+export type MobileUpdates = {
+  booking: boolean;
+  payments: boolean;
+  news: boolean;
+};
+export type MobileNotice = {
+  id: string;
+  title: string;
+  body: string;
+  created: string;
+  seen: boolean;
+  ticket: string | null;
+};
+export type MobileCase = {
+  id: string;
+  topic: string;
+  status: string;
+  updated: string;
+};
+export type MobileTicket = MobileCase & {
+  notes: {
+    id: string;
+    created: string;
+    staff: boolean;
+    attached: boolean;
+    body: string;
+  }[];
+};
+export type CenterOperation =
+  | "preferences"
+  | "inbox"
+  | "read"
+  | "read_all"
+  | "cases"
+  | "detail"
+  | "submit"
+  | "append"
+  | "photo";
+export type CenterResult = {
+  preferences?: MobileUpdates | null;
+  notices?: MobileNotice[];
+  unread?: boolean;
+  cases?: MobileCase[];
+  ticket?: MobileTicket;
+  photo?: string;
+};
+export type DocumentRule = {
+  id: string | null;
+  name: string;
+  revision: number;
+  enabled: boolean;
+  position: number;
+  requirement: "required" | "optional" | "conditional";
+  min_cc: number | null;
+  sides: "single" | "front" | "back" | "both";
+  formats: "images" | "pdf" | "either";
+  updated_at?: string;
+};
+export type DocumentResult = {
+  allowed: string[];
+  as_of: string;
+  rows: DocumentRule[];
+};
+export type DriverSide = "single" | "front" | "back";
+export type DriverFile = { mime: string; version: string; valid: boolean };
+export type DriverRule = Pick<
+  DocumentRule,
+  "name" | "requirement" | "min_cc" | "sides" | "formats" | "revision"
+> & {
+  id: string;
+  files: Partial<Record<DriverSide, DriverFile>>;
+};
+export type DriverDocumentsResponse = {
+  rules?: DriverRule[];
+  outcome?: ReviewOutcome | null;
+  reason?: string | null;
+  attempt?: number;
+  correction?: string | null;
+  locked?: string[];
+  previous?: DriverRule["files"];
+  error?: "changed" | "incomplete" | "replace";
+  mime?: string;
+  content?: string;
+};
+export type ReviewOutcome = "pending" | "correction" | "approved" | "rejected";
+export type ReviewRow = {
+  id: string;
+  attempt: number;
+  submitted: string;
+  name: string;
+  outcome: ReviewOutcome;
+};
+export type ExtractionData = {
+  driver: {
+    name: string;
+    licence_number: string;
+    licence_expiry: string;
+    date_of_birth: string | null;
+    categories: string | null;
+  };
+  vehicle: {
+    registration_number: string;
+    owner_name: string;
+    manufacturer: string;
+    model: string;
+    vehicle_type: string;
+    body_type: string;
+    fuel_type: string | null;
+    engine_cc: number;
+    payload_kg: number;
+  };
+  insurance: {
+    registration_number: string;
+    policy_number: string;
+    provider: string;
+    expiry_date: string;
+  };
+  permit: {
+    permit_number: string;
+    permit_type: string;
+    expiry_date: string;
+  } | null;
+};
+export type Extraction = {
+  details: ExtractionData;
+  revision: number;
+  mine: boolean;
+  owner_checked: boolean;
+};
+export type VerifiedDetails = {
+  driver: Pick<
+    ExtractionData["driver"],
+    "name" | "licence_number" | "licence_expiry"
+  >;
+  vehicle: Omit<ExtractionData["vehicle"], "owner_name" | "fuel_type">;
+  insurance_expiry: string;
+  permit_expiry: string | null;
+};
+export type Submission = Omit<ReviewRow, "name"> & {
+  rules: DriverRule[];
+  extraction?: Extraction | null;
+  checked: string[];
+  correction: string | null;
+  reason: string | null;
+  decided: string | null;
+  cc: number | null;
+};
+export type ReviewResponse = {
+  allowed?: string[];
+  as_of?: string;
+  rows?: ReviewRow[];
+  total?: number;
+  history?: Submission[];
+  extraction?: Extraction;
+  ok?: boolean;
+  mime?: string;
+  content?: string;
+};
 export type Database = {
   public: {
     Tables: Record<never, never>;
     Views: Record<never, never>;
     Functions: {
+      admin_driver_review: {
+        Args: { operation: string; payload: object };
+        Returns: ReviewResponse;
+      };
+      driver_verified_details: {
+        Args: Record<never, never>;
+        Returns: { details: VerifiedDetails | null };
+      };
+      driver_documents: {
+        Args: { operation: string; payload: object };
+        Returns: DriverDocumentsResponse;
+      };
+      admin_document_rules: {
+        Args: { change?: DocumentRule };
+        Returns: DocumentResult;
+      };
+      mobile_center: {
+        Args: {
+          app_name: "customer" | "driver";
+          operation: CenterOperation;
+          payload?: object;
+        };
+        Returns: CenterResult;
+      };
       set_directory_access: {
         Args: {
           section: DirectorySection;
@@ -120,6 +302,7 @@ export type DirectoryResult = {
     roles: string[] | null;
   }[];
   roles?: {
+    changed_at?: string | null;
     key: string;
     label: string;
     members: number;

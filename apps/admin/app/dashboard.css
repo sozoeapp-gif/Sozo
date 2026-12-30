@@ -477,8 +477,10 @@ h2 {
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 12px 4px;
-  border-bottom: 1px solid #edf0f4;
+  padding: 12px;
+  margin: 6px 0;
+  border-radius: 12px;
+  border: 1px solid #e1e6ed;
   cursor: pointer;
 }
 .accessDialog .grant small {
@@ -553,24 +555,51 @@ h2 {
 .desk thead .actionCell {
   background: #f9fafc;
 }
-.rowActions,
-.desk .accessSwitch {
+.rowActions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 18px;
 }
 .desk .accessSwitch {
-  gap: 9px;
-  min-width: 116px;
-  min-height: 42px;
-  padding: 6px 7px;
-  justify-content: flex-start;
-  font-size: 13px;
-  color: #59687a;
+  justify-content: center;
+  min-height: 44px;
+  padding: 5px;
+  border-radius: 24px;
 }
-.desk .accessSwitch[aria-checked="true"] {
-  color: #116040;
+.desk .accessSwitch:focus-visible {
+  outline: 2px solid #173553;
+  outline-offset: 1px;
+}
+.accessDialog .switchGrant {
+  position: relative;
+  justify-content: space-between;
+}
+.switchGrant > span:first-of-type {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.switchGrant input[type="checkbox"] {
+  position: absolute;
+  right: 12px;
+  opacity: 0;
+  width: 104px;
+  height: 30px;
+  margin: 0;
+  cursor: inherit;
+}
+.switchGrant:has(input:disabled) .switchTrack {
+  opacity: 0.75;
+}
+@media (max-width: 440px) {
+  .accessDialog .switchGrant {
+    flex-wrap: wrap;
+  }
+  .switchGrant input[type="checkbox"] {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
 }
 .desk .accessSwitch:disabled {
   opacity: 0.72;
@@ -578,31 +607,47 @@ h2 {
   background: transparent;
 }
 .switchTrack {
-  display: block;
+  display: inline-flex;
+  align-items: center;
   position: relative;
   flex: none;
-  width: 40px;
-  height: 23px;
+  width: 104px;
+  height: 30px;
   border-radius: 20px;
-  background: #788697;
+  color: white;
+  background: #59687a;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: background 0.2s ease;
+}
+.switchTrack > span {
+  width: 76px;
+  text-align: center;
+  transform: translateX(25px);
+  transition: transform 0.2s ease;
 }
 .switchTrack:after {
   content: "";
   position: absolute;
-  background: white;
-  top: 3px;
-  left: 3px;
-  width: 17px;
-  height: 17px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
+  background: white;
   box-shadow: 0 1px 3px #0003;
-  transition: transform 0.18s ease;
+  transition: transform 0.2s ease;
 }
-[aria-checked="true"] > .switchTrack {
+.switchTrack[data-on="true"] {
   background: #137a56;
 }
-[aria-checked="true"] > .switchTrack:after {
-  transform: translateX(17px);
+.switchTrack[data-on="true"] > span {
+  transform: translateX(3px);
+}
+.switchTrack[data-on="true"]:after {
+  transform: translateX(74px);
 }
 .desk .switchDialog {
   padding: 26px;
@@ -629,6 +674,8 @@ h2 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .switchTrack,
+  .switchTrack > span,
   .switchTrack:after {
     transition: none;
   }
@@ -669,19 +716,147 @@ h2 {
   flex: 1 1 180px;
   max-width: min(340px, 100%);
 }
-.directoryFilters select {
-  background: white;
-  border: 1px solid #d9e1eb;
+.accessPicker {
+  position: relative;
   color: #173553;
-  border-radius: 24px;
-  padding: 0 14px;
+}
+.accessPicker select {
+  appearance: none;
+  padding: 0 38px 0 36px;
+  width: 142px;
   min-height: 46px;
+  border: 1px solid #d9e1eb;
+  border-radius: 24px;
+  background: white;
+  color: inherit;
   font:
     600 14px "Segoe UI",
     system-ui,
     sans-serif;
   cursor: pointer;
 }
+.accessPicker > svg {
+  position: absolute;
+  right: 15px;
+  top: calc(50% - 8px);
+  pointer-events: none;
+}
+.accessPicker::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 17px;
+  pointer-events: none;
+  z-index: 1;
+}
+.accessPicker::before,
+.accessPicker option::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #75869a;
+}
+.accessPicker[data-value="enabled"]::before,
+.accessPicker option[value="enabled"]::before {
+  background: #117755;
+}
+.accessPicker[data-value="disabled"]::before,
+.accessPicker option[value="disabled"]::before {
+  background: #b34336;
+}
+.accessPicker select:hover,
+.desk .dateFilter > button:hover {
+  border-color: #adc0d4;
+  background: #f8fafd;
+}
+.accessPicker select:focus-visible,
+.desk .dateFilter > button:focus-visible,
+.presets button:focus-visible,
+.roleChoices button:focus-visible {
+  outline: 2px solid #173553;
+  outline-offset: 3px;
+}
+@supports (appearance: base-select) {
+  .accessPicker select,
+  .accessPicker select::picker(select) {
+    appearance: base-select;
+  }
+  .accessPicker select {
+    align-items: center;
+  }
+  .accessPicker select::picker-icon {
+    display: none;
+  }
+  .accessPicker select:open {
+    border-color: #829cb7;
+    box-shadow: 0 0 0 3px #17355312;
+  }
+  .accessPicker select:open + svg {
+    transform: rotate(180deg);
+  }
+  .accessPicker select::picker(select) {
+    margin-block: 6px;
+    min-width: 172px;
+    padding: 5px;
+    border: 1px solid #d9e1eb;
+    border-radius: 16px;
+    color: #173553;
+    background: white;
+    box-shadow: 0 8px 26px #17355320;
+    inset-inline-start: auto;
+    inset-inline-end: anchor(right);
+  }
+  .accessPicker option {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 11px;
+    font:
+      500 14px "Segoe UI",
+      system-ui,
+      sans-serif;
+    min-height: 42px;
+    cursor: pointer;
+  }
+  .accessPicker option::before {
+    content: "";
+  }
+  .accessPicker option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: #173553;
+    font-weight: 700;
+  }
+  .accessPicker option:hover,
+  .accessPicker option:focus-visible {
+    background: #f3f6fa;
+  }
+  .accessPicker option:checked {
+    background: #edf4fb;
+    color: #173553;
+    font-weight: 600;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accessPicker > svg {
+    transition: transform 0.18s ease;
+  }
+  .accessPicker select::picker(select) {
+    animation: openChoices 0.16s ease-out;
+  }
+  @keyframes openChoices {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
 @media (max-width: 620px) {
   .desk .directoryFilters {
     margin-left: 0;
@@ -691,4 +866,38 @@ h2 {
     flex-basis: 100%;
     max-width: 100%;
   }
+}
+
+.accessDialog .grant:has(input:checked) {
+  background: #edf4fb;
+  border-color: #b7cae0;
+  color: #173553;
+}
+.accessDialog .grant:has(input:disabled) {
+  cursor: default;
+}
+.accessDialog .grant:has(input:enabled):hover {
+  border-color: #829cb7;
+}
+.accessDialog .grant:focus-within {
+  outline: 2px solid #173553;
+  outline-offset: 1px;
+}
+@media (max-width: 620px) {
+  .desk .directoryFilters .dateFilter > button {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .accessPicker select::picker(select) {
+    min-width: 142px;
+    width: 142px;
+  }
+  .accessPicker option {
+    padding-inline: 8px;
+    gap: 8px;
+  }
+}
+.accessPicker option:focus-visible {
+  outline: 2px solid #829cb7;
+  outline-offset: -2px;
 }

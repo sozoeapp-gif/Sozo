@@ -1,5 +1,53 @@
 # Step 6 · Identity and access
 
+## New developer handoff
+
+Share [First day on Sozo](NEW-DEVELOPER.md) and the pushed branch and commit. Before sending the project, check that the intended revision includes the app files, Driver PDF module, dependency lockfile and migrations through 00520. The database and the GitHub checkout are separate. Provide the public development configuration privately, register each developer's own Android debug fingerprints and issue individual staff logins when needed. No database setup is required on a new laptop.
+
+## A01, A07–A11 and A33 · Admin filters and controls · 00520
+
+Sozo-Dev accepted [00520](../backend/migrations/20261226000520_admin_role_order.sql). The catalogue and Compare roles now sort by latest recorded creation or edit before paging. The catalogue keeps all roles available for editing. Undated roles remain discoverable in search and appear under All dates in comparisons. Document rules sort by last update in Admin. D04 still uses the configured checklist order.
+
+Enabled and Disabled sit inside account, document and permission switches. Protected access and required permissions stay locked. Live Chrome showed the monthly Drivers and Documents lists, both switch states and a matching role for `import JSON`. The isolated Chrome suite exercised changes without saving to live accounts. Isolated database checks included 51 roles across two pages.
+
+## A07–A10 and D02–D03 · Manual extraction · 00510
+
+Applied migration 00510 to Sozo-Dev through the SQL editor. No new roles, secrets or AI services. [Manual extraction steps](SETUP.md#manual-extraction) cover the prompt, import, validation, approval and Driver views. New approvals require the latest verified details saved by the deciding reviewer. A corrected submission starts a new review. The licence number and registration must be unique among approved records. Permit remains disabled pending verification. Existing approvals were left unchanged.
+
+Live Chrome confirmed access to the empty Verification queue and Copy prompt. Live Android confirmed the D01 → D02 → D03 → D04 flow, saved photo, contact number, email and pending state. Restarting the Driver Metro server with a clean cache resolved stale shared profile props. No live application, inbox or customer data was changed. Isolated Chrome covered import, manual comparison, validation, conditional CC thresholds, ownership confirmation, decision guard and all three outcomes. SQL tests covered protected reads, stale revisions, wrong reviewer, expired and mismatched records, correction, approval and publication.
+
+Remaining verification needs disposable hosted identities and synthetic documents to test an entire hosted submission through to the approved D02 and D03. The live queue was empty. No external AI service received documents. Before real identity collection, agree on permitted processing, retention, scanning and device testing.
+
+## D07–D10 and A07–A11 · Driver verification · 00500
+
+Applied 00500 on Sozo-Dev through the SQL editor after isolated SQL checks. Driver setup → Review and Documents → Review application both open D07. No manual driver data entry. Pending locks uploads. A correction reopens the flagged requirement with a reason and requires a new version. A rejected application shows D10 and an approved driver routes to D11. Decisions create a private Driver inbox notice. Check status or reopen after a decision.
+
+Admin → Verification uses the new applications.review permission with dashboard.view. The queue starts at This month and pages 50 latest submissions. Reviewers can inspect submitted versions and earlier attempts. Approval needs individual checks by the deciding reviewer. Corrections and rejection require reasons. Conditional evidence is evaluated against the submitted rules. Permit remains disabled pending policy verification.
+
+Live Android verified D01 → D07, the three required rows, incomplete guard, licence front/back and return. Chrome verified Today and All dates on the signed-in live queue. Both were empty. No live submissions, decisions, messages or synthetic records were created. Isolated database tests cover submission, correction and resubmission, checks, historical versions, rejection, approval, CC limits, stale requests and permission revocation.
+
+The isolated Chrome test passed history, image preview, opening a generated PDF in the viewer, individual checks, the 2,999/3,000 CC boundary, confirmation, correction, approval and rejection. The PDF frame loaded, but its printed contents were not visually inspected. All 60 non-browser tests, TypeScript and targeted lint passed. A second reviewer cannot reuse someone else’s checks. On an uncertain submission Driver reads back the status before a retry. A complete hosted round trip with a disposable identity remains unverified.
+
+## D04–D06 · Driver files · 00490
+
+Live on Sozo-Dev. D01 opens the checklist through Documents. Continue still opens the existing offline Work view. D04 shows current enabled Admin rules, D05 lets the driver select one file per configured side and D06 previews and saves the file. Saved previews support replacement and confirmed removal. Android PDF rendering is local. Rebuild Driver when the module changes.
+
+On the Android 15 emulator the checklist contained three required documents and excluded disabled Permit. A truncated image was rejected. A synthetic PNG and two-page PDF filled the two empty licence slots. D01 and D04 showed one completed document after restart. Both saved previews reopened from Supabase. Removed only these synthetic uploads and their emulator test copies. The refreshed checklist returned to zero of three. No Admin rules or real files were changed.
+
+Next, verify the full round trip with disposable hosted identities. Manual JSON import and D02–D03 are covered by 00510. iOS PDF rendering remains separate. Test physical devices and complete privacy, retention and file safety review before real identity collection.
+
+## Admin Documents · 00480
+
+Applied 20261226000480 through the Sozo-Dev SQL editor. The existing Administrator role now has documents.manage. Dashboard → Documents uses the authenticated admin_document_rules function. Licence and RC default to front and back, insurance to one file. Permit is disabled with a provisional inclusive 3,000 CC threshold. The setting is a draft business rule pending verification. No Aadhaar rule was added. No mobile changes or file storage in this step.
+
+Chrome verified the live four-row list, search, conditional editor, duplicate rejection and direct URL reload. Isolated Chrome verified create, edit, disable, re-enable and feedback. Transactional database tests cover permissions, validation, audit-path writes and stale revisions. No test rule was left in Sozo-Dev. The default This month filter uses last update time. Choose All dates for older requirements. D04 reads all enabled rules regardless of the Admin date filter.
+
+## Android permissions after S05
+
+Customer and Driver share one permission screen. Grant permissions asks for missing approximate location first, then missing notification access on Android 13+ at signup. There is no skip action. Denied items stay visible, and blocked requests lead to system settings. Subsequent verified launches ask only for missing location. S17 and S18 remain the manual controls. No background permission, push delivery, GPS collection or live driver availability was added.
+
+On Android 15, isolated signup previews in both apps verified the actual Android dialogs, opposite allow/deny combinations, remaining items and Driver’s blocked retry. The previews were removed. Restored the emulator’s original location grants and left notifications undecided. With existing sessions Customer reached C01 and Driver showed only location. No new account was created. Still verify fresh S05 completion end to end, physical devices and iOS. TypeScript, targeted lint, formatting and 55 non-browser tests passed. Three Chrome tests failed in the broader suite and are outside Android verification.
+
 Use the Sozo repository root for all app and gallery work. See [setup](SETUP.md). The older sibling Sozo-App folder is a retained copy and does not sync. One lockfile covers both projects. App IDs are provisional.
 
 Mubashir works across all areas on `dev/mubashir`. The Sozoe account owns the organization. Mubashir’s personal Supabase Developer invitation is pending acceptance. No additional team members have been invited. The free Sozo-Dev project in Mumbai is provisioned. All three local configurations passed the read-only Supabase Auth API check. The [second migration](../backend/README.md) retired all four empty app tables and associated functions. All three Auth settings checks passed and the retired endpoints returned 404. Use [Firebase Authentication](SETUP.md#firebase-authentication) for Google sign-in on all three apps. Supabase remains the database. Customer and Driver Android sign-in is verified. See the current session checks below. Live bookings are pending. Browser checks passed on C01, D11 and A01. See the S02 results below for native coverage.
@@ -156,7 +204,7 @@ The role list opens one role at a time. Compare roles keeps the old side-by-side
 
 ### A01 and A33 · Date ranges and paging
 
-Today is the default in the browser's time zone. Customer and Driver use the shared profile creation date. Administrators and Members use dashboard access grant date. Overview totals remain all-time. Pages hold 50 records. In Compare roles each page holds 50 roles and shows all permissions for comparison.
+This month spans the first through the last calendar day in the browser's time zone. Each table shows the latest matching dates first. Customer and Driver use the shared profile creation date. Administrators and Members use dashboard access grant date. Overview totals remain all-time. Pages hold 50 records. In Compare roles each page holds 50 roles and shows all permissions for comparison.
 
 Chrome verified Today, Last 7 days, Show all dates, Members and all-date comparison on Sozo-Dev through the legacy query. 00440 is now live on Sozo-Dev for server paging and role change dates. Local checks cover time zones, date validation, search, authorization and a 51-row range split across two pages.
 
@@ -177,3 +225,19 @@ The button beside the page title hides or restores navigation. The top-right but
 Dashboard, Customers, Drivers, Administrators and Roles & permissions share Feedback.tsx and feedback.css. Search, dates, access filters, pagination, Members and Compare roles use the loading panel for network reads. Local role search stays immediate. Save, create, delete and access confirmations show progress until the server responds. Success toasts dismiss after 4.5 seconds. Errors remain visible with the failed operation. A timed-out write may have succeeded. Refresh and check before repeating it.
 
 Live Chrome verified refresh against Sozo-Dev. With the Admin server on localhost port 8093, run node --test tests/adminFeedback.test.cjs for isolated Chrome coverage. External account requests are intercepted. The test exercises login failure, login, refresh, filters, read retry, switch failures and successes, user creation, assignments, role changes, reduced motion and logout. No live account changes were made.
+
+Admin web cleanup · Removed the disabled verification screen, native status bar and deep-link scheme. Admin uses browser SVG with shared gallery paths and keeps its own sign-in artwork. The web export dropped from 5.55 MB to 1.99 MB. Mobile artwork stays in the shared package for Customer and Driver.
+
+Admin · Customers, Drivers and Administrators share the updated access picker. Date presets also cover Members and Compare roles. Role and permission checkboxes retain their existing locks. The isolated Chrome feedback suite passed. No database changes.
+
+Admin universal search · DashboardSearch.tsx starts on This month. All dates includes older records. Opening a result carries the selected period to the destination table. Customers and Drivers match names, Administrators match email and roles match labels or granted permission names, keys and descriptions. Verification searches the queue and Documents searches rule names. Suggestions never fetch uploaded files. Search waits 240 ms after typing and cancels stale queries. All shows up to four suggestions per category. A scoped account search shows up to 50, with a link to the paginated directory for more. Selecting a name opens matching rows, including duplicate names. Role selection opens permission details. Search values stay out of URLs and browser storage. Chrome verified the live Administrator suggestion.
+
+Admin search polish · Refined the header shortcut, popup transition, category controls and responsive result cards. Verified the search flow with isolated Chrome responses. Preview captures use sample records.
+
+## Shared mobile account work · S06–S07 and S12–S23
+
+Migration 20261226000470_mobile_center was applied to Sozo-Dev and verified in hosted migration history. Signed-in Customer and Driver use the same shared screens. The bell opens S12, a notification opens S13, and case notifications open S23. Account → Help and support opens S21. New reports and follow-ups share S22. S17 reads the server first and uses existing per-account local settings only if no saved preferences exist. S18 creates a request after confirmation. It never deletes an account.
+
+Live Android checks used existing sessions. Both inboxes and case lists were empty. No cases or deletion requests were sent to Sozo-Dev, no photos were uploaded, no credentials were changed and no live sessions were revoked. Test cases must remain isolated. The signed-out help address is for development only. Confirm production contact details, notices, A35–A36 staff triage, push delivery and iOS permissions before release.
+
+Verification · Both Android apps reached S07, S12, S14–S19 and the issue form. Customer sign-out cancellation returned to Security. Driver guest help showed Email support. No draft was sent. The isolated S12 preview opened S13 and S23, displayed a reply and accepted draft input. The temporary preview route was removed. SQL tests exercised follow-up writes, role separation, individual reads, mark-all-read, resolution, thumbnail sharing, conflicting edits and duplicate deletion requests. TypeScript and targeted lint passed. 49 tests passed including tests/mobileCenter.test.cjs. Test native push and staff reply handling separately.

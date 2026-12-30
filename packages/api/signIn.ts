@@ -320,7 +320,17 @@ export function useGoogleSignIn(
     );
     if (!result.ok || !result.data || auth().currentUser !== user)
       throw Error("Could not end session");
-    if (!active.devices?.some((item) => item.login === login && item.current))
+    const self = active.devices?.some(
+      (item) => item.login === login && item.current,
+    );
+    if (!self) {
+      if (
+        !result.data.devices?.some((item) => item.current) ||
+        result.data.devices.some((item) => item.login === login)
+      ) {
+        retry();
+        throw Error("Session removal was not confirmed");
+      }
       setRoute({
         user,
         version,
@@ -328,6 +338,7 @@ export function useGoogleSignIn(
         details: result.data.profile,
         devices: result.data.devices,
       });
+    }
   }
   async function logout() {
     const user = auth().currentUser;
@@ -358,6 +369,8 @@ export function useGoogleSignIn(
         : profile?.photo,
     wasVerified:
       !!account && route?.user === account.user && !!route.devices?.length,
+    wasDriverSetup:
+      !!account && route?.user === account.user && route.screen === "D01",
     refreshing: !!account && !active && idle,
     devices: active?.devices,
     endLogin,

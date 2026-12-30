@@ -25,6 +25,27 @@ test("Calendar presets use local days and include today", () => {
   assert.equal(bounds(preset("All dates")).start_at, null);
   assert.equal(bounds(preset("All dates")).end_before, null);
 });
+test("This month includes the full calendar month in local time and updates sort before paging", () => {
+  for (const [year, month, days] of [
+    [2028, 1, 29],
+    [2027, 1, 28],
+    [2026, 11, 31],
+  ]) {
+    const range = preset("This month", new Date(year, month, 13));
+    assert.equal(range.to.slice(-2), String(days));
+    const b = bounds(range);
+    assert.equal(b.start_at, new Date(year, month, 1).toISOString());
+    assert.equal(b.end_before, new Date(year, month + 1, 1).toISOString());
+    assert.ok(api.matchesDate(b.start_at, b.start_at, b.end_before));
+    assert.ok(!api.matchesDate(b.end_before, b.start_at, b.end_before));
+  }
+  const rows = Array.from({ length: 51 }, (_, i) => ({
+    name: String(i),
+    position: i,
+    updated_at: new Date(2026, 0, 1, 0, i).toISOString(),
+  }));
+  assert.equal(rows.sort(api.latestDocument)[0].name, "50");
+});
 test("Date bounds include the final local day even across clock changes", () => {
   const before = process.env.TZ;
   try {

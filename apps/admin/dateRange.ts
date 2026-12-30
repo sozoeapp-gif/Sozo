@@ -31,8 +31,31 @@ export function preset(
   }
   if (label === "Last 7 days") first.setDate(first.getDate() - 6);
   if (label === "Last 30 days") first.setDate(first.getDate() - 29);
-  if (label === "This month") first.setDate(1);
+  if (label === "This month") {
+    first.setDate(1);
+    last.setMonth(last.getMonth() + 1, 0);
+  }
   return { label, from: dayKey(first), to: dayKey(last) };
+}
+export function matchesDate(
+  stamp: string | undefined | null,
+  start: string | null,
+  end: string | null,
+) {
+  if (!start || !end) return true;
+  if (!stamp) return false;
+  const time = Date.parse(stamp);
+  return time >= Date.parse(start) && time < Date.parse(end);
+}
+export function latestDocument(
+  a: { updated_at?: string; position: number; name: string },
+  b: { updated_at?: string; position: number; name: string },
+) {
+  return (
+    Date.parse(b.updated_at ?? "") - Date.parse(a.updated_at ?? "") ||
+    a.position - b.position ||
+    a.name.localeCompare(b.name)
+  );
 }
 export function bounds(range: Range) {
   if (range.label === "All dates") return { start_at: null, end_before: null };

@@ -238,7 +238,7 @@ export function Choice({
       >
         {label}
       </Text>
-      {toggle && <ToggleTrack checked={checked} />}{" "}
+      {toggle && <ToggleTrack checked={checked} />}
     </Pressable>
   );
 }

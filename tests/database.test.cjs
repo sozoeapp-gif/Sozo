@@ -62,6 +62,14 @@ for (const seeded of [false, true]) {
           }
           await db.exec(
             "begin;" +
+              readFileSync("backend/tests/driver_review.sql", "utf8") +
+              "rollback;begin;" +
+              readFileSync("backend/tests/driver_files.sql", "utf8") +
+              "rollback;begin;" +
+              readFileSync("backend/tests/document_rules.sql", "utf8") +
+              "rollback;begin;" +
+              readFileSync("backend/tests/mobile_center.sql", "utf8") +
+              "rollback;begin;" +
               readFileSync("backend/tests/access_switches.sql", "utf8") +
               "rollback;begin;" +
               readFileSync("backend/tests/main_admin.sql", "utf8") +

@@ -1,12 +1,16 @@
 import { Feedback, Loading } from "./Feedback";
 import { useState, useEffect } from "react";
-import { Icon } from "@sozo/ui/base";
+import { Icon } from "./Icon";
 import type { DirectoryResult } from "@sozo/types/database";
 import type { EditorTarget } from "./AccessEditor";
 import { DateFilter, Pager, NoMatches, useTableWindow } from "./TableControls";
 import { loadDirectory } from "./directoryPage";
 import { PAGE_SIZE } from "./dateRange";
-import { byPermission, permissionInfo } from "./permissionInfo";
+import {
+  byPermission,
+  permissionInfo,
+  matchingPermission,
+} from "./permissionInfo";
 import "./roles.css";
 
 type Role = NonNullable<DirectoryResult["roles"]>[number];
@@ -120,7 +124,12 @@ function RoleTable({
                   <div>
                     <strong>{row.name ?? "No email"}</strong>
                     <small>
-                      {row.status} · Access granted{" "}
+                      {row.status === "Active"
+                        ? "Enabled"
+                        : row.status === "Revoked"
+                          ? "Disabled"
+                          : row.status}{" "}
+                      · Access granted{" "}
                       {new Date(row.created_at).toLocaleDateString()}
                     </small>
                   </div>
@@ -160,13 +169,13 @@ export function Roles({
 }) {
   const [view, setView] = useState<View>("permissions");
   const [search, filter] = useState("");
-  const roles = [...(result.roles ?? [])].sort(
-    (a, b) => Number(b.key === "admin") - Number(a.key === "admin"),
-  );
+  const roles = result.roles ?? [];
   const permissions = [...(result.permissions ?? [])].sort(byPermission);
   const role = roles.find((r) => r.key === selected) ?? roles[0];
-  const visible = roles.filter((r) =>
-    r.label.toLowerCase().includes(search.toLowerCase().trim()),
+  const visible = roles.filter(
+    (r) =>
+      r.label.toLowerCase().includes(search.toLowerCase().trim()) ||
+      matchingPermission(r.permissions, permissions, search),
   );
   const canSeeMembers = result.allowed.includes("admins.view");
   const canEdit = (r: Role) =>
@@ -195,10 +204,10 @@ export function Roles({
             New role
           </button>
         </div>
-        {roles.length > 5 && (
+        {roles.length > 0 && (
           <input
-            aria-label="Find a role"
-            placeholder="Find a role"
+            aria-label="Find a role or permission"
+            placeholder="Find a role or permission"
             type="search"
             value={search}
             onChange={(e) => filter(e.target.value)}
@@ -248,7 +257,9 @@ export function Roles({
         <section className="rolePanel comparison">
           <RoleTable>
             {(keys) => {
-              const matching = roles.filter((r) => keys.includes(r.key));
+              const matching = keys.flatMap((key) =>
+                roles.filter((r) => r.key === key),
+              );
               return (
                 <div className="matrixScroll">
                   <table>

@@ -1,5 +1,19 @@
 # Sozo gallery design reference
 
+D02 and D03 retain the gallery headers, rounded fields and Continue button. Personal details use the current account photo, email and contact number. Licence and vehicle values remain pending until approval. There are no editable driver fields, confirmation checkbox or vehicle dimensions. After approval the additional verified rows are visible.
+
+Admin Verification uses the dashboard’s existing dialog, inputs and colours. A07 exposes a blank extraction prompt. A08 shows one submitted file beside editable transcription fields. On narrow screens the document sits above the fields. A10 remains separate so saving data never approves the application.
+
+Driver D04 and D05 reuse the gallery’s folder illustration in `apps/driver/documentArt.ts`, plus the shared header, rounded icon rows, progress, buttons, loading skeleton and feedback motion. A two-sided requirement counts once after both files are valid. D06 displays the actual preview and page controls for multipage PDFs. The D04 footer opens D07. The back arrow returns to setup. D07 keeps the gallery artwork, progress and rounded rows. It links to the actual uploaded files and explains the first missing item above the disabled submission button. Drivers enter no extracted fields.
+
+D08 shows pending review. D09 shows the requested document and reviewer feedback. D10 shows rejection feedback. Approval opens D11. Admin → Verification adapts gallery A07–A11 to the dashboard table and dialog, with a preview, per-file checks, explicit decision confirmation and historical versions. Documents remains the configuration page.
+
+In the Documents table, use the shared pencil icon beside the status switch. Keep the document name in the edit tooltip and accessible label.
+
+Admin Documents follows the dashboard directory layout. Use the existing sidebar, document icon, date and status filters, search, table, pagination, access switches, skeleton and feedback. The editor follows the existing Admin dialog. Show the CC threshold only for conditional rules.
+
+Use the original Sozo header, role artwork, pin and bell icons, motion and buttons for the dedicated permission screen. Explain each missing permission before requesting it. Android owns the system dialogs. Use one Grant permissions button, no skip, and prevent duplicate taps. Request location first and notifications second at signup. Show Open settings when Android blocks a retry. Returning users see only missing location access.
+
 Use Mubashir’s [original screen gallery](../gallery/index.html) as the source of truth for Customer, Driver, Admin and all new shared components. Inspect the rendered screen, including the final CSS overrides. Preserve its hierarchy, artwork, rounded sheets, tabs, motion and scrolling. Keep the responsive desktop layout for A01. Historical colour reviews are separate experiments.
 
 The [shared S01 screen](../packages/ui/welcome.tsx) uses the [original night artwork](../packages/ui/night.webp) copied from the gallery’s `--night` asset. Keep the image centred and scaled to cover, with the dark fade beginning at 55%. Preserve the white wordmark, role-specific heading and white Get started button. The close control belongs to the gallery viewer. Allow for system bars, scrolling on short screens and reduced motion.
@@ -89,12 +103,22 @@ A33 uses a role list and detail panel. Show the selected role, membership count 
 
 ### Date controls
 
-Show the filtered date field and current preset beside search. Offer Today, Yesterday, Last 7 days, Last 30 days, This month, All dates and inclusive custom dates. Always show the page position and 50-record limit. Empty periods offer Show all dates. Search and date changes return to page one.
+Show the filtered date field and current preset beside search. Start on This month and order by the filtered date, newest first, before pagination. Offer Today, Yesterday, Last 7 days, Last 30 days, This month, All dates and inclusive custom dates. Always show the page position and 50-record limit. Empty periods offer Show all dates. Search and date changes return to page one.
 
 ### A33 · Account status
 
-End Customers, Drivers and Administrators with Actions. Show an Enabled or Disabled switch and ask for confirmation before changing access. Keep the switch locked for protected accounts and viewers without permission. Show Main Admin · Protected and View access for the original Admin. Keep Manage for editing other staff roles. Omit access switches from Roles and Permissions.
+End Customers, Drivers and Administrators with Actions. Place Enabled or Disabled inside the switch and ask for confirmation before changing access. Keep the switch locked for protected accounts and viewers without permission. Show Main Admin · Protected and View access for the original Admin. Keep Manage for editing other staff roles. Use the same labelled switch in Documents and for individual permissions in the role editor. Keep required permissions locked. Role summaries and comparisons show read-only grants.
 
 A01 and A33 · Use a 24px desktop content inset and 16px on narrow screens. Keep the sidebar control beside the title and full screen beside Refresh. Group date and access filters on the right above Customers, Drivers and Administrators.
 
 Admin feedback · Use a shimmer for pending data and a labelled spinner for pending actions. Keep filters available while results load. Show a dismissible green toast after a confirmed change or refresh. Keep red errors beside the failed action. Respect reduced motion. Ordinary filters update results without repeated success messages.
+
+Admin option styling · Access filters use status dots, labels and a selected checkmark. Date presets and assigned permission rows use the same pale blue selection background. Keep native select behaviour and a standard menu fallback where custom picker styling is unavailable.
+
+Admin universal search · Center the launcher in the header. The animated dialog occupies 80% of the viewport in both dimensions, widening to 94% on phones for readability. Scope chips filter suggestions by directory. Offer This month and All dates with newest suggestions first in each group. Show only categories available to the signed-in user. Respect reduced motion.
+
+Universal search refinement · The input has a visible focus ring and a category-specific hint. Match highlights use the gallery honey colour. Multiple groups use two columns at 960px and above. A single category uses the full width. Motion follows the device preference.
+
+### S12–S23
+
+Follow the gallery notification groups Recent and Earlier with separate rows and gold unread marks. Use the standard panel, arrow, spacing and gallery motion in both mobile apps. S22 keeps the visible label What happened? and the placeholder Describe what happened. A blank or whitespace-only description cannot be submitted. Confirmation is required to discard unsent text or a photo.

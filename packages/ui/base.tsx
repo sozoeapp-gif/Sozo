@@ -231,6 +231,10 @@ const driverTabs = [
   ["Account", "user"],
 ] as const;
 const InDock = React.createContext(false);
+export const InboxContext = React.createContext<{
+  open: () => void;
+  unread: boolean;
+} | null>(null);
 export function Phone({
   accountHome,
   onAccount,
@@ -242,7 +246,8 @@ export function Phone({
   accountHome?: () => void;
   children: (open: (title: string) => void) => React.ReactNode;
 }) {
-  const [previewTab,preview]=useState(0);
+  const [previewTab, preview] = useState(0);
+  const inbox = React.useContext(InboxContext);
   const docked = React.useContext(InDock);
   const [panel, set] = useState("");
   const close = () => set("");
@@ -278,35 +283,54 @@ export function Phone({
             </Pressable>
           )}
           <Pressable
-            onPress={() => set("Notifications")}
+            onPress={inbox?.open ?? (() => set("Notifications"))}
             accessibilityLabel="Notifications"
             accessibilityRole="button"
             style={s.circle}
           >
             <Icon name="bell" size={25} />
-            <View
-              style={{
-                position: "absolute",
-                right: 8,
-                top: 7,
-                width: 9,
-                height: 9,
-                borderRadius: 5,
-                backgroundColor: c.gold,
-              }}
-            />
+            {!!inbox?.unread && (
+              <View
+                style={{
+                  position: "absolute",
+                  right: 8,
+                  top: 7,
+                  width: 9,
+                  height: 9,
+                  borderRadius: 5,
+                  backgroundColor: c.gold,
+                }}
+              />
+            )}
           </Pressable>
         </View>
       </View>
-      {previewTab ? <View style={{flex:1,padding:20,gap:16}}><Text style={s.title}>{(driver?driverTabs:customerTabs)[previewTab][0]}</Text><Text style={s.note}>This section is planned for a later development step.</Text></View>:children(set)}
+      {previewTab ? (
+        <View style={{ flex: 1, padding: 20, gap: 16 }}>
+          <Text style={s.title}>
+            {(driver ? driverTabs : customerTabs)[previewTab][0]}
+          </Text>
+          <Text style={s.note}>
+            This section is planned for a later development step.
+          </Text>
+        </View>
+      ) : (
+        children(set)
+      )}
       {!docked && (
         <Tabs
           driver={driver}
-          selected={previewTab || (accountHome ? (driver ? driverTabs : customerTabs).length - 1 : 0)}
-          onChange={(i,label)=>{
-            if(i && label!=="Account"){preview(i);return}
+          selected={
+            previewTab ||
+            (accountHome ? (driver ? driverTabs : customerTabs).length - 1 : 0)
+          }
+          onChange={(i, label) => {
+            if (i && label !== "Account") {
+              preview(i);
+              return;
+            }
             preview(0);
-            if(!i)accountHome?.();
+            if (!i) accountHome?.();
             else onAccount?.();
           }}
         />

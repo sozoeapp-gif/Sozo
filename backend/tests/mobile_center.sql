@@ -1,0 +1,44 @@
+do $test$
+declare
+ jwt jsonb := '{"iss":"https://securetoken.google.com/sozo-dev-a6125","aud":"sozo-dev-a6125","sub":"center-test","firebase":{"sign_in_provider":"google.com"},"email_verified":true,"auth_time":100}';
+ t jsonb; rid jsonb; prefs jsonb:='{"booking":false,"payments":true,"news":true}';
+begin
+ set local role anon;
+ perform set_config('request.jwt.claims','{}',true);
+ begin perform public.mobile_center('customer','cases'); raise exception 'anonymous read'; exception when insufficient_privilege then null; end;
+ perform set_config('request.jwt.claims',jwt::text,true);
+ perform public.mobile_access('customer','Test');
+ if public.edit_mobile_profile('Test','12',0)<>'invalid' then raise exception 'invalid contact';end if;
+ if public.edit_mobile_profile_photo('Pat','',0,'not-a-jpeg')<>'invalid' then raise exception 'bad image';end if;
+ if public.edit_mobile_profile_photo('Pat','0123456789',0,'/9j/2Q==')<>'saved' then raise exception 'save photo';end if;
+ if public.edit_mobile_profile('Sam','',0)<>'conflict' then raise exception 'stale edit';end if;
+ perform public.mobile_center('customer','preferences',jsonb_build_object('preferences',prefs));
+ if public.mobile_center('customer','preferences')->'preferences' is distinct from prefs then raise exception 'prefs'; end if;
+ begin perform public.mobile_center('customer','preferences','{"preferences":{"booking":true}}'); raise exception 'bad prefs'; exception when invalid_parameter_value then null; end;
+ begin perform public.mobile_center('customer','submit','{"topic":"Other","body":"   "}'); raise exception 'empty'; exception when invalid_parameter_value then null; end;
+ begin perform public.mobile_center('customer','submit','{"topic":"Account deletion","body":"request"}'); raise exception 'unconfirmed'; exception when invalid_parameter_value then null; end;
+ t:=public.mobile_center('customer','submit','{"topic":"Other","body":"Test case","photo":"/9j/2Q=="}')->'ticket';
+ rid:=jsonb_build_object('id',t->>'id');
+ if public.mobile_center('customer','photo',jsonb_build_object('id',t#>>'{notes,0,id}'))->>'photo' is distinct from '/9j/2Q==' then raise exception 'missing attachment'; end if;
+ if jsonb_array_length(public.mobile_center('customer','append',rid||'{"body":"More"}')#>'{ticket,notes}')<>2 then raise exception 'append'; end if;
+ if public.mobile_center('customer','inbox')->>'unread'<>'true' then raise exception 'notification'; end if;
+ if public.mobile_center('customer','read_all')->>'unread'<>'false' then raise exception 'mark read'; end if;
+ begin perform public.mobile_center('driver','cases'); raise exception 'wrong session'; exception when insufficient_privilege then null; end;
+ reset role;
+ update sozo_private.mobile_cases set status='Resolved' where id=(rid->>'id')::uuid;
+ set local role anon;
+ if public.mobile_center('customer','inbox')#>>'{notices,0,title}' is distinct from 'Support update' then raise exception 'no status notice';end if;
+ if public.mobile_center('customer','read',jsonb_build_object('id',public.mobile_center('customer','inbox')#>>'{notices,0,id}'))->>'unread'<>'false' then raise exception 'read one';end if;
+ begin perform public.mobile_center('customer','append',rid||'{"body":"No"}');raise exception 'closed case accepted';exception when insufficient_privilege then null;end;
+ perform public.mobile_center('customer','submit','{"topic":"Account deletion","confirmed":true,"body":"request"}');
+ begin perform public.mobile_center('customer','submit','{"topic":"Account deletion","confirmed":true,"body":"request"}');raise exception 'duplicate deletion request';exception when unique_violation then null;end;
+ perform set_config('request.jwt.claims',(jwt||'{"auth_time":101}')::text,true);
+ if public.mobile_access('driver')#>>'{profile,name}' is distinct from 'Pat' or public.my_profile_photo() is distinct from '/9j/2Q==' then raise exception 'shared profile'; end if;
+ if public.mobile_center('driver','cases')->'cases'<>'[]' or public.mobile_center('driver','preferences')->'preferences'<>'null' then raise exception 'app isolation';end if;
+ perform set_config('request.jwt.claims',(jwt||'{"sub":"center-b","auth_time":102}')::text,true);
+ perform public.mobile_access('customer','Other');
+ if public.my_profile_photo() is not null then raise exception 'photo leak';end if;
+ begin perform public.mobile_center('customer','detail',rid); raise exception 'foreign case'; exception when insufficient_privilege then null; end;
+ perform public.mobile_access('customer',null,102);
+ begin perform public.mobile_center('customer','cases'); raise exception 'revoked session'; exception when insufficient_privilege then null; end;
+end $test$;

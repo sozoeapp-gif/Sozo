@@ -1,0 +1,3 @@
+// Original D04–D05 illustration from gallery/index.html
+export const documentArt =
+  '<svg viewBox="0 0 258 145" xmlns="http://www.w3.org/2000/svg"><path fill="#e4eaef" d="m2 113 46-64 21 19 16-18 36 68m48-23 29-38 58 56Z"/><path d="M23 84l-16 26h10l-15 17h45l-14-17h7ZM227 63l-17 32h9l-20 31h55l-18-31h8Z" fill="#396067"/><path fill="#df8206" d="M48 127V46q0-9 9-9h50l12 13h72v77Z"/><g transform="rotate(6 136 60)"><rect x="82" y="9" width="103" height="101" rx="8" fill="#f9fafb" stroke="#162e40" stroke-width="3"/><path d="M98 60h69m-69 10h44M115 48V25h29v23Zm29-16h9l8 9v7h-17Z" stroke="#233e52" stroke-width="3" fill="none"/><circle cx="122" cy="48" r="4"/><circle cx="154" cy="48" r="4"/></g><path fill="#ffca35" d="M42 77h160q5 0 4 6l-9 45q-1 6-7 6H57q-7 0-8-6Z"/></svg>';

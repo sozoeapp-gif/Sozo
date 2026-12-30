@@ -1,5 +1,15 @@
 # Sozo
 
+**New developer? Start with [First day on Sozo](docs/NEW-DEVELOPER.md).** It covers Windows installation, GitHub access, local file locations, the Admin dashboard, Android builds and verification. Confirm the branch and commit with the team before installing.
+
+**Manual extraction** · [Admin → Verification](http://localhost:8093/?section=verification) now has a reusable extraction prompt. Open a pending application to import JSON, check originals and save details. Driver D02 and D03 display approved details read-only. See the [manual extraction guide](docs/SETUP.md#manual-extraction). Use synthetic files in development.
+
+**Driver review** · Open Driver setup → Review (D07) to check and submit saved documents. Open [Admin → Verification](http://localhost:8093/?section=verification) for A07–A11. Submitted files and decisions are private to the review workflow on Sozo-Dev. Use synthetic documents during development. See [review setup](docs/SETUP.md#driver-application-review).
+
+In the Android Driver app, choose **Driver setup → Documents** to open D04–D06. The checklist follows the enabled Admin rules. Use the [native Driver build](docs/SETUP.md#driver-document-uploads) for PDF preview.
+
+[Admin Documents](http://localhost:8093/?section=documents) configures Driver registration requirements in Sozo-Dev. Admin date filters and universal search start on **This month**, newest first within each category. Select **All dates** for earlier records. Search by permission to find roles that grant it. See [setup](docs/SETUP.md#driver-document-configuration) for access and testing.
+
 [Team workflow and code review](CONTRIBUTING.md) · [Automated checks](.github/workflows/checks.yml)
 
 Sozo connects customers, goods carriers and operations staff. Customer and Driver use Firebase for Google sign-in. Mobile booking and payment previews still use sample data.

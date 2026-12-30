@@ -1,6 +1,59 @@
 # Sozo app setup
 
-Run commands from the Sozo repository root. The apps and prototype share one npm workspace. Node 22.22.3, npm 10.9.8, Expo SDK 58, Expo Router and TypeScript. Run `npm ci` in the root, then use a separate terminal for each command. No credentials required.
+**New laptop** · Follow [First day on Sozo](NEW-DEVELOPER.md) for downloads, GitHub access, configuration paths and Android build instructions. The existing Sozo-Dev database is already configured. Database deployment notes below apply to maintainers provisioning a separate environment.
+
+## Manual extraction
+
+1. Open [Admin → Verification](http://localhost:8093/?section=verification). The **Extraction prompt** button is available even when there are no applications. **Copy prompt** copies the instructions and an empty JSON template. If clipboard access fails, select the prompt and copy it manually.
+2. Work with one synthetic application at a time. Use only an approved tool with the prompt and the matching synthetic files. Sozo has no AI integration or provider credentials. Never send real identity documents to an external tool during development.
+3. Select **Review → Import JSON**. Paste the response and choose **Validate JSON**. Only the four groups in the prompt are accepted. The optional permit may be null. Dates use YYYY-MM-DD. Capacity and payload use positive whole CC and kg values. Leave unknown fields null. Never guess the payload from the gross weight.
+4. Select each submitted file alongside the fields. Correct transcription mistakes against the originals. Confirm authority to use the vehicle if names differ. Check the comparison box and choose **Save verified details**. Editing clears confirmation. Unsaved changes are discarded on closing the import view.
+5. Open and mark every submitted file checked in the application. The deciding reviewer must save the latest verified revision and check every file. Approve only after checking originals. For missing evidence request a correction. A new submission requires a new extraction. Rejection and correction remain available without an import.
+6. D01 → Personal details → Vehicle → Documents shows read-only D02 and D03. Account contact details come from the signed-in profile. After approval, use Account → Vehicle and documents. Existing approved accounts with no verified record remain approved and show an unavailable message.
+7. Run `node --test tests/extraction.test.cjs tests/database.test.cjs`. The dashboard regression command below also exercises the import using isolated fixtures. No AI account, new keys, packages or native modules are needed. Restart the Driver server with a clean Metro cache if a shared screen change appears stale.
+
+## Driver application review
+
+1. Sozo-Dev has 00480, 00490, 00500 and 00510 applied through the SQL editor. Check remote migration history before any CLI push. Never rerun the scripts on an existing installation. Use the existing Firebase and Supabase configuration.
+2. Run Driver as described below and start Admin on port 8093. Sign in with separate Driver and Admin identities. Verification requires both `dashboard.view` and `applications.review`. Configuring document rules is a separate permission.
+3. On an isolated test account, open Documents → Review application. Check that missing sides block submission. After adding synthetic files, confirm submission once. D08 should persist after restarting. Never use real IDs in development.
+4. In [Verification](http://localhost:8093/?section=verification), choose All dates for older submissions. Open each file, check the contents, then Mark checked. The same reviewer must check every supplied file for this attempt. Complete manual extraction above before approval. Enabled conditional rules use the verified CC from the RC. Missing documents at or above the configured threshold block approval.
+5. Request a correction with a document and reason. On Driver, check status and replace the flagged file. Submit again and view the earlier submission in Review history. Verify rejection and approval with separate isolated records. Both are final for that application. Check Driver inbox and access after refresh.
+6. Run `node --test tests/database.test.cjs tests/driverDocuments.test.cjs tests/signIn.test.cjs` and, with Admin running, `node --test tests/adminFeedback.test.cjs`. These tests use isolated database transactions and intercepted Chrome responses. They do not approve real drivers.
+
+## Driver document uploads
+
+On a new project, apply the ordered migrations once. No new secrets, public file links or storage bucket are needed. Files are private database records.
+
+1. Run `npm ci` from the repository root on a fresh checkout. Follow the Firebase Android setup below. Start the Driver server with `npm run driver` on port 8092 and start one Android emulator.
+2. Rebuild with `./scripts/android-debug.ps1 driver` after adding or changing the local PDF module. Wait for Metro to finish starting. Use the installed Sozo Driver debug app. Expo Go lacks the PDF renderer.
+3. Use a test Driver with a verified session and new or draft application. Open D01 → Documents. Pull current Admin rules with Refresh on D04. Disabled rules are omitted. Optional and conditional rows are labelled separately from the required count.
+4. Use synthetic JPG, PNG or PDF files up to 4 MiB per slot. Check picker cancellation, front and back, PDF paging, replacement, reopen after restart and removal confirmation. Never use real identity documents for development tests.
+5. Run `node --test tests/database.test.cjs tests/driverDocuments.test.cjs`. The SQL fixtures run in isolated transactions. A changed rule or file version requires a fresh checklist before saving.
+
+## Admin search and date filters
+
+Apply [00520](../backend/migrations/20261226000520_admin_role_order.sql) after 00510 on a new environment. Sozo-Dev already has it. Sign in to Admin and press Ctrl+K. Search starts on **This month**. Select **All dates** for older records. Choosing a result carries the date choice to the matching table. Search for `import JSON` under Roles & permissions to find roles with driver review access.
+
+To check both switch states without changing real access, open a new role and close the form without saving. Use isolated data for changes to users, permissions and document rules.
+
+## Driver document configuration
+
+Start Admin with `npm run admin` from the repository root. Sign in with an active account holding `dashboard.view` and `documents.manage`. Open Documents under Drivers. Last updated defaults to This month, newest first. Use All dates for the complete checklist, then search by name or filter by status. Each page shows up to 50 rules.
+
+Choose New document or Edit. Set the name, display order, required or optional status, or an inclusive minimum engine capacity in CC. Single file, front only and back only each expect one file. Front and back expects two. Formats are JPG/PNG, PDF or either. Disable a rule to retain it without requiring it. Refresh before retrying a conflicting edit.
+
+Migration 20261226000480 is already applied to Sozo-Dev via the SQL editor. Check migration history before CLI deployment. Apply it only once on a new database after 00470. No new secrets or environment variables are needed. Run `node --test tests/database.test.cjs` and, with Admin running and Chrome installed, `node --test tests/adminFeedback.test.cjs`.
+
+## Android permission checks
+
+Rebuild each native app after changing permissions in app.json. Start the Customer and Driver preview servers on 8091 and 8092. Run `./scripts/android-debug.ps1 customer` and then `./scripts/android-debug.ps1 driver` sequentially because they share build outputs. Use the installed apps on Android 13+ to verify the system notification dialog. Older Android versions skip this runtime question.
+
+On an isolated Android test account, complete S05. Confirm the permissions screen lists missing approximate location and, on Android 13+, notifications. Tap Grant permissions once. Check Android asks for location first, then notifications. Decline, retry and verify Open settings when Android blocks another request. Relaunch. Both apps should offer only missing location. Try revoking location externally and returning, then verify S17 and S18 let you manage permissions manually. Do not clear live app data.
+
+## Start the apps
+
+Run commands from the Sozo repository root. The apps and prototype share one npm workspace. Node 22.22.3, npm 10.9.8, Expo SDK 58, Expo Router and TypeScript. Run `npm ci` in the root, then use a separate terminal for each command. Starting the servers is possible without credentials. Sign-in and protected data need the [local configuration](NEW-DEVELOPER.md#2-connect-the-apps-you-need).
 
 | App | Screen | Command | Preview |
 | --- | --- | --- | --- |
@@ -16,15 +69,14 @@ Use the installed Android builds on Sozo_Android for Customer and Driver. Keep t
 
 ### Android emulator
 
-Open **Sozo Android** and wait for the home screen. Use Expo Go 58 on the single emulator. Repeat the port connections after restarting Android.
+Start the [configured emulator](NEW-DEVELOPER.md#4-prepare-android-once) with `emulator.exe -avd Sozo_Android` or the existing laptop shortcut. Wait for the home screen. Install the [native debug builds](#s02-native-google-sign-in) once. Repeat the port connections after restarting Android.
 
 ```powershell
 adb -e reverse tcp:8091 tcp:8091
 adb -e reverse tcp:8092 tcp:8092
-adb -e shell am start -a android.intent.action.VIEW -d exp://127.0.0.1:8091 host.exp.exponent
 ```
 
-Use 8092 in the last command for Driver. Save edits in app/index.tsx for Fast Refresh. Restart Metro after entry changes. Stop each server with Ctrl+C.
+Open the installed Sozo Customer or Sozo Driver icon. Save TypeScript changes for Fast Refresh. Restart Metro after entry changes. Stop each server with Ctrl+C.
 
 ## Code quality
 
@@ -63,7 +115,7 @@ See [database migrations and local tests](../backend/README.md#migration-workflo
 
 ## Firebase Authentication
 
-The shared [Sozo-Dev Firebase project](https://console.firebase.google.com/project/sozo-dev-a6125/overview) uses Spark with billing off. Google and localhost are enabled. Customer and Driver use the shared Firebase JS SDK. Supabase trusts the development Firebase project. Admin uses Supabase Auth. Staff authorization and push delivery remain pending.
+The shared [Sozo-Dev Firebase project](https://console.firebase.google.com/project/sozo-dev-a6125/overview) uses Spark with billing off. Google and localhost are enabled. Customer and Driver use the shared Firebase JS SDK. Supabase trusts the development Firebase project. Admin uses Supabase Auth and staff roles. Push delivery remains pending.
 
 | Client | Firebase registration |
 | --- | --- |
@@ -75,10 +127,10 @@ The shared [Sozo-Dev Firebase project](https://console.firebase.google.com/proje
 
 Firebase Cloud Messaging v1 is enabled and a web push certificate was generated. Keep the private key in Firebase. Use the existing public certificate for browser token registration. No Admin SDK private key is needed in any client.
 
-1. For each mobile web client, copy its public web API key and app ID from Firebase Project settings → General to the matching ignored `.env.local` as `EXPO_PUBLIC_FIREBASE_API_KEY` and `EXPO_PUBLIC_FIREBASE_APP_ID`. Restart Metro after changes. Open `/sign-in` on localhost ports 8091 and 8092. [Google sign-in](https://firebase.google.com/docs/auth/web/google-signin) uses a popup. Missing settings must never grant a session. Admin on 8093 is separate.
+1. Android uses the registered client in each app's `google-services.json`. The optional web fallback reads `EXPO_PUBLIC_FIREBASE_API_KEY` and `EXPO_PUBLIC_FIREBASE_APP_ID` from the matching mobile workspace. Restart Metro after changes. Admin on 8093 uses only the Supabase settings.
 2. Both Android clients have this laptop’s debug SHA-1 registered. The updated configuration contains both clients. On a fresh checkout download the current google-services.json into apps/customer and apps/driver. Expo loads it when present. Both files are ignored by Git. Verify the actual signing fingerprint of each development or release build and register any different fingerprint before testing. Never commit signing keys.
 3. Keep the [Supabase Firebase integration](https://supabase.com/docs/guides/auth/third-party/firebase-auth) enabled for sozo-dev-a6125. The [mobile session migration](../backend/README.md#current-mobile-access) checks verified claims even when no role claim is present. Never ship service-account credentials.
-4. Verify cancelled login, account switching, token refresh, sign-out and access denial across users and projects. Test staff invitations and MFA separately. Keep application schema changes deferred until P02.
+4. Verify cancelled login, account switching, token refresh, sign-out and access denial across users and projects using designated development accounts.
 5. In P08 implement permission prompts, browser service workers, device tokens, token rotation, server-side sending and sign-out cleanup. Test Android builds and browser delivery in foreground and background. Apple app registration and APNs remain separate before iOS testing.
 
 ### Android emulator keyboard
@@ -148,7 +200,7 @@ Run `npm run admin` with only the Supabase URL and publishable key in apps/admin
 
 ## Pending settings and access integrations
 
-S17 uses existing AsyncStorage by UID and role. S18 and S17 open native settings only on demand. No new manifest permissions or background services were added. Android notification permission is checked on API 33 and later. Other platforms may require checking device settings manually. Permission status alone cannot confirm delivery. See [backend notes](../backend/README.md) for Admin access.
+S17 uses private Supabase settings per app and UID. Existing local settings are a fallback before the first confirmed cloud save. S18 and S17 open native settings only on demand. No new manifest permissions or background services were added. Android notification permission is checked on API 33 and later. Other platforms may require checking device settings manually. Permission status alone cannot confirm delivery. See [backend notes](../backend/README.md) for Admin access.
 
 The [S15 migration](../backend/README.md#s15-profile-editing--deployed) is already on Sozo-Dev. Use Account → Edit profile in either app. If Metro cannot resolve apps/MobileSignIn.tsx after adding shared files, restart the affected workspace start script with --clear and reopen the installed Android app on its existing port. Do not apply 00300 without separate approval.
 
@@ -159,3 +211,9 @@ Run npm ci and rebuild both Android apps with scripts/android-debug.ps1 after ad
 ### A33 deployment
 
 See [dashboard access changes](../backend/README.md#a33--dashboard-access-changes) for the migration and Edge Function deployed on Sozo-Dev. Run npm run check:backend to verify the development endpoints deny anonymous requests. Never copy the service credential into apps/admin.
+
+Admin is web-only. Keep the Expo Router app folder. Admin uses the Supabase URL and publishable key only. Firebase configuration belongs to the mobile apps. Run the web export from apps/admin.
+
+### Mobile account verification
+
+Apply 00470 after 00460 in a fresh environment. It is already live on Sozo-Dev. Use native Android builds on ports 8091 and 8092. Check Account → Notifications and Help and support. Run node --test tests/database.test.cjs for isolated writes and authorization tests. The guest email link opens a draft only. No additional keys are needed. Use isolated fixtures for live-looking inbox previews and never submit a test deletion or issue on a real user account.

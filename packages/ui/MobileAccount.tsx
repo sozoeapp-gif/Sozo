@@ -1,10 +1,19 @@
+import { accountInfo } from "./accountInfo";
 import { GalleryMotion } from "./motion";
 import { EditProfile, initials, type EditProps } from "./EditProfile";
 import { Preferences, type Store } from "./Preferences";
 import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Icon, Phone, Sheet, s, colors, type SymbolName } from "./base";
+import {
+  InboxContext,
+  Icon,
+  Phone,
+  Sheet,
+  s,
+  colors,
+  type SymbolName,
+} from "./base";
 import { ProfileRow } from "./welcome";
 
 function MenuItem({
@@ -42,6 +51,7 @@ function MenuItem({
   );
 }
 export function MobileAccount({
+  vehicle,
   pickPhoto,
   details,
   normalize,
@@ -60,8 +70,10 @@ export function MobileAccount({
   identity: () => void;
   settings: () => void;
   signOut: () => void;
+  vehicle: () => void;
   help: () => void;
 } & EditProps) {
+  const inbox = React.useContext(InboxContext);
   const [editing, edit] = useState(false);
   const [saved, setSaved] = useState(false);
   const shown = details
@@ -69,7 +81,7 @@ export function MobileAccount({
     : profile;
   return (
     <Phone driver={driver} accountHome={home}>
-      {(open) => (
+      {() => (
         <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }}>
           <Text accessibilityRole="header" style={s.title}>
             Account
@@ -126,13 +138,13 @@ export function MobileAccount({
               <MenuItem
                 icon="truck"
                 name="Vehicle and documents"
-                open={() => open("Vehicle and documents")}
+                open={vehicle}
               />
             )}
             <MenuItem
               icon="bell"
               name="Notifications"
-              open={() => open("Notifications")}
+              open={() => inbox?.open()}
             />
             <MenuItem icon="gear" name="Settings" open={settings} />
             <MenuItem icon="help" name="Help and support" open={help} />
@@ -144,12 +156,14 @@ export function MobileAccount({
   );
 }
 export function AccountSettings({
+  requestDeletion,
   back,
   security,
   driver,
   preferences,
 }: {
   driver: boolean;
+  requestDeletion: () => Promise<void>;
   preferences: Store;
   back: () => void;
   security: () => void;
@@ -229,6 +243,7 @@ export function AccountSettings({
       </ScrollView>
       {page && (
         <Preferences
+          requestDeletion={requestDeletion}
           page={page}
           driver={driver}
           store={preferences}
@@ -239,7 +254,9 @@ export function AccountSettings({
         />
       )}
       <Sheet title={title} close={() => open("")}>
-        <Text style={s.note}>This section is not available in this build.</Text>
+        <Text style={s.note}>
+          {accountInfo[title as keyof typeof accountInfo]}
+        </Text>
       </Sheet>
     </SafeAreaView>
   );

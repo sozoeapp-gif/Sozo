@@ -1,5 +1,13 @@
 # Sozo development roadmap
 
+## Driver registration · Manual extraction milestone
+
+D04–D10 and Admin A07–A11 use Sozo-Dev through 00500. Submission is document-only. Admin checks submitted files, requests corrections, rejects or approves, and can view history. Conditional rules require RC capacity at approval. Permit stays disabled until the policy is verified.
+
+Migration 00510 adds manual JSON import in A08. Approval in A10 requires the reviewer’s current verified extraction and file checks. D02–D03 show the approved driver and vehicle details without dimensions. No automatic AI processing is enabled.
+
+Next, verify the full round trip on disposable hosted identities, including corrected files, approval and the populated mobile views. Confirm retention, scanning, iOS preview and physical-device behaviour before onboarding real drivers. Customer C05 is unchanged.
+
 **Start here** · P01 checks the workspace. The first feature is [S01 Welcome](../gallery/index.html#role=customer&id=S01&focus=1). Follow the numbered rows in section 3, one screen at a time. Use the [131-screen tracker](TRACKER.md) for completion and the [handoff](HANDOFF.md) to resume. P09 is a private pilot. P10 covers separately approved production deployment and monitoring.
 
 **Where we are** · The three workspaces, shared packages, GitHub checks and development migration history exist. Sozo-Dev has private profiles, driver applications and mobile login records. Signed-in destinations are partial screens. Development previews use sample data. The [gallery](../gallery/index.html) is the design reference. Customer and Driver Google sign-in works on Android. Admin account directories are live. End-to-end bookings and deployment remain pending. This plan does not authorize a database reset, purchase or launch.
@@ -9,6 +17,8 @@
 ## 1. P01 · Installation through development readiness
 
 ### 1.1 Reproduce the workspace on a clean laptop
+
+Use [First day on Sozo](NEW-DEVELOPER.md) for Windows downloads, Android SDK versions, per-app configuration and startup commands. Confirm which branch contains the requested work before cloning.
 
 1. Install Git, Node 22.22.3 with npm 10.9.8, VS Code and Chrome. Verify `git --version`, `node -v` and `npm -v`. Confirm private GitHub access and SSH setup. Android Studio, a phone and an emulator are optional for browser work.
 2. On a new laptop run `git clone git@github.com:masoodimubashir/Sozo.git`, then `cd Sozo`. On an existing checkout inspect `git status` first. Preserve local edits. Confirm the intended commit with `git log -1 --oneline`. Local changes need review and merging before another laptop can reproduce them from main.
@@ -240,25 +250,25 @@ Review [Expo workspaces](https://docs.expo.dev/guides/monorepos/), [location lim
 | Driver simulated connection failure → S04 Get help → S06 → Android Back | Returned to signed-out S02. Temporary fault removed. |
 | Customer Recover account and Get help | Guidance displayed. Hardware and header Back returned to S06. |
 | Double-tap Try another account on both apps | One native chooser per attempt. Driver selected the existing account and reached D01. Customer cancelled. |
-| Remaining | Complete S21 guest support separately. Test a second identity and missing Play services on suitable devices. |
+| Remaining | Verify S21 mail handoff with a configured email client. Test a second identity and missing Play services on suitable devices. |
 
 ## P02 · S07 Google recovery
 
 - Customer and Driver use one shared recovery screen. Both returned through the session check to C01 and D01 respectively. Back and guest help navigation passed on Android.
 - The launcher uses one fixed URL. Automated tests cover overlapping taps, rapid repeats, retry after a rejected launch and clearing a prior failure.
-- Android resolved a handler. External browser steps and a real account reset were deliberately excluded. S21 live support remains pending.
+- Android resolved a handler. External browser steps and a real account reset were deliberately excluded. S21 opens signed-in case history or a guest email draft. Staff triage is still pending.
 
 ## P02 · Customer and Driver access follow-up
 
-The real Sozo-Dev mobile_access migration is deployed. Both apps have restriction and expiry handling, session management and confirmed sign-out. Keep S10, S11, S19 and S20 open for verification. Remaining checks include distinct Google identities, simultaneous sessions, invalid credentials, failed revocation, no connectivity and actual restriction changes. Full guest support stays under S21.
+The real Sozo-Dev mobile_access migration is deployed. Both apps have restriction and expiry handling, session management and confirmed sign-out. Keep S10, S11, S19 and S20 open for verification. Remaining checks include distinct Google identities, simultaneous sessions, invalid credentials, failed revocation, no connectivity and actual restriction changes. Guest account access help uses a user-controlled email draft.
 
-D01 keeps registration visible and allows Continue for limited offline exploration. This does not satisfy D02–D07 or approval. Keep availability and jobs gated.
+D01 keeps registration visible and allows Continue for limited offline exploration. Continue does not submit an application or approve a driver. Keep availability and jobs gated.
 
 ## P02 · Small task handoff
 
 - S08 uses hosted Supabase email and password. A confirmed Admin with a valid session and the `dashboard.view` permission can open the A01 account dashboard and sign out. There is no public signup, Google popup or second step. One Sozo-Dev Admin account is active. Chrome verified login, A01 after refresh, sign-out and S08 after refresh.
-- S14 and S16 now link both mobile account menus to S19 and S20. S15 uses a shared Sozo name and optional unverified phone. Migrations 00250 and 00260 are deployed. S15 includes a private photo, preview and explicit save. Save and conflict checks, notification inbox, driver documents, preference sync, legal content and support cases remain open.
-- S17 saves only changed preferences per account and app on this device. Check label taps, native switch gestures and reverting edits. S18 requests optional approximate Android access on tap and links to device settings. Confirm Android permissions after return and plan deletion requests separately. Review the staff migration before deployment. Before enabling A01, verify role removal, expired invitations, cancelled selection, invalid or reused codes, stale sessions and direct access. These changes were not tested in this round.
+- S14 and S16 now link both mobile account menus to S19 and S20. S15 uses a shared Sozo name and optional unverified phone. Migrations 00250 and 00260 are deployed. S15 includes a private photo, preview and explicit save. 00470 enables the inbox, support cases and preference sync. Isolated SQL verifies profile saves and conflicts. Live photo replacement, vehicle onboarding, push delivery and production content remain open.
+- S17 saves changed preferences per account and app in Supabase. Check label taps, native switch gestures and reverting edits. S18 manages approximate Android access and links to device settings. Confirm Android permissions after return and plan deletion requests separately. Review the staff migration before deployment. Before enabling A01, verify role removal, expired invitations, cancelled selection, invalid or reused codes, stale sessions and direct access. These changes were not tested in this round.
 
 ## Mobile navigation
 
@@ -268,10 +278,18 @@ Customer Home, Orders and Account and Driver Work, Listings, Jobs, Earnings and 
 
 00430 and create-dashboard-user are deployed to Sozo-Dev. The role detail, member list and comparison views are implemented. Verify saved role changes, user creation, assignment and suspension in Sozo-Dev. Test with an approved account only. A34 audit viewer remains separate.
 
-A01 and A33 · 00440 deployed. Keep Today as the default and 50 records per page. Chrome verified Compare roles and isolated tests verified paging.
+A01 and A33 · 00440 deployed. Use This month by default with 50 records per page. 00520 orders role changes newest first before pagination. Chrome verified Compare roles and isolated tests verified paging.
 
 A01 and A33 · 00450 and 00460 deployed. The original Admin is protected. Customers, Drivers and Administrators have separate access switches in Actions. Use isolated accounts for disable and restore tests.
 
 A01 and A33 · Dashboard layout controls and access filters complete. All access is the default. Changing access filters returns to page one and keeps search and dates.
 
 Admin sign-in, A01 and A33 · Feedback pass complete. Reuse the shared feedback components and extend the isolated Chrome test when adding new Admin actions.
+
+Admin dashboard · Universal search covers Customers, Drivers, Administrators, Roles & permissions, Verification and Documents according to access. The role editor, document rules and account controls share labelled switches.
+
+### S12–S23 · Shared mobile progress
+
+After S05, both Android apps explain missing location and notification permissions. On sign-in and reopening, only missing location is requested through a dedicated screen. Grant permissions runs the requests sequentially. No skip button is provided. D11 still checks location on Go online. S17 and S18 support manual changes. Pending work includes iOS, physical device coverage, push delivery, GPS and live driver availability.
+
+00470 is deployed. The apps support a private inbox, read states, per-app notification preferences, support cases, replies and deletion requests. Shared S15 saves and conflicts are covered in isolated SQL. Continue with A35–A36 staff review, event producers for booking and payment notifications, native push registration and delivery, real-device permission tests and approved production content. Verify actual deletion separately from submitting a request.

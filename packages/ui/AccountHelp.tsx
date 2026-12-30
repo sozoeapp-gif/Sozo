@@ -1,6 +1,14 @@
+import { supportEmail } from "./accountInfo";
 import { GoogleRecovery } from "./GoogleRecovery";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { BackHandler, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Linking,
+  BackHandler,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, colors, Icon, s, type SymbolName } from "./base";
 import { Motion } from "./motion";
@@ -45,6 +53,7 @@ function HelpRow({
 
 export function AccountHelp({ leave }: { leave: (retry: boolean) => void }) {
   const [page, setPage] = useState<HelpPage>("S06");
+  const [mailError, setMailError] = useState(false);
   const leaving = useRef(false);
   const act = useCallback(
     (action: HelpAction) => {
@@ -121,8 +130,27 @@ export function AccountHelp({ leave }: { leave: (retry: boolean) => void }) {
                   try the Google account you used to join Sozo.
                 </Text>
                 <Text style={s.note}>
-                  Contact support is unavailable in this build.
+                  Email {supportEmail} for sign-in help. Never include a
+                  password or verification code.
                 </Text>
+                <Button
+                  label="Email support"
+                  tone="soft"
+                  onPress={() => {
+                    setMailError(false);
+                    void Linking.openURL(
+                      "mailto:" +
+                        supportEmail +
+                        "?subject=Sozo%20sign-in%20help",
+                    ).catch(() => setMailError(true));
+                  }}
+                />
+                {mailError && (
+                  <Text selectable accessibilityRole="alert" style={s.note}>
+                    No email app available. Contact {supportEmail} from another
+                    device.
+                  </Text>
+                )}
               </>
             )}
           </View>

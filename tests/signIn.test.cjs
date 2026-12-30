@@ -316,7 +316,7 @@ test("Only approved drivers reach Work and customer access is independent", () =
     new: "D01",
     draft: "D01",
     pending: "D08",
-    rejected: "D09",
+    rejected: "D10",
     approved: "D11",
   })) {
     assert.equal(destination("driver", status), page);

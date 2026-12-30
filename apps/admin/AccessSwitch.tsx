@@ -1,3 +1,4 @@
+import { SwitchTrack } from "./SwitchTrack";
 import { Busy, Feedback } from "./Feedback";
 import { useRef, useState } from "react";
 import type { DirectoryResult, DirectorySection } from "@sozo/types/database";
@@ -81,8 +82,7 @@ export function AccessSwitch({
           dialog.current?.showModal();
         }}
       >
-        <span className="switchTrack" />
-        <span>{enabled ? "Enabled" : "Disabled"}</span>
+        <SwitchTrack enabled={enabled} />
       </button>
       <dialog
         ref={dialog}

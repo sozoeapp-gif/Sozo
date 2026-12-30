@@ -1,5 +1,18 @@
 # Sozo development checklist
 
+- [x] A01, A07–A11 and A33 · Labelled switches, permission search, Documents and Verification suggestions. Date filters default to This month with newest records first. Sozo-Dev 00520 orders role changes before paging.
+
+- [x] Admin → Documents · Migration 00480, permission, create/edit, requirement and upload configuration, display order, enable/disable, search, date/status filters and paging.
+- [x] D04–D06 · Android private uploads and enabled checklist integration on Sozo-Dev (00490).
+- [x] 00510 · A07–A10 manual extraction prompt, side-by-side validation, confirmed import, version checks and private approval records. D02 and D03 are read-only.
+- [x] 00500 · Apply enabled CC thresholds at approval and keep submitted versions private.
+- [ ] Run the full round trip with disposable hosted Driver accounts, including resubmission and final decisions. Isolated tests cover state changes.
+- [ ] Confirm Permit policy before activation. Complete iOS PDF preview and physical-device tests.
+
+- [x] Android S05 → permissions · One Grant permissions button requests missing location, then Android 13+ notifications at signup. S17 remains available for manual changes.
+- [x] Android C01, D01–D11, S18 · Show the location permission screen without a skip button on verified entry or reopening when location is off. Drivers remain offline without access.
+- [ ] Verify iOS and physical phones. Connect push delivery and live driver availability before dispatch testing.
+
 [Roadmap](ROADMAP.md) · [Interaction rules](prototype/APP-LOGIC.md) · [Original inventory](prototype/SCREEN-OVERVIEW.md)
 
 Mubashir currently covers all 131 screens. Work is shared across the team as it grows. Claim individual tasks through the [team workflow](../CONTRIBUTING.md). Check each once after implementation, tests and review. Add the pull request and test evidence beside the item. Use the corresponding screen ID in GitHub. P01 sets up the workspace. P09 and P10 cover pilot and launch decisions.
@@ -38,19 +51,19 @@ Use [roadmap section 3.1](ROADMAP.md) for development order. Start with S01 afte
 - [ ] [S03 · Account selection](../gallery/index.html#role=customer&id=S03&focus=1) · Account row with gallery chevron, native chooser, cancellation, repeated taps and same-account selection passed on both Android builds. S04 handoff passed. A second identity remains untested.
 - [ ] [S04 · Sign-in return](../gallery/index.html#role=customer&id=S04&focus=1) · Android loading, Retry, S06 help and Back tested. Driver interruption checks passed. [S04-06](ROADMAP.md) tracks remaining live status tests.
 - [x] [S05 · Confirm profile](../gallery/index.html#role=customer&id=S05&focus=1) · Firebase name save, validation and restart passed on both Android apps. Existing server profiles skip S05 across apps.
-- [x] [S06 · Account help](../gallery/index.html#role=customer&id=S06&focus=1) · Customer and Driver Android screens, Back and native retry tested. Recovery opens S07. Full guest support remains under S21.
-- [x] [S07 · Provider recovery](../gallery/index.html#role=customer&id=S07&focus=1) · Both Android screens and signed-in returns verified. Handler resolved. External recovery was not performed.
+- [x] [S06 · Account help](../gallery/index.html#role=customer&id=S06&focus=1) · Google recovery, retry and guest email draft. Verify with a mail app configured.
+- [x] [S07 · Provider recovery](../gallery/index.html#role=customer&id=S07&focus=1) · Fixed the missing compact layout value. Android renders the real recovery link and return controls. No external password reset performed.
 - [x] [S08 · Admin sign-in](../gallery/index.html#role=admin&id=S08&focus=1) · S08 uses hosted Supabase email and password. A confirmed Admin with a valid session and the `dashboard.view` permission can open the A01 account dashboard and sign out. There is no public signup, Google popup or second step. One Sozo-Dev Admin account is active. Chrome verified login, A01 after refresh, sign-out and S08 after refresh.
 - [ ] [S09 · Staff verification](../gallery/index.html#role=admin&id=S09&focus=1) · Deferred for the simple login flow.
 - [ ] [S10 · Access restricted](../gallery/index.html#role=admin&id=S10&focus=1) · Mobile and Admin restriction screens implemented. Test denial using a separate non-admin account when available.
 - [ ] [S11 · Session expired](../gallery/index.html#role=customer&id=S11&focus=1) · Admin returns to sign-in on session loss. Expiry checks pending.
-- [ ] [S14 · Account](../gallery/index.html#role=customer&id=S14&focus=1) · Both mobile menus, Google identity, Settings, help and sign-out navigation added. Vehicle details and notification inbox remain pending.
-- [ ] [S15 · Edit profile](../gallery/index.html#role=customer&id=S15&focus=1) · Sozo-Dev migration 00250 deployed. Customer and Driver forms previewed on Android. Photo migration 00260 deployed. Customer and Driver pickers opened and cancelled. The emulator gallery was empty. Save, conflict, photo sync and access checks pending.
-- [ ] [S16 · Settings](../gallery/index.html#role=customer&id=S16&focus=1) · S17–S19 linked in both apps. Legal copy and verification pending.
-- [ ] [S17 · Notification preferences](../gallery/index.html#role=customer&id=S17&focus=1) · Local save by role and account added. Labels toggle preferences. Unchanged settings disable Save. Server sync, push and verification pending.
-- [ ] [S18 · Location and privacy](../gallery/index.html#role=customer&id=S18&focus=1) · Approximate Android permission request and device settings linked. Deletion workflow, iOS and verification pending.
-- [ ] [S19 · Security and sessions](../gallery/index.html#role=customer&id=S19&focus=1) · Session list and confirmed Sozo revocation implemented. End-to-end verification pending.
-- [ ] [S20 · Sign out](../gallery/index.html#role=customer&id=S20&focus=1) · Confirmation and local sign-out implemented. Online and offline verification pending.
+- [ ] [S14 · Account](../gallery/index.html#role=customer&id=S14&focus=1) · Both account menus open the inbox, help, editor, settings and sign-out. Driver links back to setup. Vehicle registration remains D01–D07.
+- [ ] [S15 · Edit profile](../gallery/index.html#role=customer&id=S15&focus=1) · Both profile editors opened on Android. Database tests cover name, contact, thumbnail, conflict, isolation and shared profile. Live photo replacement still needs an authorized test image.
+- [ ] [S16 · Settings](../gallery/index.html#role=customer&id=S16&focus=1) · Settings links to S17–S19 and development notices. Production terms and privacy review pending.
+- [ ] [S17 · Notification preferences](../gallery/index.html#role=customer&id=S17&focus=1) · Per-app Supabase preference read and save via 00470. Emulator loaded both apps and toggled without saving. Push integration pending.
+- [ ] [S18 · Location and privacy](../gallery/index.html#role=customer&id=S18&focus=1) · Android approximate permission and settings links. A confirmed deletion request creates a private support case only. iOS and operator fulfilment pending.
+- [ ] [S19 · Security and sessions](../gallery/index.html#role=customer&id=S19&focus=1) · Both installed Android apps displayed the current session and other sessions. Revocation tested in isolated SQL. No live sessions revoked.
+- [ ] [S20 · Sign out](../gallery/index.html#role=customer&id=S20&focus=1) · Sign-out confirmation and cancellation tested. Online sign-out and re-entry previously passed. Offline test still pending.
 - [ ] [A27 · Configuration](../gallery/index.html#role=admin&id=A27&focus=1)
 - [ ] [A28 · Vehicles and units](../gallery/index.html#role=admin&id=A28&focus=1)
 - [ ] [A29 · Document requirements](../gallery/index.html#role=admin&id=A29&focus=1)
@@ -63,25 +76,25 @@ Use [roadmap section 3.1](ROADMAP.md) for development order. Start with S01 afte
 ## P03 · Driver approval
 
 - [ ] [D01 · Driver registration](../gallery/index.html#role=driver&id=D01&focus=1) · Continue opens offline Work. Document onboarding remains pending.
-- [ ] [D02 · Driver details](../gallery/index.html#role=driver&id=D02&focus=1)
-- [ ] [D03 · Vehicle details](../gallery/index.html#role=driver&id=D03&focus=1)
-- [ ] [D04 · Document checklist](../gallery/index.html#role=driver&id=D04&focus=1)
-- [ ] [D05 · Add document](../gallery/index.html#role=driver&id=D05&focus=1)
-- [ ] [D06 · Preview document](../gallery/index.html#role=driver&id=D06&focus=1)
-- [ ] [D07 · Review application](../gallery/index.html#role=driver&id=D07&focus=1)
-- [ ] [D08 · Pending approval](../gallery/index.html#role=driver&id=D08&focus=1)
-- [ ] [D09 · Corrections](../gallery/index.html#role=driver&id=D09&focus=1)
-- [ ] [D10 · Application decision](../gallery/index.html#role=driver&id=D10&focus=1)
+- [x] [D02 · Driver details](../gallery/index.html#role=driver&id=D02&focus=1)
+- [x] [D03 · Vehicle details](../gallery/index.html#role=driver&id=D03&focus=1)
+- [x] [D04 · Document checklist](../gallery/index.html#role=driver&id=D04&focus=1) · Enabled rules, refresh, order and required progress.
+- [x] [D05 · Add document](../gallery/index.html#role=driver&id=D05&focus=1) · Android file picker, configured sides and allowed formats.
+- [x] [D06 · Preview document](../gallery/index.html#role=driver&id=D06&focus=1) · Android image and paged PDF preview, private save, reopen, replace and remove.
+- [x] [D07 · Review application](../gallery/index.html#role=driver&id=D07&focus=1)
+- [x] [D08 · Pending approval](../gallery/index.html#role=driver&id=D08&focus=1)
+- [x] [D09 · Corrections](../gallery/index.html#role=driver&id=D09&focus=1)
+- [x] [D10 · Application decision](../gallery/index.html#role=driver&id=D10&focus=1)
 - [ ] [D40 · Vehicle renewals](../gallery/index.html#role=driver&id=D40&focus=1)
 - [ ] [A03 · Customers](../gallery/index.html#role=admin&id=A03&focus=1)
 - [ ] [A04 · Customer record](../gallery/index.html#role=admin&id=A04&focus=1)
 - [ ] [A05 · Drivers](../gallery/index.html#role=admin&id=A05&focus=1)
 - [ ] [A06 · Driver record](../gallery/index.html#role=admin&id=A06&focus=1)
-- [ ] [A07 · Verification queue](../gallery/index.html#role=admin&id=A07&focus=1)
-- [ ] [A08 · Application review](../gallery/index.html#role=admin&id=A08&focus=1)
-- [ ] [A09 · File review](../gallery/index.html#role=admin&id=A09&focus=1)
-- [ ] [A10 · Driver decision](../gallery/index.html#role=admin&id=A10&focus=1)
-- [ ] [A11 · Review history](../gallery/index.html#role=admin&id=A11&focus=1)
+- [x] [A07 · Verification queue](../gallery/index.html#role=admin&id=A07&focus=1)
+- [x] [A08 · Application review](../gallery/index.html#role=admin&id=A08&focus=1)
+- [x] [A09 · File review](../gallery/index.html#role=admin&id=A09&focus=1)
+- [x] [A10 · Driver decision](../gallery/index.html#role=admin&id=A10&focus=1)
+- [x] [A11 · Review history](../gallery/index.html#role=admin&id=A11&focus=1)
 
 ## P04 · Supply and discovery
 
@@ -176,11 +189,11 @@ Use [roadmap section 3.1](ROADMAP.md) for development order. Start with S01 afte
 - [x] Firebase Cloud Messaging v1 verified and web push certificate created.
 - [ ] Connect push clients and trusted sender. Verify permission refusal, delivery, token rotation, deep links and sign-out.
 
-- [ ] [S12 · Notifications](../gallery/index.html#role=customer&id=S12&focus=1)
-- [ ] [S13 · Notification detail](../gallery/index.html#role=customer&id=S13&focus=1)
-- [ ] [S21 · Help](../gallery/index.html#role=customer&id=S21&focus=1)
-- [ ] [S22 · Report issue](../gallery/index.html#role=customer&id=S22&focus=1)
-- [ ] [S23 · Issue status](../gallery/index.html#role=customer&id=S23&focus=1)
+- [ ] [S12 · Notifications](../gallery/index.html#role=customer&id=S12&focus=1) · Customer and Driver opened live empty inboxes. Recent, Earlier, unread indicators and mark-all-read use 00470. Push delivery is separate.
+- [ ] [S13 · Notification detail](../gallery/index.html#role=customer&id=S13&focus=1) · Opens the selected notification and follows a linked support case. Verified with isolated Android data. Booking links await booking events.
+- [ ] [S21 · Help](../gallery/index.html#role=customer&id=S21&focus=1) · Signed-in support case list in both mobile apps. Guest sign-in help offers a development email draft.
+- [ ] [S22 · Report issue](../gallery/index.html#role=customer&id=S22&focus=1) · Signed-in issue category, 500-character description and optional compressed photo. Both apps opened the form. Submission tested in isolation.
+- [ ] [S23 · Issue status](../gallery/index.html#role=customer&id=S23&focus=1) · Private case history, status and additional information. Isolated database and emulator coverage. Staff review UI remains A35–A36.
 - [ ] [A01 · Operations dashboard](../gallery/index.html#role=admin&id=A01&focus=1) · Live dashboard and separate customer, driver and administrator pages verified. Operational queues await real sources.
 - [ ] [A02 · Alerts](../gallery/index.html#role=admin&id=A02&focus=1)
 - [ ] [A35 · Issues](../gallery/index.html#role=admin&id=A35&focus=1)
@@ -195,3 +208,5 @@ Mobile tabs · Customer Home and Account previewed. Driver and middle-tab routin
 - [x] A01 and A33 · Collapsible navigation, full screen, tighter layout and account access filters. Chrome verified the controls.
 
 - [x] Admin sign-in, A01 and A33 · Shared loading states, animated success and error messages, retry and busy actions across all current Admin pages. Verified in isolated Chrome.
+
+- [x] A01 and A33 · Header search across permitted Customers, Drivers, Administrators and Roles. Keyboard shortcut, live suggestions and result navigation.

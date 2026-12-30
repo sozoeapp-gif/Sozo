@@ -1,3 +1,4 @@
+import { accountInfo } from "./accountInfo";
 import React, { useEffect, useRef } from "react";
 import {
   ActivityIndicator,
@@ -15,7 +16,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
-import { Button, colors, Icon, s } from "./base";
+import { Button, colors, Icon, s, Sheet } from "./base";
 import { useReducedMotion } from "./motion";
 
 import night from "./night.webp";
@@ -386,8 +387,14 @@ export function SignInScreen({
   const switching = !!profile && pending === "select";
   const submitting = busy && !switching;
   const insets = useSafeAreaInsets();
+  const [info, openInfo] = React.useState<keyof typeof accountInfo>();
   return (
     <View style={styles.screen}>
+      <Sheet title={info ?? ""} close={() => openInfo(undefined)}>
+        <ScrollView>
+          <Text style={s.note}>{info && accountInfo[info]}</Text>
+        </ScrollView>
+      </Sheet>
       <Image
         source={night}
         accessible={false}
@@ -571,11 +578,19 @@ export function SignInScreen({
                     ]}
                   >
                     By continuing, you agree to our{"\n"}
-                    <Text style={{ textDecorationLine: "underline" }}>
+                    <Text
+                      accessibilityRole="link"
+                      onPress={() => openInfo("Terms of service")}
+                      style={{ textDecorationLine: "underline" }}
+                    >
                       Terms of Service
                     </Text>{" "}
                     and{" "}
-                    <Text style={{ textDecorationLine: "underline" }}>
+                    <Text
+                      accessibilityRole="link"
+                      onPress={() => openInfo("Privacy policy")}
+                      style={{ textDecorationLine: "underline" }}
+                    >
                       Privacy Policy
                     </Text>
                   </Text>

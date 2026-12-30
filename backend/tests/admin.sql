@@ -65,7 +65,7 @@ end $$;
 reset role;
 insert into sozo_private.admin_role_permissions values ('admin','roles.manage');
 do $$ begin
- if jsonb_array_length(public.admin_directory('roles')->'permissions')<>5 then raise exception 'Roles missing'; end if;
+ if jsonb_array_length(public.admin_directory('roles')->'permissions')<>7 then raise exception 'Roles missing'; end if;
 end $$;
 update sozo_private.admin_users set revoked_at=now();
 do $$ begin

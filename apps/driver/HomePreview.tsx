@@ -12,9 +12,13 @@ import { vehicle } from "@sozo/api";
 export default function Work({
   onAccount,
   setup,
+  goOnline,
+  checkingAccess,
 }: {
   onAccount?: () => void;
   setup?: () => void;
+  goOnline?: () => void;
+  checkingAccess?: boolean;
 }) {
   const [online, set] = useState(false);
   const { width } = useWindowDimensions();
@@ -50,8 +54,8 @@ export default function Work({
                 tone={online ? "soft" : "ink"}
                 label={online ? "Go offline" : "Go online"}
                 icon={online ? "pause" : "play"}
-                disabled={!!onAccount}
-                onPress={() => set(!online)}
+                disabled={!!onAccount && (!goOnline || checkingAccess)}
+                onPress={onAccount ? () => goOnline?.() : () => set(!online)}
               />
             </View>
             {setup && (

@@ -1,6 +1,7 @@
 import { Busy, Feedback } from "./Feedback";
 import { useEffect, useRef, useState } from "react";
 import type { AccessState } from "@sozo/types/database";
+import { SwitchTrack } from "./SwitchTrack";
 import { byPermission, permissionInfo } from "./permissionInfo";
 import { supabase } from "./client";
 
@@ -278,9 +279,13 @@ export function AccessEditor({
                     (!state.owner && !state.allowed.includes(item.key))
                   : item.key === "admin" && state.member?.self;
                 return (
-                  <label key={item.key} className="grant">
+                  <label
+                    key={item.key}
+                    className={isRole ? "grant switchGrant" : "grant"}
+                  >
                     <input
                       type="checkbox"
+                      role={isRole ? "switch" : undefined}
                       checked={checked}
                       disabled={locked}
                       onChange={() =>
@@ -314,6 +319,7 @@ export function AccessEditor({
                               .join(" · ")}
                       </small>
                     </span>
+                    {isRole && <SwitchTrack enabled={checked} />}
                   </label>
                 );
               })}

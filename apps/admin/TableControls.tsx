@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { Icon } from "@sozo/ui/base";
+import { Icon } from "./Icon";
 import { preset, presets, bounds, PAGE_SIZE, type Range } from "./dateRange";
 import "./tableControls.css";
-export function useTableWindow() {
-  const [range, set] = useState(() => preset("Today"));
+export function useTableWindow(
+  initial: "This month" | "All dates" = "This month",
+) {
+  const [range, set] = useState(() => preset(initial));
   const [page, move] = useState(1);
   const { start_at, end_before } = bounds(range);
   function change(next: Range) {

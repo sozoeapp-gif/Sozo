@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   AppState,
   Linking,
   Modal,
@@ -42,6 +43,7 @@ async function permission(page: Page) {
 }
 
 export function Preferences({
+  requestDeletion,
   page,
   driver,
   store,
@@ -49,10 +51,41 @@ export function Preferences({
 }: {
   page: Page;
   driver: boolean;
+  requestDeletion: () => Promise<void>;
   store: Store;
   close: (saved: boolean) => void;
 }) {
   const reduced = useReducedMotion();
+  const [sent, setSent] = useState(false);
+  function confirmDeletion() {
+    Alert.alert(
+      "Request account deletion?",
+      "This asks Sozo to review deletion of your shared Customer and Driver account. No data is deleted now.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Send request",
+          onPress: async () => {
+            if (lock.current) return;
+            lock.current = true;
+            setSaving(true);
+            setError("");
+            try {
+              await requestDeletion();
+              setSent(true);
+            } catch {
+              setError(
+                "Couldn’t confirm the request. Check My support cases before trying again.",
+              );
+            } finally {
+              lock.current = false;
+              setSaving(false);
+            }
+          },
+        },
+      ],
+    );
+  }
   const notifications = page === "notifications";
   const [status, setStatus] = useState("Checking…");
   const [deviceError, setDeviceError] = useState(false);
@@ -60,23 +93,26 @@ export function Preferences({
   const [blocked, setBlocked] = useState(false);
   const [reason, setReason] = useState("");
   const requestingRef = useRef(false);
-  async function requestLocation() {
-    if (requestingRef.current || Platform.OS !== "android" || notifications)
-      return;
+  async function requestAccess() {
+    if (requestingRef.current || Platform.OS !== "android") return;
     requestingRef.current = true;
     setRequesting(true);
     setReason("");
     setDeviceError(false);
     try {
       const result = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+        notifications
+          ? PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
+          : PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
       );
       setBlocked(result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN);
       if (result === PermissionsAndroid.RESULTS.DENIED)
         setReason(
-          "Access declined. You can continue without sharing your location.",
+          notifications
+            ? "Alerts are off. You can still check your inbox."
+            : "Location is off. Allow it before reopening Sozo.",
         );
-      setStatus(await permission("location"));
+      setStatus(await permission(page));
     } catch {
       setDeviceError(true);
     } finally {
@@ -250,37 +286,44 @@ export function Preferences({
                 {allowed
                   ? "Location allowed"
                   : status === "Off"
-                    ? "Manual entry"
+                    ? "Location is off"
                     : "Location permission"}
               </Text>
               <Text style={s.note}>
                 {driver
                   ? "This screen does not share your location. Trip tracking is not available yet."
-                  : "You can enter a pickup address manually. This screen does not collect your location."}
+                  : "Sozo asks for approximate location on entry. This screen does not collect your location."}
               </Text>
             </>
           )}
           <Text accessibilityLiveRegion="polite" style={s.note}>
             {status}
           </Text>
-          {!notifications &&
-            Platform.OS === "android" &&
+          {Platform.OS === "android" &&
             status === "Off" &&
             (blocked ? (
               <Text style={s.note}>
-                Use Manage access to allow location in Android settings.
+                {notifications
+                  ? "Use Manage notifications to allow alerts in Android settings."
+                  : "Use Manage access to allow location in Android settings."}
               </Text>
             ) : (
               <>
                 <Text style={s.note}>
-                  Optional · Only approximate location while using Sozo.
+                  {notifications
+                    ? "Optional · You can still check your inbox without alerts."
+                    : "Only approximate location while using Sozo."}
                 </Text>
                 <Button
-                  label="Allow approximate location"
-                  icon="pin"
+                  label={
+                    notifications
+                      ? "Allow notifications"
+                      : "Allow approximate location"
+                  }
+                  icon={notifications ? "bell" : "pin"}
                   loading={requesting}
                   disabled={requesting}
-                  onPress={() => void requestLocation()}
+                  onPress={() => void requestAccess()}
                 />
                 {!!reason && (
                   <Text accessibilityLiveRegion="polite" style={s.note}>
@@ -308,22 +351,31 @@ export function Preferences({
           )}
           {notifications ? (
             <Text style={s.note}>
-              These choices are saved on this device. Push delivery is not
-              available yet.
+              Preferences are saved to your Sozo account for this app. Device
+              push delivery is not connected yet.
             </Text>
           ) : (
             <>
               <View style={{ borderTopWidth: 1, borderColor: colors.line }} />
               <Text style={s.name}>Your data</Text>
-              <View style={s.row}>
-                <Icon name="user" />
-                <Text style={[s.name, { flex: 1 }]}>
-                  Request account deletion
+              {sent ? (
+                <Text style={s.note}>
+                  Request received. Follow its status in Help and support.
                 </Text>
-              </View>
-              <Text style={s.note}>
-                Deletion requests are not available in this build.
-              </Text>
+              ) : (
+                <Button
+                  tone="soft"
+                  label="Request account deletion"
+                  onPress={confirmDeletion}
+                  disabled={saving}
+                  loading={saving}
+                />
+              )}
+              {!!error && (
+                <Text accessibilityRole="alert" style={{ color: colors.error }}>
+                  {error}
+                </Text>
+              )}
             </>
           )}
         </ScrollView>

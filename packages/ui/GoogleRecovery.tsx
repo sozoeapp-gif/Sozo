@@ -29,13 +29,20 @@ export function GoogleRecovery({
   help: () => void;
 }) {
   const [unavailable, setUnavailable] = useState(false);
+  const compact = useWindowDimensions().height <= 670;
+  const [opening, setOpening] = useState(false);
   async function recover() {
-    const result = await launchRecovery();
-    if (result !== "busy") setUnavailable(result === "unavailable");
+    if (opening) return;
+    setOpening(true);
+    try {
+      const result = await launchRecovery();
+      if (result !== "busy") setUnavailable(result === "unavailable");
+    } finally {
+      setOpening(false);
+    }
   }
   return (
     <AccessLayout back={back}>
-      {" "}
       <Text
         accessibilityRole="header"
         accessibilityLiveRegion="polite"
@@ -48,6 +55,8 @@ export function GoogleRecovery({
       </Text>
       <Pressable
         accessibilityRole="link"
+        disabled={opening}
+        accessibilityState={{ busy: opening, disabled: opening }}
         accessibilityLabel="Continue with Google"
         accessibilityHint="Opens Google Account recovery outside Sozo"
         onPress={recover}
@@ -61,7 +70,9 @@ export function GoogleRecovery({
           },
         ]}
       >
-        <Text style={[s.name, { marginTop: 4 }]}>Continue with Google</Text>
+        <Text style={[s.name, { marginTop: 4 }]}>
+          {opening ? "Opening Google…" : "Continue with Google"}
+        </Text>
         <Text style={s.note}>
           Follow Google’s recovery steps, then return to Sozo and sign in again.
         </Text>

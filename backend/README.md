@@ -1,5 +1,24 @@
 # Sozo-Dev · Identity and access
 
+## 00510 · Manual extraction
+
+Applied after 00500 through the Sozo-Dev SQL editor. The private schema adds document_extractions, driver_profiles, vehicles, vehicle_insurance and vehicle_permits. Direct access is revoked. The existing review function is private behind the updated public admin_driver_review function. The same dashboard.view and applications.review permissions apply.
+
+The import operation saves only confirmed structured fields against a pending submission with an expected revision. Each save adds a revision with reviewer and timestamp. The owner confirmation is required on name differences. The server validates required fields, normalized licence and vehicle identifiers, matching RC and insurance registration, integer capacities and document validity using the India calendar date. Birth date, categories and fuel type may be unknown. Expiry dates include their last day. The configured Permit rule retains its original disabled default.
+
+An approval checks revision, reviewer, files and verified engine capacity, then publishes the private records in the same transaction as the decision and inbox notice. A conflicting identifier rolls back the transaction. The current schema allows one approved vehicle per driver. The driver_verified_details function checks the Firebase-backed Driver session, then returns only the caller’s approved licence, vehicle and expiry fields. It never returns another owner’s details or unapproved extractions. Existing approvals are not backfilled. Make changes through a forward migration. Do not restore the old public approval function without an equivalent check.
+
+
+Migration 00500 is applied on Sozo-Dev. The public driver_documents wrapper serializes changes by profile, validates the session, compares the reviewed rules and attempt with server state and freezes file versions at submission. Only pending applications can receive decisions. Corrections return the driver to draft with a named replacement. Unchanged unrelated rules stay locked. Every attempt has its own id, timestamps, outcome and reviewer. Submitted versions persist in private submitted_files even when the draft file is replaced.
+
+The admin_driver_review function requires dashboard.view and applications.review, granted initially to the Administrator role. List returns at most 50 latest submissions per page. Detail returns version metadata and history. File returns only the requested submitted version. Check requires a prior open by the same reviewer. Approval requires all checks and any applicable conditional evidence. Decision writes the resulting driver status and Driver inbox notice in one transaction. No push service or external AI processing is invoked. Use a forward migration for changes and preserve historical evidence.
+
+Migration 00490 adds `sozo_private.driver_files` and `public.driver_documents`. RLS and revoked direct grants protect the table. The function accepts Firebase-backed requests through the project’s existing API roles, checks the verified identity, active Driver login, restrictions and application status, and derives ownership from the session. List returns enabled rule metadata and the owner's slot versions. Read returns only the selected file. Save and remove compare rule revision and file version before changing that slot. Disabling a rule hides it and retains existing files.
+
+The current implementation stores binary data in private Postgres rows, up to 4 MiB per file. The API uses base64 in transit. No public URLs are issued. Admin file access is limited to the review function in 00500. Format and signature checks are limited. Before production, review malware scanning, quotas, retention, backups and the costs of moving large collections to private object storage. Use synthetic fixtures until then.
+
+Migration 00480 stores only configuration in `sozo_private.driver_document_rules`. RLS is enabled with no direct browser access. The authenticated `admin_document_rules` function checks both dashboard and document management permissions. Omit change to list, send a null ID and revision zero to create, or the current ID and revision to update. Changes are recorded in the private Admin audit log. Revert a setting through Edit or disable the rule. Retain records and history. No storage bucket, identity file or mobile permission is included.
+
 ## Current mobile access
 
 [Migration 20261226000200](migrations/20261226000200_mobile_logins.sql) was applied on Sozo-Dev in a transaction that also recorded the version. The previous public mobile_session function moved to sozo_private. Deploy the updated mobile client with this change. Older builds cannot use the previous lookup.
@@ -104,6 +123,14 @@ While the new function is missing, existing approved directory batches are filte
 
 Disabling another dashboard membership sets revoked_at and keeps credentials and assigned roles. Protected calls reject that session immediately. Restoring access permits valid sessions again. This is a dashboard access control, separate from banning a Supabase Auth identity or disabling a mobile profile.
 
+### A33 · Latest role changes
+
+[00520](migrations/20261226000520_admin_role_order.sql) is live on Sozo-Dev. It preserves the directory access checks. `admin_directory` returns the most recent role creation or edit as `changed_at`. `admin_directory_page` orders comparisons by the newest change in the selected period before selecting 50 roles. Role label and key break ties. Undated entries come last under All dates. Admin date filters use local month boundaries by default. No account, role assignment or permission records change.
+
 ## A01 and A33 · Access switches
 
 [00460](migrations/20261226000460_access_switches.sql) is deployed on Sozo-Dev after 00440 and 00450. The set_directory_access function requires an authorized Administrator with dashboard, section and role management permissions. It rejects stale changes and protects the main Admin and the caller. Dashboard changes preserve assigned roles. Customer and Driver restrictions apply independently to the selected app. They leave Google and Firebase accounts unchanged. A global profile restriction still takes precedence. See [access tests](tests/access_switches.sql).
+
+### 00470 · Mobile account data
+
+The mobile_center function checks the Firebase identity and current, unrevoked Sozo login for the selected app. Four private tables hold settings, notifications, cases and notes. Case creation and status changes add inbox events. The inbox and case list each return up to 100 recent records. Detail reads omit attachment bytes. Photo retrieval checks ownership separately. Notes are limited to 500 characters and optional compressed JPEGs to 384 KiB. Deletion requests are cases, with at most one open per identity. The function grants no staff administration and does not send push notifications. See tests/mobile_center.sql for rollback-only checks.
