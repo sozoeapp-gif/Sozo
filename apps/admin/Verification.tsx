@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import type {
   ReviewRow,
+  VerificationRow,
   ReviewOutcome,
   Submission,
 } from "@sozo/types/database";
@@ -9,20 +10,44 @@ import { Busy, Feedback, Loading } from "./Feedback";
 import { DateFilter, Pager, NoMatches, useTableWindow } from "./TableControls";
 import { PAGE_SIZE } from "./dateRange";
 import { ManualImport, PromptGuide } from "./ManualImport";
+import { ReviewOptions } from "./ReviewOptions";
+import { FileReview, filesFor, fixFor } from "./FileReview";
 import { Icon } from "./Icon";
 import "./verification.css";
 
-const labels = {
-  pending: "Under review",
-  correction: "Correction requested",
-  approved: "Approved",
-  rejected: "Rejected",
-};
-const time = (stamp: string) =>
-  new Date(stamp).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+import {
+  DriverEntry,
+  labels,
+  time,
+  sidesOf,
+  sideNames,
+} from "./VerificationRow";
+
+const rejectionReasons = [
+  { label: "Expired", value: "The document has expired." },
+  {
+    label: "Unreadable or incomplete",
+    value: "The document is incomplete or unreadable.",
+  },
+  {
+    label: "Name mismatch",
+    value: "The name does not match the driving licence.",
+  },
+  {
+    label: "Vehicle mismatch",
+    value: "The vehicle details do not match the registration certificate.",
+  },
+  {
+    label: "Insurance mismatch",
+    value: "The insurance does not cover this vehicle.",
+  },
+  {
+    label: "Permit issue",
+    value: "The required permit is missing or invalid.",
+  },
+  { label: "Unverifiable", value: "The document could not be verified." },
+  { label: "Custom reason", value: "" },
+];
 class AccessLost extends Error {}
 async function request(
   operation: string,
@@ -74,9 +99,9 @@ export function Verification({
   const [tick, reload] = useState(0);
   const [error, report] = useState("");
   const [notice, notify] = useState("");
-  const [rows, show] = useState<ReviewRow[]>();
+  const [rows, show] = useState<VerificationRow[]>();
   const [total, count] = useState(0);
-  const [driver, open] = useState<ReviewRow>();
+  const [active, expand] = useState<number | null>(0);
   useEffect(() => {
     const controller = new AbortController();
     let current = true;
@@ -90,6 +115,8 @@ export function Verification({
         const data = await request(
           "list",
           {
+            include_drivers: true,
+            include_documents: true,
             start_at,
             end_before,
             filter: filter || null,
@@ -105,6 +132,7 @@ export function Verification({
           move(1);
           return;
         }
+        expand(0);
         show(data.rows);
         count(data.total ?? 0);
         allow(data.allowed);
@@ -128,7 +156,11 @@ export function Verification({
   }, [start_at, end_before, page, query, filter, tick, refresh]);
   return (
     <>
-      {notice && <Feedback success>{notice}</Feedback>}
+      {notice && (
+        <Feedback key={notice + tick} success>
+          {notice}
+        </Feedback>
+      )}
       <div className="tools directoryTools">
         <label>
           <Icon name="search" size={18} />
@@ -144,7 +176,7 @@ export function Verification({
           />
         </label>
         <div className="directoryFilters">
-          <DateFilter control={control} field="Submitted" />
+          <DateFilter control={control} field="Activity" />
           <div className="accessPicker docStatus">
             <select
               aria-label="Application status"
@@ -155,9 +187,10 @@ export function Verification({
               }}
             >
               <option value="">All statuses</option>
+              <option value="unverified">All unverified</option>
               {Object.entries(labels).map(([key, label]) => (
                 <option key={key} value={key}>
-                  {label}
+                  {key === "approved" ? "Verified (approved)" : label}
                 </option>
               ))}
             </select>
@@ -167,115 +200,97 @@ export function Verification({
         </div>
       </div>
       {error ? (
-        <Feedback retry={() => reload((n) => n + 1)}>{error}</Feedback>
+        <Feedback
+          retry={() => {
+            notify("");
+            reload((n) => n + 1);
+          }}
+        >
+          {error}
+        </Feedback>
       ) : !rows ? (
         <Loading label="Loading applications…" />
       ) : (
-        <div className="sheet directoryFrame">
-          <div className="directoryScroll">
-            <table aria-label="Driver applications">
-              <thead>
-                <tr>
-                  {[
-                    "Driver",
-                    "Application ID",
-                    "Submission",
-                    "Submitted",
-                    "Status",
-                    "Action",
-                  ].map((h) => (
-                    <th key={h}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id}>
-                    <th scope="row">{r.name}</th>
-                    <td title={r.id}>{r.id.slice(0, 8).toUpperCase()}</td>
-                    <td>{r.attempt}</td>
-                    <td>{time(r.submitted)}</td>
-                    <td>
-                      <span
-                        className={
-                          "badge " + (r.outcome === "approved" ? "good" : "")
-                        }
-                      >
-                        {labels[r.outcome]}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        className="editLink"
-                        onClick={() => {
-                          open(r);
-                          notify("");
-                        }}
-                      >
-                        {r.outcome === "pending" ? "Review" : "View history"}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div className="verificationBoards">
+          {rows.map((row, i) => (
+            <DriverEntry
+              key={row.id ?? i}
+              row={row}
+              expanded={active === i}
+              toggle={() => expand(active === i ? null : i)}
+            >
+              {row.id !== null && (
+                <DriverBoard
+                  driver={row}
+                  close={(message) => {
+                    notify(message);
+                    reload((n) => n + 1);
+                  }}
+                />
+              )}
+            </DriverEntry>
+          ))}
           {!rows.length && (
             <NoMatches control={control}>
-              No applications match these filters.
+              No drivers match these filters.
             </NoMatches>
           )}
           <Pager control={control} total={total} />
         </div>
       )}
-      {driver && (
-        <ReviewDialog
-          driver={driver}
-          close={(message) => {
-            open(undefined);
-            if (message) notify(message);
-            reload((n) => n + 1);
-          }}
-        />
-      )}
     </>
   );
 }
-
-type Preview = { title: string; version: string; mime: string; url: string };
-function ReviewDialog({
+function DriverBoard({
   driver,
   close,
 }: {
   driver: ReviewRow;
-  close: (message?: string) => void;
+  close: (message: string) => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const [history, setHistory] = useState<Submission[]>([]);
   const [index, setIndex] = useState(0);
-  const [preview, view] = useState<Preview>();
+  const [editing, setEditing] = useState<number | null>(null);
+  const [manual, enterManually] = useState(false);
+  const [expanded, toggleHistory] = useState(false);
   const [busy, setBusy] = useState("");
   const [error, report] = useState("");
-  const [ready, loaded] = useState(false);
+
   const [choice, choose] = useState<Exclude<ReviewOutcome, "pending">>();
-  const [fix, flag] = useState("");
+
   const [reason, explain] = useState("");
+  const [category, setCategory] = useState("");
+  const [affected, setAffected] = useState("");
+  function resetReason() {
+    explain("");
+    setCategory("");
+    setAffected("");
+    confirming(false);
+  }
+  const rejecting = choice === "rejected";
+  const message = [
+    rejecting && affected ? affected + " —" : "",
+    rejecting ? category : "",
+    reason.trim(),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const messageValid = !!(category || reason.trim()) && message.length <= 180;
   const [importing, openImport] = useState(false);
   const [confirm, confirming] = useState(false);
   const lock = useRef(false);
   const current = history[index];
   const pending = current?.outcome === "pending";
-  const slots =
-    current?.rules.flatMap((r) =>
-      Object.entries(r.files).map(([side, file]) => ({
-        title:
-          r.name +
-          (side === "single"
-            ? ""
-            : " · " + (side === "front" ? "Front" : "Back")),
-        version: file.version,
-      })),
-    ) ?? [];
+  const files = filesFor(current);
+  const slots = files.flatMap((f) =>
+    f.version ? [{ ...f, version: f.version }] : [],
+  );
+  const fixes = current?.fixes ?? [];
+  const completeReview = slots.every(
+    (f) => current.checked.includes(f.version) || fixFor(f, fixes),
+  );
+  const requested = files.filter((f) => fixFor(f, fixes));
+  const details = current?.extraction?.details;
   const engine =
     current?.extraction?.details.vehicle.engine_cc?.toString() ?? "";
   const conditional =
@@ -286,13 +301,16 @@ function ReviewDialog({
   const allChecked =
     slots.length > 0 && slots.every((f) => current.checked.includes(f.version));
   const canApprove =
+    fixes.length === 0 &&
     !!current?.extraction?.mine &&
     allChecked &&
     (!conditional.length || (/^[1-9]\d{0,4}$/.test(engine) && !missing));
   const valid =
     choice === "approved"
       ? canApprove
-      : !!choice && !!reason.trim() && (choice !== "correction" || !!fix);
+      : choice === "correction"
+        ? completeReview && fixes.length > 0
+        : !!choice && messageValid;
   async function run(label: string, action: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true;
@@ -302,7 +320,6 @@ function ReviewDialog({
       await action();
     } catch (e) {
       if (e instanceof AccessLost) {
-        view(undefined);
         openImport(false);
         setHistory([]);
       }
@@ -320,52 +337,19 @@ function ReviewDialog({
     });
   }
   useEffect(() => {
-    ref.current?.showModal();
     load();
   }, []);
-  useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview.url);
-    },
-    [preview],
-  );
-  function inspect(file: { version: string; title: string }) {
-    void run("Opening file…", async () => {
-      const { mime, content } = await request("file", {
-        id: current.id,
-        version: file.version,
-      });
-      if (
-        !content ||
-        !mime ||
-        !["application/pdf", "image/jpeg", "image/png"].includes(mime)
-      )
-        throw Error("Unable to display this file.");
-      const blob = new Blob(
-        [Uint8Array.from(atob(content), (c) => c.charCodeAt(0))],
-        { type: mime },
-      );
-      loaded(false);
-      view({ ...file, mime, url: URL.createObjectURL(blob) });
-    });
-  }
-  function check() {
-    if (!preview || !ready) return;
-    void run("Saving check…", async () => {
-      const result = await request("check", {
-        id: current.id,
-        version: preview.version,
-      });
-      if (!result.ok) throw Error("Check was not confirmed.");
-      setHistory((list) =>
-        list.map((s) =>
-          s.id === current.id
-            ? { ...s, checked: [...s.checked, preview.version] }
-            : s,
-        ),
-      );
-      view(undefined);
-    });
+  async function readFile(version: string, signal: AbortSignal) {
+    try {
+      return await request("file", { id: current.id, version }, signal);
+    } catch (e) {
+      if (e instanceof AccessLost) {
+        setHistory([]);
+        openImport(false);
+        report(e.message);
+      }
+      throw e;
+    }
   }
   function decide() {
     if (!choice || !valid || !confirm) return;
@@ -374,8 +358,8 @@ function ReviewDialog({
         id: current.id,
         revision: current.extraction?.revision ?? 0,
         outcome: choice,
-        reason: choice === "approved" ? null : reason.trim(),
-        correction: choice === "correction" ? fix : null,
+        reason: rejecting ? message : null,
+        ...(choice === "correction" ? { fixes } : {}),
         cc: choice === "approved" && conditional.length ? Number(engine) : null,
       });
       if (!result.ok) throw Error("Refresh to verify the decision.");
@@ -383,68 +367,212 @@ function ReviewDialog({
     });
   }
 
+  function beginDecision(c: Exclude<ReviewOutcome, "pending">) {
+    resetReason();
+    choose(c);
+    confirming(c !== "rejected");
+  }
+  const canRequest = completeReview && fixes.length > 0;
+  const blocked = editing !== null || importing;
   return (
-    <dialog
-      ref={ref}
-      className={
-        "accessDialog docDialog reviewDialog" +
-        (importing ? " extractDialog" : "")
-      }
-      aria-labelledby="reviewTitle"
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!busy) {
-          if (importing) openImport(false);
-          else if (preview) view(undefined);
-          else close();
-        }
-      }}
-    >
-      <div className="reviewStack">
-        <div className="reviewLine">
-          <div>
-            <small>
-              {preview
-                ? "Document review"
-                : pending
-                  ? "Driver application"
-                  : "Review history"}
-            </small>
-            <h2 id="reviewTitle">{driver.name}</h2>
+    <section className="boardBody" aria-label={"Documents for " + driver.name}>
+      {error && (
+        <Feedback retry={!current ? load : undefined}>{error}</Feedback>
+      )}
+      {!current && busy && <Loading label={busy} />}
+      {current && (
+        <>
+          <div className="boardLine boardBar">
+            <div className="boardLine">
+              <h3>Submitted documents</h3>
+              <span className={"boardBadge " + current.outcome}>
+                {labels[current.outcome]}
+              </span>
+              <small aria-live="polite">
+                {
+                  slots.filter(
+                    (f) =>
+                      current.checked.includes(f.version) || fixFor(f, fixes),
+                  ).length
+                }{" "}
+                of {slots.length} checked
+              </small>
+              {busy && <Busy>{busy}</Busy>}
+            </div>
+            {history.length > 1 && (
+              <button
+                className="historyButton"
+                aria-expanded={expanded}
+                disabled={!!busy || blocked}
+                onClick={() => toggleHistory(!expanded)}
+              >
+                <Icon name="time" size={16} color="currentColor" />
+                History ({history.length})
+                <Icon name="down" color="currentColor" size={14} />
+              </button>
+            )}
           </div>
-          <button disabled={!!busy} onClick={() => close()}>
-            Close
-          </button>
-        </div>
-        {error && (
-          <Feedback retry={!current ? load : undefined}>{error}</Feedback>
-        )}
-        {busy && <Busy>{busy}</Busy>}
-        {current && (
-          <fieldset disabled={!!busy} className="reviewStack">
-            {importing ? (
+          {expanded && (
+            <div
+              className="attemptList"
+              role="group"
+              aria-label="Review history"
+            >
+              {history.map((h, i) => (
+                <button
+                  key={h.id}
+                  aria-pressed={i === index}
+                  disabled={!!busy || blocked}
+                  onClick={() => {
+                    setIndex(i);
+                    toggleHistory(false);
+                    choose(undefined);
+                    resetReason();
+                    report("");
+                  }}
+                >
+                  <span>
+                    Submission {h.attempt} {i === 0 ? "· Latest" : ""}
+                  </span>
+                  <small>{time(h.submitted)}</small>
+                  <span className={"boardBadge " + h.outcome}>
+                    {labels[h.outcome]}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+          {index > 0 && !expanded && (
+            <button className="backLatest" onClick={() => setIndex(0)}>
+              <Icon name="back" size={16} />
+              Submission {current.attempt} · Back to latest
+            </button>
+          )}
+          {current.reason && !pending && (
+            <div className="boardReason">{current.reason}</div>
+          )}
+          <FileReview
+            key={current.id}
+            current={current}
+            previous={history[index + 1]}
+            files={files}
+            read={readFile}
+            busy={!!busy}
+            error={error}
+            editing={editing}
+            setEditing={(value) => {
+              choose(undefined);
+              setEditing(value);
+            }}
+            save={async (action, file, reason) => {
+              choose(undefined);
+              confirming(false);
+              let saved = false;
+              await run("Saving review…", async () => {
+                const result = await request(action, {
+                  id: current.id,
+                  version: file.version,
+                  rule: file.id,
+                  side: file.side,
+                  reason,
+                });
+                if (!result.ok || (action !== "check" && !result.fixes))
+                  throw Error("Review was not saved. Refresh and try again.");
+                setHistory((list) =>
+                  list.map((item) => {
+                    if (item.id !== current.id) return item;
+                    const checked = item.checked.filter(
+                      (v) => v !== file.version,
+                    );
+                    if (action === "check" && file.version)
+                      checked.push(file.version);
+                    return {
+                      ...item,
+                      checked,
+                      fixes:
+                        result.fixes ??
+                        item.fixes?.filter((f) => f.version !== file.version),
+                    };
+                  }),
+                );
+                saved = true;
+              });
+              return saved;
+            }}
+          />
+          <fieldset disabled={!!busy} className="boardControls">
+            {!importing && (pending || details) && (
+              <div className="boardLine detailBar">
+                {details ? (
+                  <div className="driverFacts">
+                    {[
+                      ["Name on licence", details.driver.name],
+                      ["Registration", details.vehicle.registration_number],
+                      [
+                        "Vehicle",
+                        details.vehicle.vehicle_type +
+                          " · " +
+                          details.vehicle.body_type,
+                      ],
+                      ["Engine", engine ? engine + " CC" : "—"],
+                      [
+                        "Payload",
+                        details.vehicle.payload_kg
+                          ? details.vehicle.payload_kg + " kg"
+                          : "—",
+                      ],
+                    ].map(([k, v]) => (
+                      <div key={k}>
+                        <small>{k}</small>
+                        <strong>{v}</strong>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <strong>Driver and vehicle details</strong>
+                )}
+                <div className="boardLine">
+                  <button
+                    disabled={editing !== null}
+                    onClick={() => {
+                      enterManually(true);
+                      openImport(true);
+                      choose(undefined);
+                    }}
+                  >
+                    <Icon
+                      name={pending ? "edit" : "doc"}
+                      size={16}
+                      color="currentColor"
+                    />
+                    {details
+                      ? pending
+                        ? "Review details"
+                        : "View details"
+                      : "Enter details"}
+                  </button>
+                  {!details && (
+                    <button
+                      disabled={editing !== null}
+                      onClick={() => {
+                        enterManually(false);
+                        openImport(true);
+                        choose(undefined);
+                      }}
+                    >
+                      Import JSON
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            {importing && (
               <ManualImport
                 current={current}
-                slots={slots}
+                manual={manual}
                 cancel={() => {
                   openImport(false);
                   report("");
-                }}
-                read={async (version, signal) => {
-                  try {
-                    return await request(
-                      "file",
-                      { id: current.id, version },
-                      signal,
-                    );
-                  } catch (e) {
-                    if (e instanceof AccessLost) {
-                      setHistory([]);
-                      openImport(false);
-                      report(e.message);
-                    }
-                    throw e;
-                  }
                 }}
                 save={(details, owner_checked) => {
                   void run("Saving verified details…", async () => {
@@ -467,293 +595,184 @@ function ReviewDialog({
                     openImport(false);
                     confirming(false);
                     choose(undefined);
-                    ref.current?.scrollTo(0, 0);
                   });
                 }}
               />
-            ) : preview ? (
+            )}
+            {pending && !importing && (
               <>
-                <strong>{preview.title}</strong>
-                {preview.mime === "application/pdf" ? (
-                  <iframe
-                    title={preview.title}
-                    src={preview.url}
-                    onLoad={() => loaded(true)}
-                  />
-                ) : (
-                  <img
-                    alt={preview.title}
-                    src={preview.url}
-                    onLoad={() => loaded(true)}
-                    onError={() =>
-                      report(
-                        "This image can’t be displayed. Request a clearer file.",
-                      )
-                    }
-                  />
-                )}
-                <div className="reviewLine">
-                  <button
-                    onClick={() => {
-                      view(undefined);
-                      report("");
-                    }}
-                  >
-                    Back to application
-                  </button>
-                  {pending && !current.checked.includes(preview.version) && (
-                    <button
-                      className="primary"
-                      disabled={!ready}
-                      onClick={check}
-                    >
-                      Mark checked
-                    </button>
-                  )}
-                </div>
-              </>
-            ) : (
-              <>
-                {history.length > 1 && (
-                  <label>
-                    Review history
-                    <select
-                      value={index}
-                      onChange={(e) => {
-                        setIndex(Number(e.target.value));
-                        choose(undefined);
-                        confirming(false);
-                        report("");
-                        flag("");
-                        explain("");
-                      }}
-                    >
-                      {history.map((s, i) => (
-                        <option key={s.id} value={i}>
-                          Submission {s.attempt} · {labels[s.outcome]} ·{" "}
-                          {time(s.submitted)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                <div className="reviewLine">
-                  <small>
-                    Submission {current.attempt} · {time(current.submitted)}
-                  </small>
-                  <span
-                    className={
-                      "badge " + (current.outcome === "approved" ? "good" : "")
-                    }
-                  >
-                    {labels[current.outcome]}
-                  </span>
-                </div>
-                {current.decided && (
-                  <div className="reviewNote">
-                    <strong>
-                      {
-                        current.rules.find((r) => r.id === current.correction)
-                          ?.name
-                      }
-                    </strong>
-                    {current.reason && <p>{current.reason}</p>}
+                {!choice && (
+                  <div className="boardLine decisionBar">
                     <small>
-                      {time(current.decided)}{" "}
-                      {current.cc && " · " + current.cc + " CC"}
+                      {editing !== null
+                        ? "Save or cancel the open correction."
+                        : !completeReview
+                          ? "Check every submitted file before sending a decision."
+                          : canRequest
+                            ? fixes.length === 1
+                              ? "1 correction ready to send."
+                              : fixes.length + " corrections ready to send."
+                            : missing
+                              ? "Request " +
+                                missing.name +
+                                " for this engine capacity."
+                              : canApprove
+                                ? "Files and details verified."
+                                : "Verify the driver and vehicle details before approval."}
                     </small>
-                  </div>
-                )}
-                <div className="reviewLine">
-                  <h3>Documents</h3>
-                  <small>
-                    {current.checked.length} of {slots.length} checked
-                  </small>
-                </div>
-                <div>
-                  {slots.map((f) => (
-                    <button
-                      key={f.version}
-                      className="reviewFile"
-                      onClick={() => inspect(f)}
-                    >
-                      <Icon name="doc" size={19} />
-                      <span>{f.title}</span>
-                      <small>
-                        {current.checked.includes(f.version)
-                          ? "Checked"
-                          : "View"}
-                      </small>
-                      <Icon name="right" size={16} />
-                    </button>
-                  ))}
-                </div>
-                {current.rules
-                  .filter((r) => !Object.keys(r.files).length)
-                  .map((r) => (
-                    <small key={r.id}>
-                      {r.name} · Not supplied{" "}
-                      {r.min_cc ? " · From " + r.min_cc + " CC" : ""}
-                    </small>
-                  ))}
-                {(pending || current.extraction) && (
-                  <div className="reviewLine reviewNote">
-                    <div>
-                      <strong>
-                        {current.extraction
-                          ? "Verified details"
-                          : "Driver and vehicle details"}
-                      </strong>
-                      <div>
-                        <small>
-                          {current.extraction
-                            ? current.extraction.details.driver.name +
-                              " · " +
-                              current.extraction.details.vehicle
-                                .registration_number +
-                              " · " +
-                              engine +
-                              " CC"
-                            : "Import and compare the extracted details."}
-                        </small>
-                      </div>
-                    </div>
-                    <button
-                      className="editLink"
-                      onClick={() => {
-                        openImport(true);
-                        confirming(false);
-                        report("");
-                        ref.current?.scrollTo(0, 0);
-                      }}
-                    >
-                      {!pending
-                        ? "View details"
-                        : current.extraction
-                          ? "Review details"
-                          : "Import JSON"}
-                    </button>
-                  </div>
-                )}
-                {pending && (
-                  <>
-                    <h3>Driver decision</h3>
-                    {!canApprove && (
-                      <small>
-                        {!allChecked
-                          ? "Open and mark each file checked before approval."
-                          : missing
-                            ? "Request " +
-                              missing.name +
-                              " for this engine capacity."
-                            : current.extraction
-                              ? "Review and save these details yourself before approval."
-                              : "Import and verify the driver details before approval."}
-                      </small>
-                    )}
-                    <div className="reviewChoices">
-                      {(["approved", "correction", "rejected"] as const).map(
-                        (key, i) => (
-                          <button
-                            key={key}
-                            aria-pressed={choice === key}
-                            disabled={key === "approved" && !canApprove}
-                            onClick={() => {
-                              choose(key);
-                              confirming(false);
-                              report("");
-                            }}
-                          >
-                            {
-                              [
-                                "Approve driver",
-                                "Request correction",
-                                "Reject application",
-                              ][i]
-                            }
-                          </button>
-                        ),
-                      )}
-                    </div>
-                    {choice === "correction" && (
-                      <label>
-                        Document to correct
-                        <select
-                          value={fix}
-                          onChange={(e) => {
-                            flag(e.target.value);
-                            confirming(false);
-                          }}
-                        >
-                          <option value="">Select document</option>
-                          {current.rules.map((r) => (
-                            <option key={r.id} value={r.id}>
-                              {r.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
-                    {choice && choice !== "approved" && (
-                      <label>
-                        Message to driver
-                        <textarea
-                          rows={3}
-                          maxLength={180}
-                          placeholder="Explain what needs attention"
-                          value={reason}
-                          onChange={(e) => {
-                            explain(e.target.value);
-                            confirming(false);
-                          }}
-                        />
-                      </label>
-                    )}
-                    {choice && (
-                      <>
-                        {confirm && (
-                          <div className="reviewNote" role="status">
-                            <strong>
-                              {choice === "approved"
-                                ? "Approve " + driver.name + "?"
-                                : choice === "rejected"
-                                  ? "Reject the application from " +
-                                    driver.name +
-                                    "?"
-                                  : "Ask " +
-                                    driver.name +
-                                    " to replace " +
-                                    current.rules.find((r) => r.id === fix)
-                                      ?.name +
-                                    "?"}
-                            </strong>
-                            <p>
-                              {choice === "approved"
-                                ? "This driver will be able to go online."
-                                : reason.trim()}
-                            </p>
-                            This decision will be recorded and sent to the
-                            driver’s inbox.
-                          </div>
-                        )}
+                    <div className="boardLine">
+                      <button
+                        className="rejectLink"
+                        disabled={blocked}
+                        onClick={() => beginDecision("rejected")}
+                      >
+                        Reject application
+                      </button>
+                      {fixes.length ? (
                         <button
                           className="primary"
-                          disabled={!valid}
-                          onClick={() =>
-                            confirm ? decide() : confirming(true)
-                          }
+                          disabled={blocked || !canRequest}
+                          onClick={() => beginDecision("correction")}
                         >
-                          {confirm ? "Confirm decision" : "Review decision"}
+                          Request correction
                         </button>
+                      ) : (
+                        <button
+                          className="primary"
+                          disabled={blocked || !canApprove}
+                          onClick={() => beginDecision("approved")}
+                        >
+                          Approve driver
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {choice && (
+                  <div className="finalDecision">
+                    {!confirm && (
+                      <>
+                        {rejecting && (
+                          <>
+                            <ReviewOptions
+                              label="Rejection reason"
+                              value={category}
+                              options={rejectionReasons}
+                              onChange={setCategory}
+                            />
+                            {category && (
+                              <small aria-live="polite">{category}</small>
+                            )}
+                            <ReviewOptions
+                              label="Affected document or image"
+                              value={affected}
+                              options={[
+                                { value: "", label: "Whole application" },
+                                ...current.rules.flatMap((rule) =>
+                                  sidesOf(rule.sides).map((side) => {
+                                    const label =
+                                      rule.name +
+                                      (side === "single"
+                                        ? ""
+                                        : " · " + sideNames[side]);
+                                    return { value: label, label };
+                                  }),
+                                ),
+                              ]}
+                              onChange={setAffected}
+                            />
+                          </>
+                        )}
+                        {rejecting && (
+                          <>
+                            <label>
+                              Message to driver
+                              <textarea
+                                rows={2}
+                                maxLength={180}
+                                placeholder={
+                                  rejecting && category
+                                    ? "Add a note if needed"
+                                    : "Explain what needs attention"
+                                }
+                                value={reason}
+                                onChange={(e) => {
+                                  explain(e.target.value);
+                                  confirming(false);
+                                }}
+                              />
+                            </label>
+                            <small
+                              role={message.length > 180 ? "alert" : undefined}
+                              className={message.length > 180 ? "tooLong" : ""}
+                            >
+                              {message.length > 180
+                                ? "Shorten the message. "
+                                : ""}
+                              {message.length} / 180 characters
+                              {rejecting
+                                ? " including the selected reason"
+                                : ""}
+                            </small>
+                          </>
+                        )}
                       </>
                     )}
-                  </>
+                    {confirm && (
+                      <div role="status">
+                        <strong>
+                          {rejecting
+                            ? "Permanently reject this application?"
+                            : choice === "approved"
+                              ? "Approve " + driver.name + "?"
+                              : "Send all corrections to " + driver.name + "?"}
+                        </strong>
+                        {rejecting ? (
+                          <p>{message}</p>
+                        ) : choice === "correction" ? (
+                          requested.map((f) => (
+                            <p key={f.id + f.side}>
+                              {f.title} · {fixFor(f, fixes)?.reason}
+                            </p>
+                          ))
+                        ) : (
+                          <p>Driver and vehicle details will be verified.</p>
+                        )}
+                        <small>
+                          This decision will be recorded and sent to the
+                          driver's inbox.
+                        </small>
+                      </div>
+                    )}
+                    <div className="boardLine">
+                      <button onClick={() => choose(undefined)}>Cancel</button>
+                      {confirm && rejecting && (
+                        <button onClick={() => confirming(false)}>
+                          Edit decision
+                        </button>
+                      )}
+                      <button
+                        className={
+                          rejecting ? "primary rejectDecision" : "primary"
+                        }
+                        disabled={!valid || blocked}
+                        onClick={() => (confirm ? decide() : confirming(true))}
+                      >
+                        {confirm ? "Confirm decision" : "Review decision"}
+                      </button>
+                    </div>
+                  </div>
                 )}
               </>
             )}
+            {!pending && current.decided && (
+              <small>
+                {labels[current.outcome]} · {time(current.decided)} · Read only
+              </small>
+            )}
           </fieldset>
-        )}
-      </div>
-    </dialog>
+        </>
+      )}
+    </section>
   );
 }

@@ -1,0 +1,685 @@
+.desk main:has(.verificationBoards) > header {
+  margin-bottom: 22px;
+}
+.verificationBoards {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  container: driverpage / inline-size;
+}
+.driverBoard {
+  border: 1px solid #dce3eb;
+  border-radius: 22px;
+  background: white;
+  min-width: 0;
+  box-shadow: 0 3px 9px #142c4804;
+  overflow-wrap: anywhere;
+}
+.desk .driverHead {
+  width: 100%;
+  padding: 18px 22px;
+  gap: 14px;
+  text-align: left;
+  border-radius: 22px;
+  flex-wrap: wrap;
+}
+.desk .driverHead:hover {
+  background: #f8fafc;
+}
+.driverHead[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.boardAvatar {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #173553;
+  background: #e9f1fb;
+  font-weight: 650;
+  flex: none;
+}
+.driverLabel {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.45px;
+  flex: 1 1 180px;
+}
+.driverLabel small {
+  display: block;
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+.driverBoard small,
+.driverBoard .boardCount {
+  font-size: 13px;
+  color: #55667a;
+  line-height: 1.45;
+}
+.boardCount,
+.boardLine,
+.historyButton,
+.fileActions,
+.viewerTools,
+.fixEditor > div,
+.driverFacts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.boardCount {
+  font-weight: 500;
+  margin-right: 8px;
+}
+.boardBadge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  background: #eef2f6;
+  color: #45576d;
+  padding: 6px 11px;
+  border-radius: 22px;
+}
+.boardBadge.approved {
+  background: #e5f7ef;
+  color: #086347;
+}
+.boardBadge.pending {
+  background: #e9f1fb;
+  color: #173f6a;
+}
+.boardBadge.correction,
+.boardReason,
+.fileReason {
+  background: #fff3e5;
+  color: #914404;
+}
+.boardBadge.rejected {
+  background: #ffede9;
+  color: #982f22;
+}
+.boardBody,
+.driverBoard .verificationList {
+  border-top: 1px solid #e6ebf1;
+  padding: 16px 20px 20px;
+}
+.boardBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+  position: relative;
+}
+.boardBody h3,
+.boardBody h4 {
+  font-size: 16px;
+  margin: 0;
+  letter-spacing: -0.22px;
+}
+.boardBar,
+.detailBar,
+.decisionBar,
+.boardForm > .boardLine {
+  justify-content: space-between;
+}
+.boardBar > .boardLine {
+  gap: 12px;
+}
+.boardBar .boardBadge {
+  display: none;
+}
+.boardBody:has(.backLatest, .attemptList) .boardBar .boardBadge {
+  display: inline-flex;
+}
+.boardBody button,
+.boardViewer button {
+  font-size: 14px;
+  font-weight: 600;
+  color: #173553;
+}
+.desk .boardBody .historyButton,
+.detailBar button,
+.boardViewer .viewerTools button {
+  border: 1px solid #dbe3eb;
+  border-radius: 12px;
+  padding: 9px 13px;
+  gap: 7px;
+}
+.boardBar .busyLabel {
+  font-size: 12px;
+}
+.attemptList {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 3px;
+  margin: -3px;
+}
+.attemptList button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  gap: 4px 16px;
+  min-width: min(280px, 92%);
+  border: 1px solid #dbe3eb;
+  padding: 12px;
+}
+.attemptList .boardBadge {
+  grid-area: 1 / 2 / 3;
+}
+.attemptList button[aria-pressed="true"] {
+  background: #f0f5fb;
+  border-color: #173553;
+}
+.boardReason,
+.fileReason,
+.pastReason {
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.fileBoard {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+}
+.fileCard {
+  --tone: #d9e1eb;
+  --ink: #506276;
+  --tint: #f2f5f9;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  border: 1.5px solid var(--tone);
+  border-radius: 16px;
+  background: #fff;
+  min-width: 0;
+  padding: 11px;
+  transition: border-color 0.16s;
+}
+.fileCard.green {
+  --tone: #269471;
+  --ink: #066047;
+  --tint: #e5f6ef;
+}
+.fileCard.orange {
+  --tone: #eb851f;
+  --ink: #974000;
+  --tint: #fff0dc;
+}
+.fileCard:is(.green, .orange) {
+  box-shadow: inset 0 0 0 0.5px var(--tone);
+}
+.cardTitle strong {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.15px;
+  display: block;
+}
+.cardTitle > div {
+  margin-top: 7px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.cardTitle span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink);
+  background: var(--tint);
+  padding: 4px 8px;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+  margin-left: auto;
+}
+.cardTitle small {
+  padding-left: 1px;
+}
+.filePicture {
+  display: grid;
+  position: relative;
+  grid-template: 100% / 100%;
+  place-items: center;
+  min-width: 0;
+  isolation: isolate;
+  height: clamp(152px, 14cqi, 242px);
+  border-radius: 10px;
+  background: #edf1f6;
+  overflow: hidden;
+}
+.filePicture :is(iframe, img) {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+  display: block;
+}
+.filePicture iframe {
+  pointer-events: none;
+}
+.filePicture .busyLabel,
+.noUpload {
+  font-size: 12px;
+  text-align: center;
+  color: #52667b;
+}
+.noUpload {
+  display: grid;
+  gap: 9px;
+  justify-items: center;
+}
+.desk .filePicture .expandPicture {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  cursor: zoom-in;
+  padding: 6px;
+}
+.desk .filePicture .expandPicture:hover {
+  background: #1735530a;
+}
+.expandPicture span {
+  background: #fff;
+  padding: 7px;
+  border-radius: 8px;
+  box-shadow: 0 1px 6px #162a4440;
+  display: grid;
+}
+.filePicture button:focus-visible {
+  outline-offset: -3px;
+}
+.fileActions {
+  gap: 6px;
+}
+.fileActions button {
+  flex: 1;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 10px;
+  padding: 9px 3px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.desk .fileActions .acceptMark {
+  color: #096448;
+  background: #e9f7f0;
+}
+.desk .fileActions .fixMark {
+  color: #934806;
+  background: #fff2e4;
+}
+.desk .fileActions .acceptMark:hover {
+  background: #d5efe1;
+}
+.desk .fileActions .fixMark:hover {
+  background: #ffe6c5;
+}
+.fileReason {
+  padding: 8px;
+  display: grid;
+  gap: 6px;
+}
+.desk .fileReason button {
+  font-size: 12px;
+  padding: 2px;
+  text-decoration: underline;
+  color: inherit;
+}
+.pastReason summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.pastReason[open] summary {
+  margin-bottom: 5px;
+}
+.fileCard .pastReason {
+  font-size: 12px;
+  background: #f4f6f9;
+  padding: 8px;
+}
+.fixEditor {
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fixEditor label {
+  font-weight: 600;
+}
+.fixEditor > div {
+  gap: 5px;
+}
+.fixEditor textarea {
+  resize: vertical;
+  min-width: 0;
+  font: inherit;
+  line-height: 1.4;
+  color: inherit;
+  width: 100%;
+  font-size: 13px;
+  border: 1px solid #c9d4e0;
+  border-radius: 9px;
+  padding: 10px;
+}
+.fixEditor button {
+  border: 1px solid #dee5ed;
+  padding: 6px 8px;
+  font-size: 12px;
+  justify-content: center;
+  border-radius: 9px;
+}
+.fixEditor > div:last-child button {
+  flex: 1;
+  padding: 9px 6px;
+}
+.fixEditor button[aria-pressed="true"] {
+  color: #914404;
+  background: #fff3e5;
+  border-color: #eb851f;
+}
+.boardControls {
+  border: 0;
+  border-top: 1px solid #e6ebf1;
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 0 0;
+}
+.driverFacts {
+  gap: 16px 30px;
+}
+.driverFacts strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+}
+.boardControls .primary,
+.boardViewer .primary {
+  color: white;
+  background: #173553;
+  padding: 11px 17px;
+  justify-content: center;
+}
+.boardControls .primary:hover,
+.boardViewer .primary:hover {
+  background: #264b70;
+}
+.boardControls .rejectLink {
+  color: #982f22;
+}
+.boardControls .rejectDecision,
+.boardControls .rejectDecision:hover {
+  background: #982f22;
+}
+.boardControls .decisionBar {
+  border-top: 1px solid #e6ebf1;
+  padding-top: 12px;
+}
+.boardForm,
+.finalDecision,
+.extractFields,
+.reviewOptions {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.boardForm,
+.finalDecision {
+  padding: 15px;
+  border-radius: 14px;
+  background: #f7f9fc;
+}
+.reviewOptions > div,
+.boardForm .reviewLine,
+.boardForm .grant {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.reviewOptions button {
+  background: white;
+  border: 1px solid #dce3eb;
+  padding: 8px 11px;
+  font-size: 13px;
+}
+.reviewOptions button[aria-pressed="true"] {
+  background: #173553;
+  color: white;
+}
+.boardForm label,
+.finalDecision label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.boardForm textarea,
+.boardForm input:not([type="checkbox"]),
+.finalDecision textarea {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d4dce6;
+  border-radius: 10px;
+  margin-top: 5px;
+  background: white;
+  min-width: 0;
+  font:
+    400 14px "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: #111923;
+}
+.boardForm textarea {
+  font-family: monospace;
+}
+.boardForm .grant input {
+  height: 18px;
+  width: 18px;
+  accent-color: #173553;
+}
+.extractRows {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(214px, 100%), 1fr));
+  margin-top: 8px;
+}
+.extractRows label {
+  min-width: 0;
+}
+.boardForm [role="alert"],
+.boardControls .tooLong {
+  color: #9f3122;
+}
+.boardForm .primary {
+  justify-self: start;
+}
+.boardControls .finalDecision p {
+  margin: 6px 0;
+  padding: 0;
+}
+.boardViewer[open] {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #101c2b;
+  color: #fff;
+  overscroll-behavior: contain;
+}
+.boardViewer::backdrop {
+  background: #101c2b;
+}
+.viewerTools {
+  justify-content: center;
+}
+.viewerTools small {
+  color: white;
+}
+.viewerTools button {
+  background: white;
+}
+.desk .boardViewer .viewerTools button {
+  padding: 8px;
+}
+.boardViewer .fullCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  color: #111923;
+  overflow: auto;
+  padding: 12px 16px;
+}
+.fullCard .cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fullCard .cardTitle > div {
+  margin: 0;
+}
+.fullCard .filePicture {
+  flex: 1;
+  min-height: 180px;
+  overflow: auto;
+  place-items: start;
+}
+.fullCard .filePicture iframe {
+  pointer-events: auto;
+}
+.fullCard .fileActions,
+.fullCard .fixEditor {
+  align-self: center;
+  max-width: 540px;
+  width: 100%;
+}
+.fullCard .fileActions button {
+  padding: 12px;
+}
+.fullCard .fixEditor > div {
+  justify-content: center;
+}
+@container driverpage (max-width:1120px) {
+  .fileBoard {
+    gap: 8px;
+  }
+  .fileCard {
+    padding: 8px;
+    gap: 8px;
+  }
+  .fileActions button {
+    font-size: 12px;
+  }
+  .fileActions button svg {
+    display: none;
+  }
+  .cardTitle strong {
+    font-size: 14px;
+  }
+  .boardBody {
+    padding: 14px;
+  }
+}
+@container driverpage (max-width:879px) {
+  .fileBoard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .boardCount {
+    display: none;
+  }
+}
+@container driverpage (max-width:579px) {
+  .fileBoard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .desk .driverHead {
+    gap: 8px;
+    padding: 12px;
+  }
+  .driverLabel {
+    font-size: 16px;
+    flex-basis: 135px;
+  }
+  .boardAvatar {
+    display: none;
+  }
+  .boardBody {
+    padding: 10px;
+  }
+  .cardTitle > div {
+    min-height: 24px;
+  }
+  .fileActions button {
+    flex-basis: 100%;
+  }
+  .fileActions {
+    gap: 5px;
+  }
+  .fileActions button svg {
+    display: block;
+  }
+  .filePicture {
+    height: 130px;
+  }
+  .fileCard .cardTitle strong {
+    font-size: 13px;
+  }
+  .fileBoard .fileCard {
+    padding: 7px;
+  }
+  .boardViewer[open] {
+    padding: 7px;
+  }
+  .boardViewer .viewerTools {
+    gap: 5px;
+  }
+  .boardViewer .fullCard {
+    padding: 9px;
+  }
+  .boardViewer .fileActions button {
+    flex-basis: auto;
+  }
+}
+@container driverpage (max-width:309px) {
+  .fileBoard {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fixEditor,
+  .boardForm,
+  .finalDecision,
+  .attemptList,
+  .filePicture img {
+    animation: reviewIn 0.18s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fileCard {
+    transition: none;
+  }
+}

@@ -51,7 +51,13 @@ function HelpRow({
   );
 }
 
-export function AccountHelp({ leave }: { leave: (retry: boolean) => void }) {
+export function AccountHelp({
+  leave,
+  signedIn = false,
+}: {
+  leave: (retry: boolean) => void;
+  signedIn?: boolean;
+}) {
   const [page, setPage] = useState<HelpPage>("S06");
   const [mailError, setMailError] = useState(false);
   const leaving = useRef(false);
@@ -76,6 +82,7 @@ export function AccountHelp({ leave }: { leave: (retry: boolean) => void }) {
   if (page === "S07")
     return (
       <GoogleRecovery
+        signedIn={signedIn}
         back={() => act("back")}
         login={() => act("login")}
         help={() => act("support")}
@@ -160,8 +167,14 @@ export function AccountHelp({ leave }: { leave: (retry: boolean) => void }) {
         style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}
       >
         <Button
-          label={page === "S06" ? "Try another account" : "Back to sign-in"}
-          onPress={() => act(page === "S06" ? "retry" : "login")}
+          label={
+            signedIn
+              ? "Back to Help"
+              : page === "S06"
+                ? "Try another account"
+                : "Back to sign-in"
+          }
+          onPress={() => act(!signedIn && page === "S06" ? "retry" : "login")}
         />
       </View>
     </SafeAreaView>

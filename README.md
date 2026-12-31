@@ -4,7 +4,7 @@
 
 **Manual extraction** · [Admin → Verification](http://localhost:8093/?section=verification) now has a reusable extraction prompt. Open a pending application to import JSON, check originals and save details. Driver D02 and D03 display approved details read-only. See the [manual extraction guide](docs/SETUP.md#manual-extraction). Use synthetic files in development.
 
-**Driver review** · Open Driver setup → Review (D07) to check and submit saved documents. Open [Admin → Verification](http://localhost:8093/?section=verification) for A07–A11. Submitted files and decisions are private to the review workflow on Sozo-Dev. Use synthetic documents during development. See [review setup](docs/SETUP.md#driver-application-review).
+**Driver review** · Open Driver setup → Review (D07) to check and submit saved documents. Open [Admin → Verification](http://localhost:8093/?section=verification) for A07–A11. The first driver opens automatically. Select a name to switch boards. Inspect up to five submitted files per row, expand any preview, then select **Accept** or **Needs fix** on each card. Send multiple fixes together. **History** shows earlier attempts. Reviewers with Drivers access see draft progress without the private files. Choose **All dates** for older drivers. Submitted files and decisions are private to the review workflow on Sozo-Dev. Use synthetic documents during development. See [review setup](docs/SETUP.md#driver-application-review).
 
 In the Android Driver app, choose **Driver setup → Documents** to open D04–D06. The checklist follows the enabled Admin rules. Use the [native Driver build](docs/SETUP.md#driver-document-uploads) for PDF preview.
 

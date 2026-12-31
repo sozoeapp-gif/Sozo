@@ -31,6 +31,8 @@ import {
   progress,
   slots,
   reviewIssue,
+  fileIssues,
+  fileLocked,
 } from "./documentRules";
 import { DriverDetails } from "./DriverDetails";
 import { documentArt } from "./documentArt";
@@ -77,7 +79,7 @@ async function call(operation: string, payload: object = {}) {
     throw Error(result.message);
   }
   if (result.data?.error === "replace")
-    throw Error("Replace the requested document before resubmitting.");
+    throw Error("Replace every requested file before resubmitting.");
   if (result.data?.error === "incomplete")
     throw Error("Complete the required documents first.");
   if (!result.data || result.data.error)
@@ -124,11 +126,21 @@ export function DriverSetup({
   const lock = useRef(false);
   const mounted = useRef(true);
   const rule = rules?.find((r) => r.id === selected);
-  const { done, total } = progress(rules ?? []);
+  const { done, total } = progress(rules ?? [], info);
   const summary = total ? done + " of " + total : "View";
   const issue = reviewIssue(rules ?? [], info);
   const fix = rules?.find((r) => r.id === info.correction);
-  const locked = !!rule && info.locked?.includes(rule.id);
+  const locked = rule && preview && fileLocked(rule, preview.side, info);
+  const corrections = (rules ?? []).flatMap((r) =>
+    fileIssues(r, info).map((f) => ({ ...f, name: r.name })),
+  );
+  const remaining = corrections.filter((f) => !f.resolved);
+  const feedback = corrections.length
+    ? remaining.length
+      ? remaining.length +
+        (remaining.length === 1 ? " file needs a fix" : " files need a fix")
+      : "Replacements saved. Review and resubmit."
+    : undefined;
   const viewingPdf = preview?.mime === "application/pdf";
   useEffect(() => {
     mounted.current = true;
@@ -303,7 +315,12 @@ export function DriverSetup({
       setInfo(result);
       view();
       const current = result.rules.find((v) => v.id === r.id);
-      if (current && complete(current)) select(undefined);
+      if (
+        current &&
+        complete(current) &&
+        !fileIssues(current, result).some((f) => !f.resolved)
+      )
+        select(undefined);
       notify(
         remove
           ? "File removed."
@@ -364,14 +381,14 @@ export function DriverSetup({
         screen={info.outcome === "correction" ? "D09" : "D01"}
         message={
           info.outcome === "correction"
-            ? [fix?.name, info.reason].filter(Boolean).join(" · ")
+            ? (feedback ?? [fix?.name, info.reason].filter(Boolean).join(" · "))
             : undefined
         }
         error={error || undefined}
         fix={() => {
           show(true);
           setReview(false);
-          select(fix?.id);
+          select(remaining.length === 1 ? remaining[0]?.id : fix?.id);
         }}
         account={account}
         retry={refresh}
@@ -443,7 +460,28 @@ export function DriverSetup({
             <SvgXml xml={documentArt} width={218} height={124} />
           </View>
         )}
-        {!preview && info.reason && (
+        {!preview && feedback && !rule && (
+          <View style={s.panel}>
+            <Text style={s.name}>{feedback}</Text>
+            {corrections.map((f) => (
+              <Pressable
+                disabled={pending}
+                key={f.id + f.side}
+                accessibilityRole="button"
+                onPress={() => select(f.id)}
+                style={{ paddingVertical: 6 }}
+              >
+                <Text style={s.name}>
+                  {f.name} · {sideNames[f.side]}
+                </Text>
+                <Text style={s.note}>
+                  {f.resolved ? "Replacement saved" : f.reason}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {!preview && !feedback && info.reason && (
           <View style={s.panel}>
             <Text style={s.name}>{fix?.name ?? "Review feedback"}</Text>
             <Text style={s.note}>{info.reason}</Text>
@@ -540,19 +578,21 @@ export function DriverSetup({
                     </Text>
                   </View>
                   <Text style={s.note}>
-                    {complete(r)
-                      ? review
-                        ? "Review"
-                        : "Added"
-                      : Object.values(r.files).some((f) => !f.valid)
-                        ? "Replace"
-                        : Object.keys(r.files).length
-                          ? "1 of 2"
-                          : review &&
-                              r.requirement !== "required" &&
-                              r.id !== info.correction
-                            ? "Not added"
-                            : "Add"}
+                    {fileIssues(r, info).some((f) => !f.resolved)
+                      ? "Needs fix"
+                      : complete(r)
+                        ? review
+                          ? "Review"
+                          : "Added"
+                        : Object.values(r.files).some((f) => !f.valid)
+                          ? "Replace"
+                          : Object.keys(r.files).length
+                            ? "1 of 2"
+                            : review &&
+                                r.requirement !== "required" &&
+                                r.id !== info.correction
+                              ? "Not added"
+                              : "Add"}
                   </Text>
                   <Icon name="right" />
                 </Pressable>
@@ -619,6 +659,13 @@ export function DriverSetup({
             <Text style={s.note}>
               Check that all details are clear and readable.
             </Text>
+            {fileIssues(rule, info)
+              .filter((f) => f.side === preview.side && !f.resolved)
+              .map((f) => (
+                <Text key={f.side} style={s.note}>
+                  {f.reason}
+                </Text>
+              ))}
             {!locked && (
               <Button
                 tone="soft"
@@ -658,30 +705,43 @@ export function DriverSetup({
             <Text style={s.note}>
               {formatNames[rule.formats]} · Up to 4 MB per file
             </Text>
-            {slots(rule).map((side) => (
-              <Pressable
-                accessibilityRole="button"
-                key={side}
-                disabled={pending || (!!locked && !rule.files[side])}
-                style={[s.row, { minHeight: 58 }]}
-                onPress={() => check(rule, side)}
-              >
-                <View style={s.circle}>
-                  <Icon name="doc" />
-                </View>
-                <Text style={[s.name, { flex: 1 }]}>{sideNames[side]}</Text>
-                <Text style={s.note}>
-                  {rule.files[side]
-                    ? rule.files[side]?.valid
-                      ? "Preview"
-                      : "Replace"
-                    : locked
-                      ? "Not requested"
-                      : "Choose file"}
-                </Text>
-                <Icon name="right" />
-              </Pressable>
-            ))}
+            {slots(rule).map((side) => {
+              const fixed = fileIssues(rule, info).find((f) => f.side === side);
+              const sideLocked = fileLocked(rule, side, info);
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  key={side}
+                  disabled={pending || (!!sideLocked && !rule.files[side])}
+                  style={[s.row, { minHeight: 58 }]}
+                  onPress={() => check(rule, side)}
+                >
+                  <View style={s.circle}>
+                    <Icon name="doc" />
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={s.name}>{sideNames[side]}</Text>
+                    {fixed ? (
+                      <Text style={s.note}>
+                        {fixed.resolved ? "Replacement saved" : fixed.reason}
+                      </Text>
+                    ) : sideLocked && rule.files[side] ? (
+                      <Text style={s.note}>No changes needed</Text>
+                    ) : null}
+                  </View>
+                  <Text style={s.note}>
+                    {rule.files[side]
+                      ? rule.files[side]?.valid
+                        ? "Preview"
+                        : "Replace"
+                      : sideLocked
+                        ? "Not requested"
+                        : "Choose file"}
+                  </Text>
+                  <Icon name="right" />
+                </Pressable>
+              );
+            })}
           </>
         )}
       </ScrollView>

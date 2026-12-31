@@ -1,0 +1,79 @@
+-- A07. Opt in to a driver roster without changing the contract for older clients.
+-- Only reviewers who can already read Drivers may see unsubmitted profiles.
+create or replace function public.admin_driver_review(operation text,payload jsonb default '{}')
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+ actor uuid:=auth.uid();
+ app sozo_private.driver_submissions;
+ saved sozo_private.document_extractions;
+ res jsonb;
+ d jsonb:=payload->'details';
+ owner_ok boolean:=payload->'owner_checked'='true'::jsonb;
+ plate text;
+begin
+ if public.has_admin_permission('dashboard.view') is not true or public.has_admin_permission('applications.review') is not true
+ then raise insufficient_privilege;end if;
+ if operation='list' and payload->'include_drivers'='true'::jsonb then
+  with latest as (
+   select distinct on (s.uid) s.uid,s.id,s.attempt,s.submitted,s.outcome
+   from sozo_private.driver_submissions s order by s.uid,s.attempt desc
+  ), roster as (
+   select p.firebase_uid as tie,p.display_name as name,l.id,l.attempt,l.submitted,
+     coalesce(l.submitted,p.created_at) as activity,
+     coalesce(l.outcome,case when p.application in ('approved','pending','rejected')
+       then p.application else 'not_submitted' end) as outcome
+   from sozo_private.directory_profiles p left join latest l on l.uid=p.firebase_uid
+   where p.app_name='driver' and (l.id is not null or (select public.has_admin_permission('drivers.view')))
+  ), matches as (
+   select * from roster
+   where (payload->>'filter' is null or outcome=payload->>'filter'
+     or (payload->>'filter'='unverified' and outcome<>'approved'))
+   and (payload->>'start_at' is null or activity>=(payload->>'start_at')::timestamptz)
+   and (payload->>'end_before' is null or activity<(payload->>'end_before')::timestamptz)
+   and strpos(lower(name||' '||coalesce(id::text,'')),lower(trim(coalesce(payload->>'query',''))))>0
+  ), batch as (
+   select * from matches order by activity desc,tie limit 50 offset greatest(0,(payload->>'offset')::integer)
+  )
+  select jsonb_build_object('allowed',sozo_private.effective_access(actor),'as_of',clock_timestamp(),
+    'total',(select count(*) from matches),
+    'rows',coalesce(jsonb_agg(to_jsonb(b)-'tie' order by b.activity desc,b.tie),'[]'::jsonb))
+  into res from batch b;
+  return res;
+ end if;
+ if operation='detail' then
+  res:=sozo_private.admin_driver_review(operation,payload);
+  return jsonb_build_object('history',(select jsonb_agg(item||jsonb_build_object('extraction',(
+    select jsonb_build_object('details',e.details,'revision',e.revision,'mine',e.reviewer=actor,'owner_checked',e.owner_checked)
+    from sozo_private.document_extractions e where e.submission=(item->>'id')::uuid order by revision desc limit 1
+   )) order by n) from jsonb_array_elements(res->'history') with ordinality as h(item,n)));
+ end if;
+ if operation='import' or (operation='decide' and payload->>'outcome'='approved') then
+  select * into app from sozo_private.driver_submissions where id=(payload->>'id')::uuid for update;
+  if not found or app.outcome<>'pending' then raise serialization_failure;end if;
+  select * into saved from sozo_private.document_extractions where submission=app.id order by revision desc limit 1;
+  if payload->'revision' is distinct from to_jsonb(coalesce(saved.revision,0)) then raise serialization_failure;end if;
+  if operation='import' then
+   if payload->'verified' is distinct from 'true'::jsonb then raise invalid_parameter_value; end if;
+   perform sozo_private.validate_extraction(d,app.rules,owner_ok);
+   insert into sozo_private.document_extractions(submission,revision,reviewer,owner_checked,details)
+   values(app.id,coalesce(saved.revision,0)+1,actor,coalesce(owner_ok,false),d)
+   returning * into saved;
+   return jsonb_build_object('ok',true,'extraction',jsonb_build_object('details',d,'revision',saved.revision,'mine',true,'owner_checked',saved.owner_checked));
+  end if;
+  if saved.reviewer is distinct from actor then raise invalid_parameter_value;end if;
+  d:=saved.details;
+  perform sozo_private.validate_extraction(d,app.rules,saved.owner_checked);
+  res:=sozo_private.admin_driver_review(operation,payload||jsonb_build_object('cc',d#>'{vehicle,engine_cc}'));
+  plate:=sozo_private.document_id(d#>>'{vehicle,registration_number}');
+  insert into sozo_private.driver_profiles values(app.uid,app.id,saved.revision,d#>>'{driver,name}',
+   sozo_private.document_id(d#>>'{driver,licence_number}'),(d#>>'{driver,licence_expiry}')::date);
+  insert into sozo_private.vehicles values(plate,app.uid,d#>>'{vehicle,manufacturer}',d#>>'{vehicle,model}',
+   d#>>'{vehicle,vehicle_type}',d#>>'{vehicle,body_type}',(d#>>'{vehicle,engine_cc}')::int,(d#>>'{vehicle,payload_kg}')::int);
+  insert into sozo_private.vehicle_insurance values(plate,d#>>'{insurance,policy_number}',d#>>'{insurance,provider}',(d#>>'{insurance,expiry_date}')::date);
+  if d->'permit'<>'null' then
+   insert into sozo_private.vehicle_permits values(plate,d#>>'{permit,permit_number}',d#>>'{permit,permit_type}',(d#>>'{permit,expiry_date}')::date);
+  end if;
+  return res;
+ end if;
+ return sozo_private.admin_driver_review(operation,payload);
+end $$;

@@ -23,10 +23,12 @@ export function GoogleRecovery({
   back,
   login,
   help,
+  signedIn = false,
 }: {
   back: () => void;
   login: () => void;
   help: () => void;
+  signedIn?: boolean;
 }) {
   const [unavailable, setUnavailable] = useState(false);
   const compact = useWindowDimensions().height <= 670;
@@ -88,7 +90,10 @@ export function GoogleRecovery({
           {googleRecoveryUrl}
         </Text>
       )}
-      <Button label="Back to sign-in" onPress={login} />
+      <Button
+        label={signedIn ? "Back to Help" : "Back to sign-in"}
+        onPress={login}
+      />
       <Pressable
         accessibilityRole="button"
         onPress={help}

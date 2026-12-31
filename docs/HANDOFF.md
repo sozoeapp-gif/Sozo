@@ -1,8 +1,47 @@
 # Step 6 · Identity and access
 
+## Current · Verification board and multiple corrections
+
+00550 is live in Sozo-Dev. Admin A07–A11 shows up to five previews per row. The board replaces the table and review dialog. Choose a driver, check each file and use the actions below the cards. Enter details manually or import JSON in place. No additional migration, new access or mobile changes are required for this layout. Driver D04–D07 and D09 list reasons by side. See [the test steps](SETUP.md#verification-checklist-and-reasons). The log gap between 00470 and 00550 needs reconciliation before a CLI push.
+
+Chrome verified both real historical submissions and the two-page PDF read-only. Isolated Chrome tests covered two reasons in one correction and decision checks. Android used temporary sample responses for D09, D04, D05 and the D07 resubmission block. Removed the fixture and restarted Driver. Transactional database tests covered replacement and resubmission. No new live decision, notification or upload was made. A full live multi-file return trip still needs a pending test driver.
+
+
+### Using the board
+
+Open [Verification](http://localhost:8093/?section=verification). The approved development application is read-only. **History (2)** shows the earlier licence correction and the later approval. Expand **Previous issue** for the old reason. Use a pending synthetic application to see the card actions. The isolated Chrome test includes a five-file layout and narrow widths. See [review controls](SETUP.md#verification-checklist-and-reasons).
+
+## Driver Android and Admin Chrome checks · 31 December 2026
+
+**Current state** · With the owner's approval, the existing Sozo-Dev driver completed two submissions with synthetic data. The first received a licence correction. The second was approved after five file checks and manual JSON validation. A07 showed Approved under Verified and excluded the driver from All unverified. View history retains the earlier correction. Driver reached D11 offline. This is a development test only. Do not treat the sample profile as a verified real identity. Keep the test files in Android Downloads and the ignored local folder `private/driver-test/SozoQA4884662/` including `sample-details.json`.
+
+After approval, S12 showed both the correction and approval notifications. Both remain unread for inspection. Account → Vehicle and documents opened D02 with the sample licence details, then D03 showed the verified mini truck, 750 kg payload, 2999 CC and insurance expiry. The account name and contact details stayed separate from the synthetic licence identity.
+
+Earlier checks before the first submission:
+
+- **D01–D07** · Checked read-only personal and vehicle details, checklist refresh, both review entry points, the file picker, image and PDF saves, page navigation and reopening after restart. Cancelling replacement and removal preserved the image. D04 counts one complete document out of three. D07 blocks submission until the remaining requirements are met.
+- **A07** · After each save, Refresh showed first one and then two of five files. Both licence sides show Saved in draft. RC front, RC back and insurance are missing. The driver appeared under Not submitted and All unverified and was excluded by Verified. Restored All statuses. No decision or notification was sent.
+- **D11** · Continue opens offline Work. Go online showed the approval requirement. My routes, Find jobs, Listings, Jobs and Earnings still show placeholders. The map is an illustration.
+- **S06–S07, S12, S14–S22** · Checked account help and recovery screens, empty inbox and refresh, profile keyboard and cancel, settings, notices, permission status, device refresh, both sign-out cancellation paths and an unsent issue draft. No settings, sessions or profile data were changed. S13 and S23 need populated isolated records.
+- **A07–A11 isolated checks** · The Chrome suite passed approval, correction and rejection with simulated responses. The local folder above includes `A08-manual.png`, `A07-reason-form.png` and `A07-rejection.png` from those sample records. D10 rejection remains isolated because approval is final.
+
+**Shared mobile fixes** · Signed-in S06 account access now stays within Help. Verified the header arrow and Android Back returned to S21 on Driver. S16 now explains required approximate Android location and optional notifications. Restart Driver with a fresh Metro cache if shared changes appear stale. The mobile checks and four targeted test suites passed (58 tests).
+
 ## New developer handoff
 
-Share [First day on Sozo](NEW-DEVELOPER.md) and the pushed branch and commit. Before sending the project, check that the intended revision includes the app files, Driver PDF module, dependency lockfile and migrations through 00520. The database and the GitHub checkout are separate. Provide the public development configuration privately, register each developer's own Android debug fingerprints and issue individual staff logins when needed. No database setup is required on a new laptop.
+Share [First day on Sozo](NEW-DEVELOPER.md) and the pushed branch and commit. Before sending the project, check that the intended revision includes the app files, Driver PDF module, dependency lockfile and migrations through 00540. The database and the GitHub checkout are separate. Provide the public development configuration privately, register each developer's own Android debug fingerprints and issue individual staff logins when needed. No database setup is required on a new laptop.
+
+## A07–A11 · File checklist and rejection reasons · 00540
+
+Applied [00540](../backend/migrations/20261226000540_verification_checklist.sql) to Sozo-Dev. The initial empty draft showed 0 of 5 before the Android upload checks above. Isolated database tests covered partial uploads, file privacy, access and correction history. The Chrome test uses synthetic records for the review and rejection flows.
+
+The Documents column expands in place. Driver names retain submitted IDs and attempt numbers. The review dialog separates file inspection from decisions. Reasons use the existing driver-visible message and history. See [testing instructions](SETUP.md#verification-checklist-and-reasons).
+
+## A07 · Driver visibility · 00530
+
+Applied [00530](../backend/migrations/20261226000530_verification_drivers.sql) on Sozo-Dev. Chrome showed the same real driver under Drivers and Verification after refresh. Before D07 the driver has no application ID or attempt and shows Not submitted and Awaiting submission. Review becomes available when the driver submits. Universal search uses the same listing.
+
+Isolated tests covered directory access, date boundaries, 51 drivers across two pages, resubmission, approval and the absence of review actions before submission. No live decisions or role changes were made.
 
 ## A01, A07–A11 and A33 · Admin filters and controls · 00520
 
@@ -22,7 +61,7 @@ Remaining verification needs disposable hosted identities and synthetic document
 
 Applied 00500 on Sozo-Dev through the SQL editor after isolated SQL checks. Driver setup → Review and Documents → Review application both open D07. No manual driver data entry. Pending locks uploads. A correction reopens the flagged requirement with a reason and requires a new version. A rejected application shows D10 and an approved driver routes to D11. Decisions create a private Driver inbox notice. Check status or reopen after a decision.
 
-Admin → Verification uses the new applications.review permission with dashboard.view. The queue starts at This month and pages 50 latest submissions. Reviewers can inspect submitted versions and earlier attempts. Approval needs individual checks by the deciding reviewer. Corrections and rejection require reasons. Conditional evidence is evaluated against the submitted rules. Permit remains disabled pending policy verification.
+Admin → Verification uses the new applications.review permission with dashboard.view. The queue starts at This month and shows 50 drivers per page, newest activity first. Reviewers can inspect submitted versions and earlier attempts. Approval needs individual checks by the deciding reviewer. Corrections and rejection require reasons. Conditional evidence is evaluated against the submitted rules. Permit remains disabled pending policy verification.
 
 Live Android verified D01 → D07, the three required rows, incomplete guard, licence front/back and return. Chrome verified Today and All dates on the signed-in live queue. Both were empty. No live submissions, decisions, messages or synthetic records were created. Isolated database tests cover submission, correction and resubmission, checks, historical versions, rejection, approval, CC limits, stale requests and permission revocation.
 

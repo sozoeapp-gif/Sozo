@@ -77,7 +77,15 @@ export type DriverRule = Pick<
   id: string;
   files: Partial<Record<DriverSide, DriverFile>>;
 };
+export type FileFix = {
+  id: string;
+  side: DriverSide;
+  version: string | null;
+  reason: string;
+};
 export type DriverDocumentsResponse = {
+  fixes?: FileFix[];
+  frozen?: string[];
   rules?: DriverRule[];
   outcome?: ReviewOutcome | null;
   reason?: string | null;
@@ -97,6 +105,27 @@ export type ReviewRow = {
   name: string;
   outcome: ReviewOutcome;
 };
+export type DocumentProgress = Pick<
+  DriverRule,
+  "name" | "sides" | "requirement" | "min_cc"
+> & {
+  needed: boolean | null;
+  files: Partial<Record<DriverSide, "submitted" | "saved" | "invalid">>;
+};
+export type VerificationRow = {
+  documents?: DocumentProgress[] | null;
+  draft?: DocumentProgress[] | null;
+} & (
+  | (ReviewRow & { activity: string })
+  | {
+      id: null;
+      name: string;
+      attempt: null;
+      submitted: null;
+      activity: string;
+      outcome: ReviewOutcome | "not_submitted";
+    }
+);
 export type ExtractionData = {
   driver: {
     name: string;
@@ -147,15 +176,17 @@ export type Submission = Omit<ReviewRow, "name"> & {
   rules: DriverRule[];
   extraction?: Extraction | null;
   checked: string[];
+  fixes?: FileFix[];
   correction: string | null;
   reason: string | null;
   decided: string | null;
   cc: number | null;
 };
 export type ReviewResponse = {
+  fixes?: FileFix[];
   allowed?: string[];
   as_of?: string;
-  rows?: ReviewRow[];
+  rows?: VerificationRow[];
   total?: number;
   history?: Submission[];
   extraction?: Extraction;

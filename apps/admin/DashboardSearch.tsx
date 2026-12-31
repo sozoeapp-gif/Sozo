@@ -96,17 +96,23 @@ async function suggestions(
     const { data, error } = await supabase
       .rpc("admin_driver_review", {
         operation: "list",
-        payload: { query, start_at, end_before, offset: 0 },
+        payload: {
+          include_drivers: true,
+          query,
+          start_at,
+          end_before,
+          offset: 0,
+        },
       })
       .abortSignal(signal);
     if (error || !data?.allowed?.includes(category.permission)) throw Error();
     const items = (data.rows ?? []).map((r) => ({
       title: r.name,
-      value: r.id,
+      value: r.id ?? r.name,
       detail:
-        r.id.slice(0, 8).toUpperCase() +
-        " · " +
+        (r.id ? r.id.slice(0, 8).toUpperCase() + " · " : "") +
         {
+          not_submitted: "Not submitted",
           approved: "Approved",
           pending: "Under review",
           rejected: "Rejected",
