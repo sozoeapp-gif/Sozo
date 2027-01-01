@@ -169,6 +169,11 @@ test(
         await page
           .getByText(/Allow pop-ups|Google sign-in is unavailable/)
           .waitFor();
+        await page.getByRole("heading", { name: "Sign-in failed" }).waitFor();
+        const retry = page.getByRole("button", { name: "Retry", exact: true });
+        await retry.waitFor();
+        assert.ok(await retry.isEnabled());
+        await back.click();
         await google.waitFor();
         assert.ok(await google.isEnabled());
         await back.click();
