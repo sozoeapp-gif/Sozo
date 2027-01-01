@@ -4,6 +4,7 @@ research*.csv
 !/research.example.csv
 /research/
 /private/
+/apps/admin/public/pdfjs/
 /uploads/
 
 # Local secrets and credentials

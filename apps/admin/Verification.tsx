@@ -253,6 +253,7 @@ function DriverBoard({
   const [editing, setEditing] = useState<number | null>(null);
   const [manual, enterManually] = useState(false);
   const [expanded, toggleHistory] = useState(false);
+  const [copyTarget, setCopyTarget] = useState<HTMLDivElement | null>(null);
   const [busy, setBusy] = useState("");
   const [error, report] = useState("");
 
@@ -399,18 +400,21 @@ function DriverBoard({
               </small>
               {busy && <Busy>{busy}</Busy>}
             </div>
-            {history.length > 1 && (
-              <button
-                className="historyButton"
-                aria-expanded={expanded}
-                disabled={!!busy || blocked}
-                onClick={() => toggleHistory(!expanded)}
-              >
-                <Icon name="time" size={16} color="currentColor" />
-                History ({history.length})
-                <Icon name="down" color="currentColor" size={14} />
-              </button>
-            )}
+            <div className="boardLine">
+              <div ref={setCopyTarget} />
+              {history.length > 1 && (
+                <button
+                  className="historyButton"
+                  aria-expanded={expanded}
+                  disabled={!!busy || blocked}
+                  onClick={() => toggleHistory(!expanded)}
+                >
+                  <Icon name="time" size={16} color="currentColor" />
+                  History ({history.length})
+                  <Icon name="down" color="currentColor" size={14} />
+                </button>
+              )}
+            </div>
           </div>
           {expanded && (
             <div
@@ -453,6 +457,7 @@ function DriverBoard({
           )}
           <FileReview
             key={current.id}
+            copyTarget={copyTarget}
             current={current}
             previous={history[index + 1]}
             files={files}

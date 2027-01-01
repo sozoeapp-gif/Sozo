@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 
 test(
   "Admin feedback in Chrome with isolated responses",
-  { timeout: 120000 },
+  { timeout: 210000 },
   async () => {
     const browser = await chromium.launch({
       channel: "chrome",
@@ -54,7 +54,9 @@ test(
       const rules = [];
       const outcomes = [];
       let fixes = [];
-      await p.setContent("<h1>Synthetic insurance</h1>");
+      await p.setContent(
+        "<h1>Synthetic insurance</h1><h1 style='break-before:page'>Policy details</h1>",
+      );
       const pdfContent = (await p.pdf()).toString("base64");
       await p.setContent(
         `<article style="width:560px;padding:32px;font:20px Arial;color:#173553;background:#f5f7fb"><b>SOZO · SYNTHETIC TEST FILE</b><h2>Licence transcription</h2><hr><p>Name &nbsp; Test Driver</p><p>Reference &nbsp; DEMO-DL-001</p><p>Expires &nbsp; 2099-12-31</p><hr><small>For interface testing only · No real identity data</small></article>`,
@@ -473,8 +475,10 @@ test(
         .getByText("Missing")
         .waitFor();
       await p.locator(".verificationGrid").getByText("From 3000 CC").waitFor();
+      assert.equal(await p.getByText("Copy for AI").count(), 0);
       await btn(/Sample driver/);
       await btn("Extraction prompt");
+      const expectedPrompt = await p.getByLabel("AI prompt").inputValue();
       assert.match(
         await p.getByLabel("AI prompt").inputValue(),
         /licence_number/,
@@ -485,6 +489,52 @@ test(
       const dialog = p.getByRole("region", {
         name: "Documents for Sample driver",
       });
+      // Exercise real canvas, PDF.js and ClipboardItem. Only intercept the last
+      // OS write so the test cannot replace a developer's clipboard contents.
+      await p.evaluate(() => {
+        const clipboard = globalThis.navigator.clipboard;
+        clipboard.write = async ([item]) => {
+          const image = await item.getType("image/png");
+          const bitmap = await globalThis.createImageBitmap(image);
+          globalThis.testCopy = {
+            text: item.types.includes("text/plain")
+              ? await (await item.getType("text/plain")).text()
+              : null,
+            type: image.type,
+            width: bitmap.width,
+            height: bitmap.height,
+          };
+          bitmap.close();
+        };
+        clipboard.writeText = async (text) => {
+          globalThis.testCopy = { text };
+        };
+      });
+      await btn("Copy for AI");
+      const status = dialog.locator(".copyNotice");
+      await status.waitFor({ timeout: 30000 });
+      assert.match(await status.innerText(), /3 pages and JSON prompt copied/);
+      const copied = await p.evaluate(() => globalThis.testCopy);
+      assert.equal(copied.type, "image/png");
+      assert.equal(copied.text, expectedPrompt);
+      assert.ok(copied.width >= 2000 && copied.height >= 2000);
+      await btn("Copy prompt only");
+      await see("JSON prompt copied.");
+      assert.deepEqual(await p.evaluate(() => globalThis.testCopy), {
+        text: expectedPrompt,
+      });
+      await btn("Copy image only");
+      await status
+        .getByText(/Combined image copied/)
+        .waitFor({ timeout: 20000 });
+      assert.equal((await p.evaluate(() => globalThis.testCopy)).text, null);
+      await p.evaluate(() => {
+        globalThis.navigator.clipboard.write = async () => {
+          throw new Error("denied");
+        };
+      });
+      await btn("Copy for AI");
+      await see("Allow clipboard access");
       await btn("History (2)");
 
       const pickReviewOption = (name, label) =>
@@ -494,6 +544,7 @@ test(
           .click();
       await dialog.getByRole("button", { name: /Submission 1/ }).click();
       await see("Replace blurry licence");
+      assert.equal(await status.count(), 0);
       assert.equal(await dialog.getByText("Approve driver").count(), 0);
       await btn("History (2)");
       await dialog.getByRole("button", { name: /Submission 2/ }).click();

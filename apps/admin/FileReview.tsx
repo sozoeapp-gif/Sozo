@@ -8,6 +8,7 @@ import type {
 import { Icon } from "./Icon";
 import { sideNames, sidesOf } from "./VerificationRow";
 import { Busy } from "./Feedback";
+import { CopyForAI } from "./CopyForAI";
 import "./fileReview.css";
 
 export type ReviewFile = {
@@ -43,8 +44,9 @@ const shortcuts = [
   ["Expired", "Please upload a valid copy."],
   ["Wrong file", "Please upload the correct file."],
 ];
-type Source = { url: string; pdf: boolean };
+type Source = { url: string; pdf: boolean; blob: Blob };
 type Props = {
+  copyTarget: HTMLDivElement | null;
   current: Submission;
   previous?: Submission;
   files: ReviewFile[];
@@ -60,6 +62,7 @@ type Props = {
   setEditing: (value: number | null) => void;
 };
 export function FileReview({
+  copyTarget,
   current,
   previous,
   files,
@@ -127,11 +130,12 @@ export function FileReview({
           )
             throw Error();
           const bytes = Uint8Array.from(atob(content), (c) => c.charCodeAt(0));
-          const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+          const blob = new Blob([bytes], { type: mime });
+          const url = URL.createObjectURL(blob);
           urls.push(url);
           setSources((v) => ({
             ...v,
-            [version]: { url, pdf: mime === "application/pdf" },
+            [version]: { url, pdf: mime === "application/pdf", blob },
           }));
         } catch {
           if (!abort.signal.aborted)
@@ -378,6 +382,17 @@ export function FileReview({
   }
   return (
     <>
+      {copyTarget && submitted.length > 0 && (
+        <CopyForAI
+          key={retry}
+          target={copyTarget}
+          busy={busy}
+          files={submitted.map((i) => ({
+            title: files[i].title,
+            source: sources[files[i].version!],
+          }))}
+        />
+      )}
       <div className="fileBoard">{files.map((_, i) => card(i))}</div>
       <dialog
         className="boardViewer"

@@ -151,6 +151,34 @@
 .boardBar .busyLabel {
   font-size: 12px;
 }
+.desk .boardBody .copyAI {
+  background: #173553;
+  color: white;
+  border-color: #173553;
+}
+.desk .boardBody .copyAI:hover:not(:disabled) {
+  background: #264b70;
+}
+.copyNotice {
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #096448;
+  background: #e9f7f0;
+}
+.copyNotice.copyFailed {
+  background: #fff2e4;
+  color: #934806;
+}
+.desk .copyNotice button {
+  font-size: 13px;
+  color: inherit;
+  padding: 5px;
+}
+.desk .copyNotice button:hover {
+  text-decoration: underline;
+}
 .attemptList {
   display: flex;
   gap: 10px;

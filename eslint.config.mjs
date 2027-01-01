@@ -9,6 +9,7 @@ export default defineConfig(
       "**/.expo/**",
       "apps/*/android/**",
       "apps/*/ios/**",
+      "apps/admin/public/pdfjs/**",
       "**/dist/**",
       "**/coverage/**",
       "**/expo-env.d.ts",

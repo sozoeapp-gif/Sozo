@@ -1,0 +1,19 @@
+// Standalone internal builds only. Keep both normal build types unchanged.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('com.android.application') {
+        project.extensions.getByName('androidComponents').finalizeDsl { android ->
+            def localKey = android.signingConfigs.create('sozoTest') {
+                initWith android.signingConfigs.debug
+                storeFile = new File(System.getProperty('user.home'), '.android/debug.keystore')
+            }
+            android.buildTypes.create('preview') {
+                initWith android.buildTypes.release
+                matchingFallbacks = ['release']
+                debuggable = false
+                minifyEnabled = false
+                shrinkResources = false
+                signingConfig = localKey
+            }
+        }
+    }
+}
