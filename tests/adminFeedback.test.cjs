@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 
 test(
   "Admin feedback in Chrome with isolated responses",
-  { timeout: 120000 },
+  { timeout: 210000 },
   async () => {
     const browser = await chromium.launch({
       channel: "chrome",
@@ -53,7 +53,10 @@ test(
       };
       const rules = [];
       const outcomes = [];
-      await p.setContent("<h1>Synthetic insurance</h1>");
+      let fixes = [];
+      await p.setContent(
+        "<h1>Synthetic insurance</h1><h1 style='break-before:page'>Policy details</h1>",
+      );
       const pdfContent = (await p.pdf()).toString("base64");
       await p.setContent(
         `<article style="width:560px;padding:32px;font:20px Arial;color:#173553;background:#f5f7fb"><b>SOZO · SYNTHETIC TEST FILE</b><h2>Licence transcription</h2><hr><p>Name &nbsp; Test Driver</p><p>Reference &nbsp; DEMO-DL-001</p><p>Expires &nbsp; 2099-12-31</p><hr><small>For interface testing only · No real identity data</small></article>`,
@@ -61,9 +64,39 @@ test(
       const imageContent = (await p.locator("article").screenshot()).toString(
         "base64",
       );
+      const previews = {};
+      for (const [id, title, detail, color] of [
+        ["rcFront", "Registration · Front", "TEST 001 · Mini truck", "#1f5071"],
+        ["rcBack", "Registration · Back", "2999 CC · 750 kg", "#574277"],
+        ["policy", "Insurance", "TEST-INS-001 · Test Driver", "#146653"],
+        ["reverse", "Licence · Back", "DEMO-DL-001 · Test Driver", "#593827"],
+      ]) {
+        await p.setContent(
+          '<article style="width:540px;padding:42px;font:24px Arial;color:white;background:' +
+            color +
+            '"><b>SOZO · SAMPLE</b><h2>' +
+            title +
+            "</h2><hr><p>" +
+            detail +
+            "</p><small>For interface testing only</small></article>",
+        );
+        previews[id] = (await p.locator("article").screenshot()).toString(
+          "base64",
+        );
+      }
       const applicant = {
+        activity: now,
         id: "sample-application",
         name: "Sample driver",
+        documents: [
+          {
+            name: "Driving Licence",
+            sides: "single",
+            requirement: "required",
+            needed: true,
+            files: { single: "submitted" },
+          },
+        ],
         attempt: 2,
         submitted: now,
         outcome: "pending",
@@ -74,6 +107,7 @@ test(
         rules: [
           {
             id: "licence",
+            sides: "single",
             name: "Driving Licence",
             requirement: "required",
             min_cc: null,
@@ -81,6 +115,7 @@ test(
           },
           {
             id: "insurance",
+            sides: "single",
             name: "Insurance",
             requirement: "required",
             min_cc: null,
@@ -88,6 +123,7 @@ test(
           },
           {
             id: "permit",
+            sides: "single",
             name: "Permit",
             requirement: "conditional",
             min_cc: 3000,
@@ -128,15 +164,63 @@ test(
               },
             });
           }
-          if (operation === "decide") outcomes.push(payload);
+          if (operation === "flag") {
+            fixes = [
+              ...fixes.filter((f) => f.version !== payload.version),
+              {
+                id: payload.rule,
+                side: payload.side,
+                version: payload.version,
+                reason: payload.reason,
+              },
+            ];
+            return route.fulfill({ json: { ok: true, fixes } });
+          }
+          if (operation === "decide") {
+            outcomes.push(payload);
+            fixes = [];
+          }
           const result = {
-            list: { rows: [applicant], allowed, as_of: now, total: 1 },
+            list: {
+              rows: [
+                applicant,
+                {
+                  id: null,
+                  name: "New driver",
+                  draft: [
+                    {
+                      name: "Driving Licence",
+                      sides: "both",
+                      requirement: "required",
+                      needed: true,
+                      files: { front: "saved" },
+                    },
+                    {
+                      name: "Permit",
+                      sides: "single",
+                      requirement: "conditional",
+                      needed: null,
+                      min_cc: 3000,
+                      files: {},
+                    },
+                  ],
+                  attempt: null,
+                  submitted: null,
+                  activity: now,
+                  outcome: "not_submitted",
+                },
+              ],
+              allowed,
+              as_of: now,
+              total: 2,
+            },
             detail: {
               history: [
                 submission,
                 {
                   ...submission,
                   id: "first",
+                  fixes: [],
                   attempt: 1,
                   outcome: "correction",
                   reason: "Replace blurry licence",
@@ -150,7 +234,7 @@ test(
                 ? { mime: "application/pdf", content: pdfContent }
                 : {
                     mime: "image/png",
-                    content: imageContent,
+                    content: previews[payload.version] ?? imageContent,
                   },
             check: { ok: true },
             decide: { ok: true },
@@ -369,28 +453,141 @@ test(
       await see("Role deleted.");
       await btn("Verification");
       await see("Sample driver");
+      const unsubmitted = p.getByRole("article", {
+        name: "New driver",
+        exact: true,
+      });
+      await unsubmitted.getByText("Not submitted").waitFor();
+      await unsubmitted.getByText("Awaiting submission").waitFor();
+      assert.equal(
+        await unsubmitted.getByRole("button", { name: "Review" }).count(),
+        0,
+      );
+      await unsubmitted.getByRole("button", { name: /New driver/ }).click();
+      await p
+        .locator(".slotLine")
+        .filter({ hasText: "Front" })
+        .getByText("Saved in draft")
+        .waitFor();
+      await p
+        .locator(".slotLine")
+        .filter({ hasText: "Back" })
+        .getByText("Missing")
+        .waitFor();
+      await p.locator(".verificationGrid").getByText("From 3000 CC").waitFor();
+      assert.equal(await p.getByText("Copy for AI").count(), 0);
+      await btn(/Sample driver/);
       await btn("Extraction prompt");
+      const expectedPrompt = await p.getByLabel("AI prompt").inputValue();
       assert.match(
         await p.getByLabel("AI prompt").inputValue(),
         /licence_number/,
       );
       await btn("Close");
-      await btn("Review");
-      await see("Open and mark each file checked");
-      const dialog = p.getByRole("dialog", { name: "Sample driver" });
-      assert.ok(await dialog.getByText("Approve driver").isDisabled());
-      await dialog.getByLabel("Review history").selectOption("1");
+
+      await see("0 of 2 checked");
+      const dialog = p.getByRole("region", {
+        name: "Documents for Sample driver",
+      });
+      // Exercise real canvas, PDF.js and ClipboardItem. Only intercept the last
+      // OS write so the test cannot replace a developer's clipboard contents.
+      await p.evaluate(() => {
+        const clipboard = globalThis.navigator.clipboard;
+        clipboard.write = async ([item]) => {
+          const image = await item.getType("image/png");
+          const bitmap = await globalThis.createImageBitmap(image);
+          globalThis.testCopy = {
+            text: item.types.includes("text/plain")
+              ? await (await item.getType("text/plain")).text()
+              : null,
+            type: image.type,
+            width: bitmap.width,
+            height: bitmap.height,
+          };
+          bitmap.close();
+        };
+        clipboard.writeText = async (text) => {
+          globalThis.testCopy = { text };
+        };
+      });
+      await btn("Copy for AI");
+      const status = dialog.locator(".copyNotice");
+      await status.waitFor({ timeout: 30000 });
+      assert.match(await status.innerText(), /3 pages and JSON prompt copied/);
+      const copied = await p.evaluate(() => globalThis.testCopy);
+      assert.equal(copied.type, "image/png");
+      assert.equal(copied.text, expectedPrompt);
+      assert.ok(copied.width >= 2000 && copied.height >= 2000);
+      await btn("Copy prompt only");
+      await see("JSON prompt copied.");
+      assert.deepEqual(await p.evaluate(() => globalThis.testCopy), {
+        text: expectedPrompt,
+      });
+      await btn("Copy image only");
+      await status
+        .getByText(/Combined image copied/)
+        .waitFor({ timeout: 20000 });
+      assert.equal((await p.evaluate(() => globalThis.testCopy)).text, null);
+      await p.evaluate(() => {
+        globalThis.navigator.clipboard.write = async () => {
+          throw new Error("denied");
+        };
+      });
+      await btn("Copy for AI");
+      await see("Allow clipboard access");
+      await btn("History (2)");
+
+      const pickReviewOption = (name, label) =>
+        dialog
+          .getByRole("group", { name, exact: true })
+          .getByRole("button", { name: label, exact: true })
+          .click();
+      await dialog.getByRole("button", { name: /Submission 1/ }).click();
       await see("Replace blurry licence");
+      assert.equal(await status.count(), 0);
       assert.equal(await dialog.getByText("Approve driver").count(), 0);
-      await dialog.getByLabel("Review history").selectOption("0");
-      await btn(/Driving Licence.*View/);
-      await btn("Mark checked");
+      await btn("History (2)");
+      await dialog.getByRole("button", { name: /Submission 2/ }).click();
+      const size = p.viewportSize();
+      await p.setViewportSize({ width: 390, height: 780 });
+      assert.ok(
+        await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      );
+      await p.setViewportSize(size);
+      await dialog.locator(".fileBoard img").first().waitFor();
+      if (process.env.SOZO_PREVIEW_DIR)
+        await p.screenshot({
+          animations: "disabled",
+          path: require("node:path").join(
+            process.env.SOZO_PREVIEW_DIR,
+            "A07-review.png",
+          ),
+        });
+
+      await btn("Full screen Driving Licence");
+      await btn("Zoom in");
+      await btn("Zoom out");
+      await btn("Next file");
+      await btn("Previous file");
+      await btn("Close preview");
+      const cards = dialog.locator(".fileBoard article");
+      await cards
+        .nth(0)
+        .getByRole("button", { name: "Accept", exact: true })
+        .click();
       await see("1 of 2 checked");
-      await btn(/Insurance.*View/);
-      await dialog.locator("iframe").waitFor();
-      await btn("Mark checked");
+      await cards
+        .nth(1)
+        .getByRole("button", { name: "Accept", exact: true })
+        .click();
       await see("2 of 2 checked");
       assert.ok(await dialog.getByText("Approve driver").isDisabled());
+      await btn("Enter details");
+      await dialog
+        .getByLabel("Name as per licence", { exact: false })
+        .first()
+        .waitFor();
+      await btn("Cancel");
       await btn("Import JSON");
       await btn("View prompt");
       assert.match(
@@ -432,15 +629,16 @@ test(
       await btn("Validate JSON");
       await see("Validation passed");
       if (process.env.SOZO_PREVIEW_DIR) {
-        await dialog.locator("img").waitFor();
+        await dialog.locator(".fileBoard img").first().waitFor();
         await p.screenshot({
+          animations: "disabled",
           path: require("node:path").join(
             process.env.SOZO_PREVIEW_DIR,
             "A08-manual.png",
           ),
         });
       }
-      await dialog.getByLabel("Submitted document").selectOption("1");
+
       await dialog.locator("iframe").waitFor();
       await dialog.getByLabel("Engine capacity from RC").fill("3000");
       await see("Request Permit for this engine capacity.");
@@ -454,37 +652,162 @@ test(
       assert.ok(await dialog.getByText("Save verified details").isDisabled());
       await dialog.getByLabel(/I compared/).check();
       await btn("Save verified details");
-      await see("Test Driver · TEST 001 · 2999 CC");
+      await see("TEST 001");
+      await see("2999 CC");
       await btn("Approve driver");
-      await btn("Review decision");
       assert.equal(outcomes.length, 0);
       await btn("Confirm decision");
-      await dialog.waitFor({ state: "hidden" });
+
       await see("Sample driver · Approved");
-      await btn("Review");
+      await cards.nth(0).getByRole("button", { name: "Needs fix" }).click();
+      assert.ok(await dialog.getByText("Save fix").isDisabled());
+      await btn("Blurry");
+      if (process.env.SOZO_PREVIEW_DIR)
+        await p.screenshot({
+          animations: "disabled",
+          path: require("node:path").join(
+            process.env.SOZO_PREVIEW_DIR,
+            "A08-fix.png",
+          ),
+        });
+      await btn("Save fix");
+      await see("1 of 2 checked");
+      await dialog.locator("iframe").waitFor();
+      await cards.nth(1).getByRole("button", { name: "Needs fix" }).click();
+      await dialog.getByLabel("Reason for driver").fill("New policy needed");
+      await btn("Save fix");
+      await see("New policy needed");
       await btn("Request correction");
-      await dialog.getByLabel("Document to correct").selectOption("licence");
+      await see("Please send a sharper photo.");
+      await btn("Confirm decision");
+
+      await see("Sample driver · Correction requested");
+      await btn("Reject application");
+      assert.ok(await dialog.getByText("Review decision").isDisabled());
+      await pickReviewOption("Rejection reason", "Expired");
+      await see("The document has expired.");
+      await pickReviewOption("Affected document or image", "Driving Licence");
+      await dialog.getByLabel("Message to driver").fill("x".repeat(180));
       assert.ok(await dialog.getByText("Review decision").isDisabled());
       await dialog
         .getByLabel("Message to driver")
-        .fill("Upload a clearer licence");
+        .fill("Please check the date.");
+      if (process.env.SOZO_PREVIEW_DIR) {
+        await p.screenshot({
+          animations: "disabled",
+          path: require("node:path").join(
+            process.env.SOZO_PREVIEW_DIR,
+            "A07-reason-form.png",
+          ),
+        });
+      }
+      await btn("Review decision");
+      await dialog
+        .getByText(
+          "Driving Licence — The document has expired. Please check the date.",
+        )
+        .waitFor();
+      if (process.env.SOZO_PREVIEW_DIR) {
+        await p.screenshot({
+          animations: "disabled",
+          path: require("node:path").join(
+            process.env.SOZO_PREVIEW_DIR,
+            "A07-rejection.png",
+          ),
+        });
+      }
+      await btn("Edit decision");
+      await dialog
+        .getByLabel("Message to driver")
+        .fill("Check the expiry date.");
+      assert.equal(await dialog.getByText("Confirm decision").count(), 0);
       await btn("Review decision");
       await btn("Confirm decision");
-      await dialog.waitFor({ state: "hidden" });
-      await see("Sample driver · Correction requested");
-      await btn("Review");
-      await btn("Reject application");
-      await dialog.getByLabel("Message to driver").fill("Document invalid");
-      await btn("Review decision");
-      await btn("Confirm decision");
-      await dialog.waitFor({ state: "hidden" });
+
       await see("Sample driver · Rejected");
       assert.deepEqual(
         outcomes.map((v) => v.outcome),
         ["approved", "correction", "rejected"],
       );
       assert.equal(outcomes[0].revision, 1);
-      assert.equal(outcomes[1].correction, "licence");
+      assert.deepEqual(
+        outcomes[1].fixes.map((f) => f.id),
+        ["licence", "insurance"],
+      );
+      assert.equal(
+        outcomes[2].reason,
+        "Driving Licence — The document has expired. Check the expiry date.",
+      );
+      await dialog.getByText("Approve driver").waitFor();
+      submission.rules = [
+        {
+          ...submission.rules[0],
+          sides: "both",
+          files: { front: { version: "v2" }, back: { version: "reverse" } },
+        },
+        {
+          ...submission.rules[0],
+          id: "rc",
+          name: "Registration Certificate (RC)",
+          sides: "both",
+          files: { front: { version: "rcFront" }, back: { version: "rcBack" } },
+        },
+        { ...submission.rules[1], files: { single: { version: "policy" } } },
+      ];
+      submission.checked = ["v2", "rcFront"];
+      submission.fixes = [
+        {
+          id: "insurance",
+          side: "single",
+          version: "policy",
+          reason: "Replace the expired policy.",
+        },
+      ];
+      applicant.documents = submission.rules.map((rule) => ({
+        ...rule,
+        needed: true,
+        files: Object.fromEntries(
+          Object.keys(rule.files).map((side) => [side, "submitted"]),
+        ),
+      }));
+      await p.setViewportSize({ width: 1540, height: 940 });
+      await p.getByLabel("Search applications").fill("Sample driver");
+      await see("3 of 5 checked");
+      await see("5 of 5 submitted");
+      if (
+        await p
+          .getByRole("button", { name: "Dismiss", exact: true })
+          .isVisible()
+      )
+        await btn("Dismiss");
+      await dialog.locator(".fileBoard img").nth(4).waitFor();
+      await dialog
+        .locator(".fileBoard img")
+        .evaluateAll((list) => Promise.all(list.map((el) => el.decode())));
+      assert.equal(await cards.count(), 5);
+      assert.equal(await dialog.locator(".fileCard.green").count(), 2);
+      assert.equal(await dialog.locator(".fileCard.orange").count(), 1);
+      await p.evaluate(() => globalThis.scrollTo(0, 0));
+      await p.mouse.move(0, 0);
+      if (process.env.SOZO_PREVIEW_DIR)
+        await p.screenshot({
+          animations: "disabled",
+          path: require("node:path").join(
+            process.env.SOZO_PREVIEW_DIR,
+            "A07-board.png",
+          ),
+        });
+      for (const width of [1540, 1280, 990, 390]) {
+        await p.setViewportSize({ width, height: 800 });
+        const coords = await cards.evaluateAll((list) =>
+          list.map((el) => el.getBoundingClientRect().y),
+        );
+        if (width >= 1280) assert.equal(new Set(coords).size, 1);
+        assert.ok(
+          await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        );
+      }
+      await p.setViewportSize(size);
       await btn("Documents");
       await see("Loading documents…");
       await see("No documents match these filters.");
@@ -555,7 +878,7 @@ test(
         .locator(".searchHit")
         .filter({ hasText: "Sample driver" })
         .click();
-      await p.getByRole("button", { name: "Submitted All dates" }).waitFor();
+      await p.getByRole("button", { name: "Activity All dates" }).waitFor();
       assert.equal(
         await p.getByLabel("Search applications").inputValue(),
         applicant.id,

@@ -1,5 +1,20 @@
 # Sozo-Dev · Identity and access
 
+## 00550 · Per-file corrections
+
+[00550](migrations/20261226000550_review_files.sql) is applied on Sozo-Dev. The public review endpoint keeps its permission and extraction checks. The private table stores reasons by submission, reviewer, rule and side. Opening a submitted version precedes check or flag. Clear removes a mark. The final correction compares the complete saved list, validates all submitted decisions, and creates one inbox notice. Driver list returns fixes and frozen rule IDs. Unchanged rules lock all unrequested sides. New versions are required on each requested side. Older single corrections retain their existing behaviour.
+
+The hosted migration log ended at 00470 before 00550. Verified the file checks, extraction table and 00540 checklist in the live database. Do not reapply the intervening scripts. Audit each version before repairing history. New projects apply migrations in order.
+
+
+## 00540 · Verification checklist
+
+[00540](migrations/20261226000540_verification_checklist.sql) is live on Sozo-Dev. A07 adds `include_documents: true` to the existing driver listing. Submitted metadata comes from the latest frozen attempt. Current enabled rules and side availability appear for unsubmitted or correction rows only when the reviewer also holds `drivers.view`. The list returns no draft bytes, versions, MIME types or paths. Universal search omits the checklist. Reasons remain in the existing decision message, subject to the 180-character limit. No new roles or uploads are needed.
+
+## 00530 · A07 driver listing
+
+[00530](migrations/20261226000530_verification_drivers.sql) is live on Sozo-Dev. Verification and universal search request `admin_driver_review` with operation `list` and `include_drivers: true`. Existing dashboard and review gates apply. Only viewers with `drivers.view` can see drivers without a submission. The server joins the Driver directory to the latest attempt and omits internal profile IDs and draft files. Search, status and date conditions apply before counting and paging. Activity uses submission time or profile creation for profiles without a submission. Older clients still receive submitted applications only. No grants or records change.
+
 ## 00510 · Manual extraction
 
 Applied after 00500 through the Sozo-Dev SQL editor. The private schema adds document_extractions, driver_profiles, vehicles, vehicle_insurance and vehicle_permits. Direct access is revoked. The existing review function is private behind the updated public admin_driver_review function. The same dashboard.view and applications.review permissions apply.

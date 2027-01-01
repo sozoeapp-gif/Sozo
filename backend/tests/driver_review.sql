@@ -20,12 +20,51 @@ begin
  set local role anon;
  perform set_config('request.jwt.claims',jwt::text,true);
  perform public.mobile_access('driver','Review Test');
+ set local role authenticated;
+ perform set_config('request.jwt.claims',admin_claims,true);
+ a:=public.admin_driver_review('list','{"include_drivers":true,"query":"review test","filter":"unverified"}');
+ if a->>'total' is distinct from '1' or a#>>'{rows,0,outcome}' is distinct from 'not_submitted'
+ or a#>>'{rows,0,id}' is not null or a#>>'{rows,0,submitted}' is not null or a#>>'{rows,0,activity}' is null
+ or a::text like '%driver-review-test%' then raise exception 'Unsubmitted driver';end if;
+ reset role;
+ insert into sozo_private.profiles(firebase_uid,display_name,created_at)
+ select 'queue-'||n,'Roster test',now()-n*interval '1 day' from generate_series(1,52) n;
+ insert into sozo_private.driver_applications(firebase_uid,status)
+ select 'queue-'||n,'draft' from generate_series(1,51) n;
+ set local role authenticated;
+ a:=public.admin_driver_review('list','{"include_drivers":true,"query":"Roster test","filter":"not_submitted","offset":50}');
+ if a->>'total' is distinct from '51' or jsonb_array_length(a->'rows')<>1
+ or (a#>>'{rows,0,activity}')::timestamptz is distinct from now()-interval '51 days'
+ then raise exception 'Roster paging';end if;
+ a:=public.admin_driver_review('list',jsonb_build_object('include_drivers',true,'query','Roster test',
+   'start_at',now()-interval '2 days','end_before',now()-interval '1 day'));
+ if a->>'total' is distinct from '1' then raise exception 'Roster date range';end if;
+ reset role;
+ delete from sozo_private.admin_role_permissions where permission_key='drivers.view' and role_key='admin';
+ set local role authenticated;
+ a:=public.admin_driver_review('list','{"include_drivers":true,"query":"review test"}');
+ if a->>'total' is distinct from '0' then raise exception 'Unsubmitted profile exposed';end if;
+ reset role;
+ insert into sozo_private.admin_role_permissions values('admin','drivers.view');
+ set local role anon;
+ perform set_config('request.jwt.claims',jwt::text,true);
  a:=public.driver_documents();
  if public.driver_documents('submit',a)->>'error' is distinct from 'incomplete' then raise exception 'Missing files';end if;
  for r in select value from jsonb_array_elements(a->'rules') where value->>'requirement'='required' loop
   foreach slot in array (case when r->>'sides'='both' then array['front','back'] else array['single'] end) loop
    p:=jsonb_build_object('id',r->>'id','revision',r->'revision','side',slot,'mime','image/jpeg','content','/9j/2Q==');
    perform public.driver_documents('save',p);
+   if r->>'name'='Driving Licence' and slot='front' then
+    set local role authenticated;
+    perform set_config('request.jwt.claims',admin_claims,true);
+    history:=public.admin_driver_review('list','{"include_drivers":true,"include_documents":true,"query":"review test"}');
+    if history#>'{rows,0,draft,0,files}' is distinct from '{"front":"saved"}'::jsonb
+     or history#>>'{rows,0,draft,0,sides}' is distinct from 'both'
+     or history#>>'{rows,0,documents}' is not null or history::text ~ 'content|version|mime|driver-review-test'
+    then raise exception 'Partial draft checklist';end if;
+    set local role anon;
+    perform set_config('request.jwt.claims',jwt::text,true);
+   end if;
   end loop;
  end loop;
  if public.driver_documents('submit',a)->>'error' is distinct from 'changed' then raise exception 'Stale list';end if;
@@ -36,7 +75,9 @@ begin
   begin perform public.driver_documents('save',p);raise exception 'Frozen';exception when insufficient_privilege then null;end;
   set local role authenticated;
   perform set_config('request.jwt.claims',admin_claims,true);
-  a:=public.admin_driver_review('list','{"query":"review test","filter":"pending"}');
+  a:=public.admin_driver_review('list','{"include_drivers":true,"include_documents":true,"query":"review test","filter":"pending"}');
+  if a#>'{rows,0,documents,0,files}' is distinct from '{"front":"submitted","back":"submitted"}'::jsonb
+   or a#>>'{rows,0,draft}' is not null or a::text ~ 'content|version|mime' then raise exception 'Submitted checklist';end if;
   if a->>'total'<>'1' or a::text like '%content%' or a::text like '%driver-review-test%' then raise exception 'List';end if;
   app:=jsonb_build_object('id',a#>>'{rows,0,id}');
   history:=public.admin_driver_review('detail',app)->'history';
@@ -75,8 +116,48 @@ begin
   begin perform public.admin_driver_review('decide',app||'{"outcome":"approved","cc":1000}');raise exception 'Checks shared across reviewers';exception when invalid_parameter_value then null;end;
   perform set_config('request.jwt.claims',admin_claims,true);
   if i=1 then
+   -- Keep legacy single-rule coverage below. Roll back this additional two-side journey.
+   begin
+    f:=history#>'{0,rules,0}';
+    invalid:=app||jsonb_build_object('rule',f->'id','side','front','version',f#>'{files,front,version}');
+    begin perform public.admin_driver_review('flag',invalid||'{"reason":" "}');raise exception 'Empty fix';exception when invalid_parameter_value then null; end;
+    begin perform public.admin_driver_review('flag',invalid||'{"side":"back","reason":"Bad side"}');raise exception 'Wrong side';exception when invalid_parameter_value then null; end;
+    perform public.admin_driver_review('flag',invalid||'{"reason":"Clear front"}');
+    perform public.admin_driver_review('check',invalid);
+    perform public.admin_driver_review('clear',invalid);
+    perform public.admin_driver_review('flag',invalid||'{"reason":"Clear front"}');
+    r:=history#>'{0,rules,2}';
+    a:=public.admin_driver_review('flag',app||jsonb_build_object('rule',r->'id','side','single','version',r#>'{files,single,version}','reason','Insurance expired'));
+    if jsonb_array_length(a->'fixes')<>2 then raise exception 'Two fixes';end if;
+    begin perform public.admin_driver_review('decide',app||'{"outcome":"approved"}');raise exception 'Flagged approval';exception when invalid_parameter_value then null;end;
+    begin perform public.admin_driver_review('decide',app||'{"outcome":"correction","fixes":[]}');raise exception 'Lost edits';exception when serialization_failure then null;end;
+    perform public.admin_driver_review('decide',app||jsonb_build_object('outcome','correction','fixes',a->'fixes'));
+    if public.admin_driver_review('detail',app)#>'{history,0,fixes}' is distinct from a->'fixes' then raise exception 'Missing history';end if;
+    set local role anon;
+    perform set_config('request.jwt.claims',jwt::text,true);
+    a:=public.driver_documents();
+    if jsonb_array_length(a->'fixes') is distinct from 2 then raise exception 'Driver fixes';end if;
+    begin perform public.driver_documents('remove',jsonb_build_object('id',f->'id','side','back','revision',f->'revision','version',f#>'{files,back,version}'));raise exception 'Back unlocked';exception when insufficient_privilege then null;end;
+    perform public.driver_documents('save',p||jsonb_build_object('id',f->'id','side','front','revision',f->'revision','version',f#>'{files,front,version}'));
+    if public.driver_documents('submit',public.driver_documents())->>'error' is distinct from 'replace' then raise exception 'Partial resubmission';end if;
+    perform public.driver_documents('save',p||jsonb_build_object('version',r#>'{files,single,version}'));
+    if public.driver_documents('submit',public.driver_documents())->>'outcome' is distinct from 'pending' then raise exception 'Resubmission';end if;
+    raise sqlstate 'Z0002';
+   exception when sqlstate 'Z0002' then null; end;
    old:=file_ref;
    perform public.admin_driver_review('decide',app||jsonb_build_object('outcome','correction','correction',p->'id','reason','New insurance'));
+   history:=public.admin_driver_review('list','{"include_drivers":true,"include_documents":true,"query":"review test"}');
+   if history#>>'{rows,0,documents,2,files,single}' is distinct from 'submitted'
+    or history#>>'{rows,0,draft,2,files,single}' is distinct from 'saved' then raise exception 'Correction snapshot'; end if;
+   reset role;
+   delete from sozo_private.admin_role_permissions where permission_key='drivers.view' and role_key='admin';
+   set local role authenticated;
+   history:=public.admin_driver_review('list','{"include_drivers":true,"include_documents":true,"query":"review test"}');
+   if history#>>'{rows,0,draft}' is not null or history#>>'{rows,0,documents,2,files,single}' is distinct from 'submitted'
+   then raise exception 'Reviewer-only access';end if;
+   reset role;
+   insert into sozo_private.admin_role_permissions values('admin','drivers.view');
+   set local role authenticated;
    begin perform public.admin_driver_review('decide',app||'{"outcome":"rejected","reason":"Old"}');raise exception 'Stale decision';exception when serialization_failure then null;end;
    set local role anon;
    perform set_config('request.jwt.claims',jwt::text,true);
@@ -98,6 +179,11 @@ begin
    perform public.admin_driver_review('decide',app||'{"outcome":"approved","cc":2999}');
   end if;
  end loop;
+ a:=public.admin_driver_review('list','{"include_drivers":true,"query":"review test","filter":"approved"}');
+ if a->>'total' is distinct from '1' or a#>>'{rows,0,attempt}' is distinct from '2'
+ then raise exception 'Latest approved driver';end if;
+ a:=public.admin_driver_review('list','{"include_drivers":true,"query":"review test","filter":"unverified"}');
+ if a->>'total' is distinct from '0' then raise exception 'Old attempt visible';end if;
  reset role;
  delete from sozo_private.admin_role_permissions where permission_key='applications.review';
  set local role authenticated;

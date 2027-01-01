@@ -1,10 +1,12 @@
 # Sozo
 
+**Android test APKs** · [Build Customer and Driver for private testing](docs/SETUP.md#standalone-android-previews). Testers can install each APK directly. Both use Sozo-Dev and need internet access for sign-in and data.
+
 **New developer? Start with [First day on Sozo](docs/NEW-DEVELOPER.md).** It covers Windows installation, GitHub access, local file locations, the Admin dashboard, Android builds and verification. Confirm the branch and commit with the team before installing.
 
-**Manual extraction** · [Admin → Verification](http://localhost:8093/?section=verification) now has a reusable extraction prompt. Open a pending application to import JSON, check originals and save details. Driver D02 and D03 display approved details read-only. See the [manual extraction guide](docs/SETUP.md#manual-extraction). Use synthetic files in development.
+**Manual extraction** · In [Admin → Verification](http://localhost:8093/?section=verification), choose **Copy for AI** to put the open submission’s labelled images, PDF pages and JSON prompt on the clipboard. Nothing is sent automatically. Use synthetic files in development. Choose **Import JSON** on a pending application, check the originals and save details. Driver D02 and D03 display approved details read-only. See the [manual extraction guide](docs/SETUP.md#manual-extraction).
 
-**Driver review** · Open Driver setup → Review (D07) to check and submit saved documents. Open [Admin → Verification](http://localhost:8093/?section=verification) for A07–A11. Submitted files and decisions are private to the review workflow on Sozo-Dev. Use synthetic documents during development. See [review setup](docs/SETUP.md#driver-application-review).
+**Driver review** · Open Driver setup → Review (D07) to check and submit saved documents. Open [Admin → Verification](http://localhost:8093/?section=verification) for A07–A11. The first driver opens automatically. Select a name to switch boards. Inspect up to five submitted files per row, expand any preview, then select **Accept** or **Needs fix** on each card. Send multiple fixes together. **History** shows earlier attempts. Reviewers with Drivers access see draft progress without the private files. Choose **All dates** for older drivers. Submitted files and decisions are private to the review workflow on Sozo-Dev. Use synthetic documents during development. See [review setup](docs/SETUP.md#driver-application-review).
 
 In the Android Driver app, choose **Driver setup → Documents** to open D04–D06. The checklist follows the enabled Admin rules. Use the [native Driver build](docs/SETUP.md#driver-document-uploads) for PDF preview.
 

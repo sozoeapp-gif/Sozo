@@ -23,7 +23,7 @@ const labels = {
     "Documents submitted. New work stays locked until approval.",
   ],
   D09: [
-    "One file needs a fix",
+    "Review your documents",
     "Review your application before submitting again.",
   ],
   D10: ["Application rejected", "Check your inbox for the review decision."],
@@ -110,7 +110,7 @@ export function AccountStatus({
       </ScrollView>
       <View style={{ padding: 20 }}>
         {screen === "D09" ? (
-          <Button label="Review document" onPress={fix ?? retry} />
+          <Button label="View documents" onPress={fix ?? retry} />
         ) : screen === "D01" ? (
           <Button label="Continue" onPress={continueSetup ?? account} />
         ) : (

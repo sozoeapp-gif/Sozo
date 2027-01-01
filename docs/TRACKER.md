@@ -1,5 +1,19 @@
 # Sozo development checklist
 
+- [x] A07–A11 and D04–D09 · Per-file checks, side-specific corrections and replacement locks deployed via 00550.
+- [ ] Verify a live two-file correction with a separate pending driver. Reconcile migration history before CLI deployment.
+
+
+- [x] A07–A11 · Inline verification board with five desktop previews, full-screen controls, file decisions and history. Manual entry and JSON import share one set of fields. Checked the existing approved record read-only in Chrome. Test pending decisions with isolated records.
+- [x] D04–D07 and A07 · Android licence draft survived restart. Chrome showed both saved sides and the three missing files. Submission stayed blocked.
+- [x] S06/S21 · Signed-in account help returns to Help. Header and Android Back passed on Driver.
+- [x] S16 · Verified required approximate Android location and optional notifications in the privacy notice.
+- [ ] D11 and later · Work blocks unapproved drivers. Connect live availability, map, My routes, Find jobs, Listings, Jobs and Earnings.
+
+- [x] A07–A11 · Expandable document progress, draft privacy, file-specific rejection reasons and confirmation. Live checklist and isolated decisions checked.
+
+- [x] A07 · Verification and universal search include drivers awaiting D07 for authorized reviewers. Verified one real profile and isolated review actions with 00530.
+
 - [x] A01, A07–A11 and A33 · Labelled switches, permission search, Documents and Verification suggestions. Date filters default to This month with newest records first. Sozo-Dev 00520 orders role changes before paging.
 
 - [x] Admin → Documents · Migration 00480, permission, create/edit, requirement and upload configuration, display order, enable/disable, search, date/status filters and paging.
@@ -75,7 +89,7 @@ Use [roadmap section 3.1](ROADMAP.md) for development order. Start with S01 afte
 
 ## P03 · Driver approval
 
-- [ ] [D01 · Driver registration](../gallery/index.html#role=driver&id=D01&focus=1) · Continue opens offline Work. Document onboarding remains pending.
+- [x] [D01 · Driver registration](../gallery/index.html#role=driver&id=D01&focus=1) · Setup, submission, D08, D09 licence replacement, resubmission and approval to offline D11 passed on the current Sozo-Dev driver with synthetic data.
 - [x] [D02 · Driver details](../gallery/index.html#role=driver&id=D02&focus=1)
 - [x] [D03 · Vehicle details](../gallery/index.html#role=driver&id=D03&focus=1)
 - [x] [D04 · Document checklist](../gallery/index.html#role=driver&id=D04&focus=1) · Enabled rules, refresh, order and required progress.

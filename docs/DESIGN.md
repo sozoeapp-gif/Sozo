@@ -2,7 +2,7 @@
 
 D02 and D03 retain the gallery headers, rounded fields and Continue button. Personal details use the current account photo, email and contact number. Licence and vehicle values remain pending until approval. There are no editable driver fields, confirmation checkbox or vehicle dimensions. After approval the additional verified rows are visible.
 
-Admin Verification uses the dashboard’s existing dialog, inputs and colours. A07 exposes a blank extraction prompt. A08 shows one submitted file beside editable transcription fields. On narrow screens the document sits above the fields. A10 remains separate so saving data never approves the application.
+Admin Verification (A07–A11) keeps one driver open on the page. Show the name, submission number, time, file count and application status above the documents. Keep related sides together in a stable grid of five cards per desktop row, reducing to three, two and one on narrow layouts. Use labelled green borders for accepted files and orange for corrections. Show the reason under the affected preview. Earlier issues expand in place. Clicking an image or PDF opens a full-screen viewer with navigation. Keep history, transcription and decisions on the board. Use one shared form for manual entry or validated JSON. Saving details never approves an application.
 
 Driver D04 and D05 reuse the gallery’s folder illustration in `apps/driver/documentArt.ts`, plus the shared header, rounded icon rows, progress, buttons, loading skeleton and feedback motion. A two-sided requirement counts once after both files are valid. D06 displays the actual preview and page controls for multipage PDFs. The D04 footer opens D07. The back arrow returns to setup. D07 keeps the gallery artwork, progress and rounded rows. It links to the actual uploaded files and explains the first missing item above the disabled submission button. Drivers enter no extracted fields.
 
@@ -104,6 +104,10 @@ A33 uses a role list and detail panel. Show the selected role, membership count 
 ### Date controls
 
 Show the filtered date field and current preset beside search. Start on This month and order by the filtered date, newest first, before pagination. Offer Today, Yesterday, Last 7 days, Last 30 days, This month, All dates and inclusive custom dates. Always show the page position and 50-record limit. Empty periods offer Show all dates. Search and date changes return to page one.
+
+### A07–A11 · Verification
+
+Keep the driver, file count, activity, status and action in one row. Expand the count for a labelled checklist. Distinguish saved drafts, submitted sides, optional files and missing requirements in text. Group files and the decision side by side on desktop and stack them on narrow screens. Display the exact driver message before recording a rejection.
 
 ### A33 · Account status
 

@@ -1,12 +1,13 @@
 import { mobileCenter } from "@sozo/api/mobileCenter";
 import { Center, useInbox } from "@sozo/ui/Center";
+import { AccountHelp } from "@sozo/ui/AccountHelp";
 import { pickSupportPhoto } from "./profilePhoto";
 import { InboxContext, TabShell } from "@sozo/ui/base";
 import { pickProfilePhoto } from "./profilePhoto";
 import { notificationPreferences } from "@sozo/api/preferences";
 import { MobileAccount, AccountSettings } from "@sozo/ui/MobileAccount";
 import React, { useEffect, useState, useRef } from "react";
-import { BackHandler } from "react-native";
+import { BackHandler, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { SignInScreen } from "@sozo/ui/welcome";
@@ -62,7 +63,9 @@ function AccountFlow({
 }: Props & { session: Session }) {
   const router = useRouter();
   const call = React.useMemo(() => mobileCenter(role, client), [role, client]);
-  const [center, showCenter] = useState<"Notifications" | "Help" | null>(null);
+  const [center, showCenter] = useState<
+    "Notifications" | "Help" | "Account access" | null
+  >(null);
   const inbox = useInbox(call, !!session.devices?.length && !center);
   const [panel, setPanel] = useState<
     "settings" | "identity" | "security" | "logout" | "securityLogout" | null
@@ -129,6 +132,7 @@ function AccountFlow({
     else router.replace("/");
   };
   useEffect(() => {
+    if (Platform.OS === "web") return;
     if (ready && access.screen) {
       const sub = BackHandler.addEventListener("hardwareBackPress", () => {
         if (!access.busy) BackHandler.exitApp();
@@ -136,7 +140,7 @@ function AccountFlow({
       });
       return () => sub.remove();
     }
-    if (session.failure || session.pending || session.entry) return;
+    if (center || session.failure || session.pending || session.entry) return;
     if (
       !middle &&
       !panel &&
@@ -234,6 +238,13 @@ function AccountFlow({
         (session.devices?.length ||
           (session.refreshing && session.wasVerified))))
   ) {
+    if (center === "Account access")
+      return (
+        <>
+          <StatusBar style="dark" />
+          <AccountHelp signedIn leave={() => showCenter("Help")} />
+        </>
+      );
     return (
       <>
         <StatusBar style="dark" />
@@ -300,10 +311,7 @@ function AccountFlow({
             unread={inbox.set}
             pick={pickSupportPhoto}
             close={() => showCenter(null)}
-            help={() => {
-              showCenter(null);
-              help();
-            }}
+            help={() => showCenter("Account access")}
           />
         )}
       </>

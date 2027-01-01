@@ -1,10 +1,6 @@
-import { useRef, useEffect, useState } from "react";
-import type {
-  Submission,
-  ExtractionData,
-  ReviewResponse,
-} from "@sozo/types/database";
-import { Busy } from "./Feedback";
+import { useRef, useState } from "react";
+import type { Submission, ExtractionData } from "@sozo/types/database";
+
 import {
   extractionPrompt,
   fields,
@@ -54,8 +50,8 @@ export function PromptGuide() {
             rows={14}
           />
           <small>
-            Open a pending application and choose Import JSON. Compare every
-            field with the original files before saving.
+            Choose Import JSON under a pending application. Compare every field
+            with the original files before saving.
           </small>
           {state && <small role="status">{state}</small>}
           <button
@@ -79,64 +75,31 @@ export function PromptGuide() {
 }
 type Props = {
   current: Submission;
-  slots: { title: string; version: string }[];
+  manual: boolean;
   cancel: () => void;
-  read: (version: string, signal: AbortSignal) => Promise<ReviewResponse>;
   save: (details: ExtractionData, owner: boolean) => void;
 };
-export function ManualImport({ current, slots, cancel, read, save }: Props) {
+export function ManualImport({ current, manual, cancel, save }: Props) {
   const existing = current.extraction;
   const [raw, type] = useState("");
   const [draft, edit] = useState<Draft | undefined>(() =>
-    existing ? readImport(JSON.stringify(existing.details)) : undefined,
+    existing
+      ? readImport(JSON.stringify(existing.details))
+      : manual
+        ? readImport('{"driver":{},"vehicle":{},"insurance":{}}')
+        : undefined,
   );
   const [verified, verify] = useState(false);
   const [owner, confirmOwner] = useState(false);
   const [error, report] = useState("");
   const [prompt, show] = useState(false);
   const [copied, copy] = useState(false);
-  const [index, select] = useState(0);
-  const [source, view] = useState<{ url: string; mime: string }>();
-  const [problem, fail] = useState(false);
-  const [retry, reload] = useState(0);
-  const slot = slots[index];
   const pending = current.outcome === "pending";
-  useEffect(() => {
-    view(undefined);
-    fail(false);
-    if (!slot) return;
-    const controller = new AbortController();
-    let url = "";
-    const timer = setTimeout(() => controller.abort(), 30000);
-    let live = true;
-    void read(slot.version, controller.signal)
-      .then(({ content, mime }) => {
-        if (!live) return;
-        if (
-          !content ||
-          !mime ||
-          !["application/pdf", "image/jpeg", "image/png"].includes(mime)
-        )
-          throw Error();
-        const bytes = Uint8Array.from(atob(content), (c) => c.charCodeAt(0));
-        url = URL.createObjectURL(new Blob([bytes], { type: mime }));
-        view({ url, mime });
-      })
-      .catch(() => {
-        if (live) fail(true);
-      })
-      .finally(() => clearTimeout(timer));
-    return () => {
-      live = false;
-      clearTimeout(timer);
-      controller.abort();
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [slot?.version, retry]);
-  function parse(event: React.MouseEvent<HTMLButtonElement>) {
+  const [visited, markVisited] = useState<Record<string, boolean>>({});
+  function parse() {
     try {
       edit(readImport(raw));
-      event.currentTarget.closest("dialog")?.scrollTo(0, 0);
+
       verify(false);
       confirmOwner(false);
       report("");
@@ -151,57 +114,16 @@ export function ManualImport({ current, slots, cancel, read, save }: Props) {
   const count = Object.keys(validation?.issues ?? {}).length;
   return (
     <>
-      <div className="reviewLine">
-        <h3>{pending ? "Manual extraction" : "Verified details"}</h3>
-        <button onClick={cancel}>Back to application</button>
-      </div>
-      <div className="extractGrid">
-        <div className="extractSource">
-          <label>
-            Submitted document
-            <select
-              value={index}
-              onChange={(e) => {
-                view(undefined);
-                select(Number(e.target.value));
-              }}
-            >
-              {slots.map((s, i) => (
-                <option key={s.version} value={i}>
-                  {s.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          {problem ? (
-            <button onClick={() => reload((n) => n + 1)}>
-              Couldn’t open file. Retry
-            </button>
-          ) : !source ? (
-            <Busy>Opening file…</Busy>
-          ) : source.mime === "application/pdf" ? (
-            <iframe title={slot.title} src={source.url} />
-          ) : (
-            <img alt={slot.title} src={source.url} onError={() => fail(true)} />
-          )}
-          {source && (
-            <a href={source.url} target="_blank" rel="noopener noreferrer">
-              View full size
-            </a>
-          )}
-          <small>
-            Use synthetic documents in development. Sozo never sends files to an
-            AI tool.
-          </small>
+      <div className="boardForm">
+        <div className="boardLine">
+          <h3>{pending ? "Driver and vehicle details" : "Verified details"}</h3>
+          <button onClick={cancel}>
+            {pending ? "Cancel" : "Hide details"}
+          </button>
         </div>
         <div className="extractFields">
           {!draft ? (
             <>
-              <h3>Extract with your approved tool</h3>
-              <small>
-                Copy the prompt and use it with the submitted documents. Paste
-                the result here, then compare every field.
-              </small>
               <div className="reviewLine">
                 <button
                   className="editLink"
@@ -234,8 +156,8 @@ export function ManualImport({ current, slots, cancel, read, save }: Props) {
                 <textarea
                   autoComplete="off"
                   spellCheck={false}
-                  rows={8}
-                  placeholder="Paste the JSON response"
+                  rows={4}
+                  placeholder="Paste extracted details here"
                   value={raw}
                   onChange={(e) => {
                     type(e.target.value);
@@ -258,7 +180,7 @@ export function ManualImport({ current, slots, cancel, read, save }: Props) {
                 <small role="status">
                   {count ? count + " fields to review" : "Validation passed"}
                 </small>
-                {pending && (
+                {pending && !manual && (
                   <button
                     className="editLink"
                     onClick={() => {
@@ -275,7 +197,7 @@ export function ManualImport({ current, slots, cancel, read, save }: Props) {
               )}
               {sections.map((section) => (
                 <section key={section}>
-                  <h3>{groups[section]}</h3>
+                  <h4>{groups[section]}</h4>
                   {section === "permit" && (
                     <small>
                       {validation?.issues.permit ??
@@ -284,7 +206,10 @@ export function ManualImport({ current, slots, cancel, read, save }: Props) {
                   )}
                   <div className="extractRows">
                     {Object.entries(fields[section]).map(([key, label]) => {
-                      const issue = validation?.issues[section + "." + key];
+                      const path = section + "." + key;
+                      const issue =
+                        (!manual || existing || verified || visited[path]) &&
+                        validation?.issues[path];
                       return (
                         <label key={key}>
                           {label}
@@ -295,6 +220,9 @@ export function ManualImport({ current, slots, cancel, read, save }: Props) {
                             readOnly={!pending}
                             value={draft[section][key]}
                             aria-invalid={!!issue}
+                            onBlur={() =>
+                              markVisited((old) => ({ ...old, [path]: true }))
+                            }
                             onChange={(e) => {
                               edit({
                                 ...draft,

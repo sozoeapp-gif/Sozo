@@ -2,6 +2,8 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   reviewIssue,
+  fileLocked,
+  fileIssues,
   slots,
   accepted,
   complete,
@@ -102,4 +104,42 @@ test("Driver checks type and size before upload", () => {
   assert.throws(() => identify(images, "JVBERi0xLjQ="));
   assert.throws(() => identify(base, ""));
   assert.throws(() => identify(base, "/9j/" + "A".repeat(5592408)));
+});
+
+test("D09 locks accepted sides until every requested replacement is valid", () => {
+  const r = {
+    ...base,
+    id: "L",
+    name: "Licence",
+    sides: "both",
+    files: {
+      front: { valid: true, version: "a" },
+      back: { valid: true, version: "b" },
+    },
+  };
+  const v = {
+    ...base,
+    id: "R",
+    name: "RC",
+    sides: "single",
+    files: { single: { valid: true, version: "c" } },
+  };
+  const info = {
+    fixes: [
+      { id: "L", side: "front", version: "a", reason: "Blur" },
+      { id: "R", side: "single", version: "c", reason: "Expired" },
+    ],
+    frozen: ["L", "R"],
+  };
+  assert.equal(fileLocked(r, "back", info), true);
+  assert.equal(fileLocked(r, "front", info), false);
+  assert.deepEqual(progress([r, v], info), { done: 0, total: 2 });
+  assert.match(reviewIssue([r, v], info), /front/);
+  r.files.front.version = "next";
+  assert.ok(fileIssues(r, info)[0].resolved);
+  assert.match(reviewIssue([r, v], info), /RC/);
+  v.files.single.version = "updated";
+  assert.equal(reviewIssue([r, v], info), "");
+  v.files.single.valid = false;
+  assert.match(reviewIssue([r, v], info), /RC/);
 });

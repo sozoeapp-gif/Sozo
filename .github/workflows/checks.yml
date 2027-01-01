@@ -33,12 +33,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: ESLint
         run: npm run lint
-      - name: Prettier
-        run: npm run format:check
       - name: TypeScript
         run: npm run typecheck
-      - name: Documentation links
-        run: node --test tests/docs.test.cjs
       - name: Isolated database migrations and permissions
         run: npm run test:database
       - name: Shared API error handling

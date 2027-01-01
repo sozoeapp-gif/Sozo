@@ -3,15 +3,48 @@ import type {
   DriverSide,
   DriverDocumentsResponse,
 } from "@sozo/types/database";
+export function fileLocked(
+  rule: DriverRule,
+  side: DriverSide,
+  info: DriverDocumentsResponse,
+) {
+  return (
+    info.locked?.includes(rule.id) ||
+    (!!info.frozen?.includes(rule.id) &&
+      !info.fixes?.some((f) => f.id === rule.id && f.side === side))
+  );
+}
+export function fileIssues(rule: DriverRule, info: DriverDocumentsResponse) {
+  return (info.fixes ?? [])
+    .filter((f) => f.id === rule.id && slots(rule).includes(f.side))
+    .map((f) => ({
+      ...f,
+      resolved:
+        !!rule.files[f.side]?.valid &&
+        rule.files[f.side]?.version !== f.version,
+    }));
+}
 export function reviewIssue(
   rules: DriverRule[],
   info: DriverDocumentsResponse,
 ) {
   for (const r of rules) {
+    const fixes = fileIssues(r, info);
+    const outstanding = fixes.find((f) => !f.resolved);
+    if (outstanding)
+      return (
+        "Replace " +
+        r.name +
+        (outstanding.side === "single" ? "" : " · " + outstanding.side) +
+        "."
+      );
     const flagged = r.id === info.correction;
     if (
       !complete(r) &&
-      (flagged || r.requirement === "required" || Object.keys(r.files).length)
+      (flagged ||
+        info.fixes?.some((f) => f.id === r.id) ||
+        r.requirement === "required" ||
+        Object.keys(r.files).length)
     )
       return "Complete " + r.name + " before submitting.";
     if (
@@ -30,9 +63,17 @@ export function slots(r: DriverRule): DriverSide[] {
 export function complete(r: DriverRule) {
   return slots(r).every((side) => r.files[side]?.valid);
 }
-export function progress(rules: DriverRule[]) {
+export function progress(
+  rules: DriverRule[],
+  info: DriverDocumentsResponse = {},
+) {
   const required = rules.filter((r) => r.requirement === "required");
-  return { done: required.filter(complete).length, total: required.length };
+  return {
+    done: required.filter(
+      (r) => complete(r) && !fileIssues(r, info).some((f) => !f.resolved),
+    ).length,
+    total: required.length,
+  };
 }
 export function accepted(r: DriverRule) {
   const images = ["image/jpeg", "image/png"];

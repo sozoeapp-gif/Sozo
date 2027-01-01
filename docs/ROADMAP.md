@@ -2,11 +2,13 @@
 
 ## Driver registration · Manual extraction milestone
 
-D04–D10 and Admin A07–A11 use Sozo-Dev through 00500. Submission is document-only. Admin checks submitted files, requests corrections, rejects or approves, and can view history. Conditional rules require RC capacity at approval. Permit stays disabled until the policy is verified.
+D04–D10 and Admin A07–A11 use Sozo-Dev through 00550. Reviewers can request several file replacements together. D09 shows remaining corrections before resubmission. A07–A11 now show submission history, file checks, verified details and the decision directly on a responsive five-column board. Reviewers can enter details by hand or import JSON, then confirm the final decision inline. Admin can inspect file progress by side and choose a rejection reason or write a custom one. A07 lists verified and unverified drivers, including those awaiting submission, subject to directory access. Submission is document-only. Admin checks submitted files, requests corrections, rejects or approves, and can view history. Conditional rules require RC capacity at approval. Permit stays disabled until the policy is verified.
 
 Migration 00510 adds manual JSON import in A08. Approval in A10 requires the reviewer’s current verified extraction and file checks. D02–D03 show the approved driver and vehicle details without dimensions. No automatic AI processing is enabled.
 
-Next, verify the full round trip on disposable hosted identities, including corrected files, approval and the populated mobile views. Confirm retention, scanning, iOS preview and physical-device behaviour before onboarding real drivers. Customer C05 is unchanged.
+Android D01–D07 and Chrome A07 passed the partial-draft check. One complete two-sided licence counts as one of three documents on Driver and two of five files in Admin. D11 kept the unapproved driver offline. See the [handoff](HANDOFF.md) for retained files and open issues.
+
+The current Sozo-Dev driver completed D07 → D08 → D09 → D07 → D08 → D11 with synthetic files. Admin reviewed the corrected licence, saved verified sample details and approved attempt two. Keep D10 rejection on a separate test record. Confirm retention, scanning, iOS preview and physical-device behaviour before onboarding real drivers. Customer C05 is unchanged.
 
 **Start here** · P01 checks the workspace. The first feature is [S01 Welcome](../gallery/index.html#role=customer&id=S01&focus=1). Follow the numbered rows in section 3, one screen at a time. Use the [131-screen tracker](TRACKER.md) for completion and the [handoff](HANDOFF.md) to resume. P09 is a private pilot. P10 covers separately approved production deployment and monitoring.
 

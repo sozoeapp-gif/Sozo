@@ -1,6 +1,8 @@
 {
   "expo": {
     "name": "Sozo Driver",
+    "version": "0.1.1",
+    "splash": { "backgroundColor": "#000000" },
     "slug": "sozo-driver",
     "scheme": "sozo-driver",
     "platforms": [
@@ -12,6 +14,7 @@
       "bundler": "metro"
     },
     "plugins": [
+      "../../scripts/with-launch-background.cjs",
       "expo-router",
       [
         "expo-image-picker",
@@ -23,6 +26,7 @@
       ]
     ],
     "android": {
+      "versionCode": 2,
       "package": "app.sozo.driver",
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
