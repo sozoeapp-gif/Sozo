@@ -1,4 +1,5 @@
 import type {
+  AccountSubmission,
   DriverRule,
   DriverSide,
   DriverDocumentsResponse,
@@ -95,4 +96,45 @@ export function identify(r: DriverRule, content: string) {
     throw Error("Choose a supported file for this document.");
   if (content.length > 5592408) throw Error("Choose a file under 4 MB.");
   return mime;
+}
+
+export const outcomes = {
+  pending: "Under review",
+  correction: "Changes requested",
+  approved: "Approved",
+  rejected: "Rejected",
+};
+
+export function fileName(name: string, side: DriverSide) {
+  return side === "single"
+    ? name
+    : name + (side === "front" ? " · Front" : " · Back");
+}
+
+export function submittedRows(submission: AccountSubmission) {
+  return submission.rules.flatMap((rule) =>
+    slots(rule).flatMap((side) => {
+      const file = rule.files[side];
+      const fix = submission.fixes?.find(
+        (item) => item.id === rule.id && item.side === side,
+      );
+      if (!file && !fix) return [];
+      // Legacy reviews flagged a whole document and never identified the side.
+      let status: string = outcomes[submission.outcome];
+      if (fix) status = "Needs a fix";
+      else if (rule.id === submission.correction) status = "Document flagged";
+      else if (submission.outcome === "rejected") status = "Submitted";
+      else if (submission.outcome === "correction")
+        status = "No changes requested";
+      return [
+        {
+          name: fileName(rule.name, side),
+          version: file?.version,
+          mime: file?.mime,
+          status,
+          reason: fix?.reason ?? null,
+        },
+      ];
+    }),
+  );
 }

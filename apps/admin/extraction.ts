@@ -11,16 +11,12 @@ export const fields = {
     licence_number: "Licence number",
     licence_expiry: "Licence expiry",
     date_of_birth: "Date of birth",
-    categories: "Licence categories",
   },
   vehicle: {
     registration_number: "RC registration number",
     owner_name: "Registered owner",
-    manufacturer: "Manufacturer",
-    model: "Model",
     vehicle_type: "Vehicle type",
     body_type: "Body type",
-    fuel_type: "Fuel type",
     engine_cc: "Engine capacity from RC (CC)",
     payload_kg: "Payload capacity (kg)",
   },
@@ -37,6 +33,14 @@ export const fields = {
   },
 } as const;
 export type Group = keyof typeof groups;
+// Document names are configurable. Unknown rules stay available for manual comparison.
+export function documentGroup(name: string): Group | undefined {
+  const label = name.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+  if (/\b(insurance|policy)\b/.test(label)) return "insurance";
+  if (/\bpermit\b/.test(label)) return "permit";
+  if (/\b(licen[cs]e|dl)\b/.test(label)) return "driver";
+  if (/\b(rc|registration)\b/.test(label)) return "vehicle";
+}
 export const sections = Object.keys(fields) as Group[];
 export type Draft = Record<Group, Record<string, string>>;
 const empty = Object.fromEntries(
@@ -52,12 +56,28 @@ export const extractionPrompt = [
   JSON.stringify(empty, null, 2),
 ].join("\n");
 const numeric = (key: string) => ["engine_cc", "payload_kg"].includes(key);
-export const optional = (key: string) =>
-  ["date_of_birth", "categories", "fuel_type"].includes(key);
+export const optional = (key: string) => key === "date_of_birth";
 export const isDate = (key: string) =>
   ["licence_expiry", "expiry_date", "date_of_birth"].includes(key);
 function object(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
+}
+// Stored revisions may have retired keys. Only project the current fields into the form.
+export function savedDraft(details: ExtractionData): Draft {
+  return Object.fromEntries(
+    sections.map((section) => {
+      const source: Record<string, unknown> = details[section] ?? {};
+      return [
+        section,
+        Object.fromEntries(
+          Object.keys(fields[section]).map((key) => [
+            key,
+            String(source[key] ?? ""),
+          ]),
+        ),
+      ];
+    }),
+  ) as Draft;
 }
 export function readImport(raw: string): Draft {
   if (raw.length > 20000)

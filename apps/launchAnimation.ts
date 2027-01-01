@@ -13,8 +13,7 @@ export const animation = `<!doctype html>
     appearance:none;background:black;border:0;cursor:pointer;padding:0;touch-action:manipulation;
     -webkit-tap-highlight-color:transparent}
   button:focus-visible {outline:1px solid #555;outline-offset:-3px}
-  canvas {display:block;width:clamp(192px,49vw,298px);height:auto}
-  @media(max-height:300px){canvas{width:180px}}
+  canvas {display:block;width:192px;height:auto}
 </style>
 <button aria-label="Sozo" disabled><canvas width="576" height="432" aria-hidden="true"></canvas></button>
 <script>
@@ -181,7 +180,6 @@ function drawBox(opts){
 
 // Compute the thrown parcel state from t=0 to exact catch match at t=1.31.
 function parcel(t){
-  const enter=easeOut4(t/.28)
   const closeL=springOut(clamp((t-.33)/.26))
   const closeR=springOut(clamp((t-.37)/.26))
   const sealBounce=Math.sin(Math.PI*ease(t,.56,.64))
@@ -192,10 +190,10 @@ function parcel(t){
   // Parabolic launch into the moving truck cargo bed centered at (-16, -5).
   const u=clamp((t-.72)/.59)
   const inAir=t>=.72
-  let x=0, y=5*(1-enter)+4.0*crouch+1.5*sealBounce
+  let x=0, y=4.0*crouch+1.5*sealBounce
   let rot=0
-  let sx=(.80+.20*enter)*(1+.07*crouch+.025*sealBounce)
-  let sy=(.80+.20*enter)*(1-.10*crouch-.035*sealBounce)
+  let sx=1+.07*crouch+.025*sealBounce
+  let sy=1-.10*crouch-.035*sealBounce
 
   if(inAir){
     x=mix(0,-16,ease(u,0,1))
@@ -554,9 +552,8 @@ function wordReveal(t){
 }
 
 // Smooth metaball composite only during liquid joins; resting geometry & final type use crisp native AA.
-function composite(radius,alpha,thresh=104){
+function composite(radius,thresh=104){
   screenCtx.clearRect(0,0,output.width,output.height)
-  screenCtx.globalAlpha=alpha
   if(radius<.08 || !('filter' in blurCtx)){
     screenCtx.drawImage(layer,0,0);return
   }
@@ -588,7 +585,7 @@ function render(t){
   const blur=2.85*liquidIn*liquidOut+.95*Math.sin(Math.PI*ease(t,3.52,4.24))*liquidOut
   // Raise threshold gradually as letters separate so bridges snap crisp and both "o"s pop clean.
   const thresh=mix(104,134,ease(t,3.88,4.34))
-  composite(blur,ease(t,0,.16),thresh)
+  composite(blur,thresh)
 }
 
 function finish(){window.ReactNativeWebView.postMessage("finished")}
@@ -606,7 +603,13 @@ function replay(){
   request=requestAnimationFrame(step)
 }
 
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){render(total);setTimeout(finish,400)}
-else replay()
+// Keep the native parcel visible until the first canvas frame has painted.
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+render(reduced?total:0)
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  window.ReactNativeWebView.postMessage("painted")
+  if(reduced)setTimeout(finish,400)
+  else replay()
+}))
 </script></html>
 `;

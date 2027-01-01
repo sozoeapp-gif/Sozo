@@ -2,12 +2,12 @@ import { mobileCenter } from "@sozo/api/mobileCenter";
 import { Center, useInbox } from "@sozo/ui/Center";
 import { AccountHelp } from "@sozo/ui/AccountHelp";
 import { pickSupportPhoto } from "./profilePhoto";
-import { InboxContext, TabShell } from "@sozo/ui/base";
+import { InboxContext, TabShell, colors, s } from "@sozo/ui/base";
 import { pickProfilePhoto } from "./profilePhoto";
 import { notificationPreferences } from "@sozo/api/preferences";
 import { MobileAccount, AccountSettings } from "@sozo/ui/MobileAccount";
 import React, { useEffect, useState, useRef } from "react";
-import { BackHandler, Platform } from "react-native";
+import { ActivityIndicator, BackHandler, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { SignInScreen } from "@sozo/ui/welcome";
@@ -18,11 +18,16 @@ import { profileName } from "@sozo/api/profile";
 import { useGoogleSignIn } from "@sozo/api/signIn";
 import type { MobileRole } from "@sozo/api/destination";
 import { useDeviceAccess } from "./useDeviceAccess";
+import { useLaunchPending } from "./LaunchSplash";
 
 type Session = ReturnType<typeof useGoogleSignIn>;
 type Props = {
-  DriverSetup?: React.ComponentType<{
+  DriverAccount?: React.ComponentType<{
+    page: "vehicle" | "documents";
     approved: boolean;
+    back: () => void;
+  }>;
+  DriverSetup?: React.ComponentType<{
     phone?: string;
     email?: string;
     photo?: string | null;
@@ -37,14 +42,21 @@ type Props = {
   Home: React.ComponentType<{
     onAccount: () => void;
     setup?: () => void;
-    goOnline?: () => void;
-    checkingAccess?: boolean;
+    active?: boolean;
+    goOnline?: () => Promise<boolean>;
   }>;
 };
-export function MobileSignIn({ role, client, Home, DriverSetup }: Props) {
+export function MobileSignIn({
+  role,
+  client,
+  Home,
+  DriverSetup,
+  DriverAccount,
+}: Props) {
   const session = useGoogleSignIn(role, client);
   return (
     <AccountFlow
+      DriverAccount={DriverAccount}
       DriverSetup={DriverSetup}
       client={client}
       key={session.uid ?? "guest"}
@@ -55,6 +67,7 @@ export function MobileSignIn({ role, client, Home, DriverSetup }: Props) {
   );
 }
 function AccountFlow({
+  DriverAccount,
   DriverSetup,
   client,
   role,
@@ -68,14 +81,22 @@ function AccountFlow({
   >(null);
   const inbox = useInbox(call, !!session.devices?.length && !center);
   const [panel, setPanel] = useState<
-    "settings" | "identity" | "security" | "logout" | "securityLogout" | null
+    | "settings"
+    | "identity"
+    | "security"
+    | "logout"
+    | "securityLogout"
+    | "vehicle"
+    | "documents"
+    | null
   >(null);
   const [middle, setMiddle] = useState(0);
-  const [showVerified, seeVerified] = useState(false);
   const [explore, setExplore] = useState(false);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const { screen, openAccount, lookupError, retry, manage, profile } = session;
+  const driverPage = panel === "vehicle" || panel === "documents";
+  const currentDevice = session.devices?.some((device) => device.current);
   const ready =
     !!screen &&
     ["C01", "D01", "D08", "D10", "D11"].includes(screen) &&
@@ -86,10 +107,11 @@ function AccountFlow({
     !!profile &&
     !session.pending &&
     !session.failure &&
-    !!session.devices?.some((d) => d.current);
+    !!currentDevice;
   const access = useDeviceAccess(role, ready, !!session.entry);
+  const restoring = session.pending === "checking" && !session.previousHome;
+  const launching = useLaunchPending(restoring || access.checking);
   useEffect(() => {
-    if (screen && screen !== "D11") seeVerified(false);
     if (screen === "S10" || screen === "S11") {
       showCenter(null);
       setPanel(null);
@@ -129,10 +151,12 @@ function AccountFlow({
       return;
     }
     if (profile) openAccount();
-    else router.replace("/");
+    else router.replace(Platform.OS === "web" ? "/" : "/?welcome=1");
   };
   useEffect(() => {
     if (Platform.OS === "web") return;
+    // Driver subpages handle Back themselves, including closing a file first.
+    if (driverPage && currentDevice) return;
     if (ready && access.screen) {
       const sub = BackHandler.addEventListener("hardwareBackPress", () => {
         if (!access.busy) BackHandler.exitApp();
@@ -168,6 +192,7 @@ function AccountFlow({
       setBusy(false);
     }
   }
+  if (launching && restoring) return null;
   if (screen === "S10" || screen === "S11")
     return (
       <AccessNotice
@@ -180,7 +205,7 @@ function AccountFlow({
         error={session.error}
       />
     );
-  const dest = session.tabDestination;
+  const dest = session.tabDestination ?? session.previousHome;
   if (
     access.screen &&
     (ready || (session.refreshing && session.wasVerified && !manage))
@@ -202,7 +227,6 @@ function AccountFlow({
     !session.failure &&
     (screen === "D01" ||
       screen === "D10" ||
-      (screen === "D11" && showVerified) ||
       (session.refreshing &&
         session.wasVerified &&
         session.wasDriverSetup &&
@@ -214,14 +238,10 @@ function AccountFlow({
         <DriverSetup
           retry={retry}
           rejected={screen === "D10"}
-          approved={screen === "D11"}
           phone={session.details?.phone}
           email={profile?.email}
           photo={session.accountPhoto ?? null}
-          account={() => {
-            seeVerified(false);
-            openAccount();
-          }}
+          account={openAccount}
           work={() => setExplore(true)}
           verified={ready}
         />
@@ -232,7 +252,7 @@ function AccountFlow({
     !panel &&
     profile &&
     !session.failure &&
-    !session.pending &&
+    (!session.pending || session.previousHome) &&
     (canShowHome ||
       (manage &&
         (session.devices?.length ||
@@ -272,8 +292,10 @@ function AccountFlow({
             home={
               canShowHome ? (
                 <Home
-                  goOnline={() => void access.goOnline(dest === "D01")}
-                  checkingAccess={access.busy}
+                  active={!manage && !middle && !center && !launching}
+                  goOnline={
+                    dest === "D11" && ready ? access.goOnline : undefined
+                  }
                   onAccount={openAccount}
                   setup={dest === "D01" ? () => setExplore(false) : undefined}
                 />
@@ -293,11 +315,8 @@ function AccountFlow({
                   settings={() => setPanel("settings")}
                   signOut={() => setPanel("logout")}
                   help={() => showCenter("Help")}
-                  vehicle={() => {
-                    seeVerified(dest === "D11");
-                    setExplore(false);
-                    session.closeAccount();
-                  }}
+                  vehicle={() => setPanel("vehicle")}
+                  documents={() => setPanel("documents")}
                 />
               ) : null
             }
@@ -314,6 +333,37 @@ function AccountFlow({
             help={() => showCenter("Account access")}
           />
         )}
+      </>
+    );
+  }
+  if (
+    DriverAccount &&
+    manage &&
+    driverPage &&
+    !session.pending &&
+    !session.failure
+  ) {
+    if (session.refreshing)
+      return (
+        <ActivityIndicator
+          style={s.page}
+          color={colors.accent}
+          accessibilityLabel="Checking account"
+        />
+      );
+    if (!currentDevice)
+      return (
+        <AccountStatus
+          screen="error"
+          error="Couldn’t verify this device. Please try again."
+          account={back}
+          retry={retry}
+        />
+      );
+    return (
+      <>
+        <StatusBar style="dark" />
+        <DriverAccount page={panel} approved={dest === "D11"} back={back} />
       </>
     );
   }
@@ -350,9 +400,9 @@ function AccountFlow({
       );
   }
   if (
-    panel &&
-    panel !== "settings" &&
-    panel !== "identity" &&
+    (panel === "security" ||
+      panel === "logout" ||
+      panel === "securityLogout") &&
     profile &&
     !session.failure
   )

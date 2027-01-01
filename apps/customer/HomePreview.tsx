@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Image,
   ScrollView,
   Text,
   View,
@@ -9,8 +8,15 @@ import {
 } from "react-native";
 import { Phone, Button, Sheet, Icon, art, s, colors as c } from "@sozo/ui";
 import { trips } from "@sozo/api";
+import { HomeArtwork } from "@sozo/ui/HomeArtwork";
 
-export default function Home({ onAccount }: { onAccount?: () => void }) {
+export default function Home({
+  onAccount,
+  active = true,
+}: {
+  onAccount?: () => void;
+  active?: boolean;
+}) {
   const { height, width } = useWindowDimensions();
   const [dialog, show] = useState("");
   const [later, schedule] = useState(false);
@@ -29,13 +35,10 @@ export default function Home({ onAccount }: { onAccount?: () => void }) {
     <Phone onAccount={onAccount}>
       {() => (
         <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
-          <Image
+          <HomeArtwork
             source={art.day}
-            style={{
-              width: "100%",
-              height:
-                height < 690 ? 120 : Math.min(height * 0.28, width * 0.65),
-            }}
+            active={active && !dialog}
+            height={height < 690 ? 120 : Math.min(height * 0.28, width * 0.65)}
           />
           <View
             style={[s.sheet, { marginTop: -25, gap: height < 700 ? 10 : 15 }]}

@@ -119,8 +119,8 @@ export function useDeviceAccess(
     }
   }
 
-  async function goOnline(setup: boolean) {
-    if (!driver || !ready || lock.current) return;
+  async function goOnline() {
+    if (!driver || !ready || lock.current) return false;
     lock.current = true;
     setBusy(true);
     try {
@@ -129,103 +129,99 @@ export function useDeviceAccess(
         !(await android.check(permission("location")))
       ) {
         setPlan({ location: true, notifications: false });
-        return;
+        return false;
       }
-      show(
-        setup
-          ? "Complete driver setup and get approved to take jobs."
-          : "Live job availability isn’t connected yet. You’re still offline.",
-      );
+      // This only authorizes the local availability preview.
+      return true;
     } catch {
       show("Check location access in your phone settings.");
+      return false;
     } finally {
       lock.current = false;
       setBusy(false);
     }
   }
-  const screen =
-    !checked && !plan && ready && (role !== "driver" || firstCheck.current) ? (
-      <SafeAreaView style={[s.page, { justifyContent: "center" }]}>
-        <ActivityIndicator
-          accessibilityLabel="Checking permissions"
-          color={colors.accent}
+  const checking = !checked && !plan && ready && firstCheck.current;
+  const screen = checking ? (
+    <SafeAreaView style={[s.page, { justifyContent: "center" }]}>
+      <ActivityIndicator
+        accessibilityLabel="Checking permissions"
+        color={colors.accent}
+      />
+    </SafeAreaView>
+  ) : plan ? (
+    <SafeAreaView style={s.page}>
+      <View style={[s.row, { height: 64, paddingHorizontal: 20 }]}>
+        <Text style={s.logo}>Sozo</Text>
+      </View>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <Image
+          source={driver ? driverArt : art.day}
+          style={{ width: "100%", height: Math.min(220, height * 0.23) }}
         />
-      </SafeAreaView>
-    ) : plan ? (
-      <SafeAreaView style={s.page}>
-        <View style={[s.row, { height: 64, paddingHorizontal: 20 }]}>
-          <Text style={s.logo}>Sozo</Text>
-        </View>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-          <Image
-            source={driver ? driverArt : art.day}
-            style={{ width: "100%", height: Math.min(220, height * 0.23) }}
-          />
-          <GalleryMotion kind="photo">
-            <View style={{ padding: 20, gap: 14 }}>
-              <Text accessibilityRole="header" style={s.title}>
-                {plan.notifications ? "App permissions" : "Location access"}
-              </Text>
-              <Text style={[s.note, { lineHeight: 21 }]}>
-                {plan.notifications
-                  ? "Sozo needs the following permissions to work smoothly. Android will ask for each one separately."
-                  : "Sozo works best with approximate location while you’re using the app."}
-              </Text>
-              {(["location", "notifications"] as const).map(
-                (kind) =>
-                  plan[kind] && (
-                    <View
-                      key={kind}
-                      style={[
-                        s.row,
-                        { alignItems: "flex-start", paddingVertical: 5 },
-                      ]}
-                    >
-                      <View
-                        style={[s.circle, { backgroundColor: colors.honey }]}
-                      >
-                        <Icon name={kind === "location" ? "pin" : "bell"} />
-                      </View>
-                      <View style={{ flex: 1, gap: 5 }}>
-                        <Text style={s.name}>
-                          {kind === "location"
-                            ? "Approximate location"
-                            : "Notifications"}
-                        </Text>
-                        <Text style={[s.note, { lineHeight: 20 }]}>
-                          {kind === "notifications"
-                            ? "Get alerts for booking and payment updates."
-                            : driver
-                              ? "Helps you find nearby jobs when you go online."
-                              : "Helps you choose a nearby pickup point."}
-                        </Text>
-                      </View>
+        <GalleryMotion kind="photo">
+          <View style={{ padding: 20, gap: 14 }}>
+            <Text accessibilityRole="header" style={s.title}>
+              {plan.notifications ? "App permissions" : "Location access"}
+            </Text>
+            <Text style={[s.note, { lineHeight: 21 }]}>
+              {plan.notifications
+                ? "Sozo needs the following permissions to work smoothly. Android will ask for each one separately."
+                : "Sozo works best with approximate location while you’re using the app."}
+            </Text>
+            {(["location", "notifications"] as const).map(
+              (kind) =>
+                plan[kind] && (
+                  <View
+                    key={kind}
+                    style={[
+                      s.row,
+                      { alignItems: "flex-start", paddingVertical: 5 },
+                    ]}
+                  >
+                    <View style={[s.circle, { backgroundColor: colors.honey }]}>
+                      <Icon name={kind === "location" ? "pin" : "bell"} />
                     </View>
-                  ),
-              )}
-              {!!message && (
-                <Text accessibilityLiveRegion="polite" style={s.note}>
-                  {message}
-                </Text>
-              )}
-            </View>
-          </GalleryMotion>
-        </ScrollView>
-        <View style={{ padding: 20, gap: 10 }}>
-          <Button
-            label={blocked ? "Open settings" : "Grant permissions"}
-            loading={busy}
-            disabled={busy}
-            onPress={() => void grant()}
-          />
-        </View>
-      </SafeAreaView>
-    ) : null;
+                    <View style={{ flex: 1, gap: 5 }}>
+                      <Text style={s.name}>
+                        {kind === "location"
+                          ? "Approximate location"
+                          : "Notifications"}
+                      </Text>
+                      <Text style={[s.note, { lineHeight: 20 }]}>
+                        {kind === "notifications"
+                          ? "Get alerts for booking and payment updates."
+                          : driver
+                            ? "Helps you find nearby jobs when you go online."
+                            : "Helps you choose a nearby pickup point."}
+                      </Text>
+                    </View>
+                  </View>
+                ),
+            )}
+            {!!message && (
+              <Text accessibilityLiveRegion="polite" style={s.note}>
+                {message}
+              </Text>
+            )}
+          </View>
+        </GalleryMotion>
+      </ScrollView>
+      <View style={{ padding: 20, gap: 10 }}>
+        <Button
+          label={blocked ? "Open settings" : "Grant permissions"}
+          loading={busy}
+          disabled={busy}
+          onPress={() => void grant()}
+        />
+      </View>
+    </SafeAreaView>
+  ) : null;
   const sheet = notice ? (
     <Sheet title="You’re offline" close={() => show("")}>
       <Text style={s.note}>{notice}</Text>
       <Button label="Got it" onPress={() => show("")} />
     </Sheet>
   ) : null;
-  return { screen, sheet, goOnline, busy };
+  return { screen, checking, sheet, goOnline, busy };
 }

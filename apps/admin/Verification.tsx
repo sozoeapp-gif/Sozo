@@ -9,7 +9,7 @@ import { supabase } from "./client";
 import { Busy, Feedback, Loading } from "./Feedback";
 import { DateFilter, Pager, NoMatches, useTableWindow } from "./TableControls";
 import { PAGE_SIZE } from "./dateRange";
-import { ManualImport, PromptGuide } from "./ManualImport";
+import { PromptGuide } from "./ManualImport";
 import { ReviewOptions } from "./ReviewOptions";
 import { FileReview, filesFor, fixFor } from "./FileReview";
 import { Icon } from "./Icon";
@@ -251,7 +251,6 @@ function DriverBoard({
   const [history, setHistory] = useState<Submission[]>([]);
   const [index, setIndex] = useState(0);
   const [editing, setEditing] = useState<number | null>(null);
-  const [manual, enterManually] = useState(false);
   const [expanded, toggleHistory] = useState(false);
   const [copyTarget, setCopyTarget] = useState<HTMLDivElement | null>(null);
   const [busy, setBusy] = useState("");
@@ -277,7 +276,27 @@ function DriverBoard({
     .filter(Boolean)
     .join(" ");
   const messageValid = !!(category || reason.trim()) && message.length <= 180;
-  const [importing, openImport] = useState(false);
+  const board = useRef<HTMLElement>(null);
+  const [focused, setFocused] = useState(false);
+  useEffect(() => {
+    const sync = () =>
+      setFocused(
+        !!board.current && document.fullscreenElement === board.current,
+      );
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  async function toggleFocus() {
+    try {
+      if (focused) await document.exitFullscreen();
+      else await board.current?.requestFullscreen();
+    } catch {
+      report(
+        "Couldn’t expand this review. Check your browser’s full screen permission.",
+      );
+    }
+  }
+  const [draftOpen, setDraftOpen] = useState(false);
   const [confirm, confirming] = useState(false);
   const lock = useRef(false);
   const current = history[index];
@@ -291,7 +310,6 @@ function DriverBoard({
     (f) => current.checked.includes(f.version) || fixFor(f, fixes),
   );
   const requested = files.filter((f) => fixFor(f, fixes));
-  const details = current?.extraction?.details;
   const engine =
     current?.extraction?.details.vehicle.engine_cc?.toString() ?? "";
   const conditional =
@@ -308,7 +326,7 @@ function DriverBoard({
     (!conditional.length || (/^[1-9]\d{0,4}$/.test(engine) && !missing));
   const valid =
     choice === "approved"
-      ? canApprove
+      ? canApprove && !draftOpen
       : choice === "correction"
         ? completeReview && fixes.length > 0
         : !!choice && messageValid;
@@ -321,7 +339,7 @@ function DriverBoard({
       await action();
     } catch (e) {
       if (e instanceof AccessLost) {
-        openImport(false);
+        setDraftOpen(false);
         setHistory([]);
       }
       report(e instanceof Error ? e.message : "Unable to open this review.");
@@ -346,7 +364,7 @@ function DriverBoard({
     } catch (e) {
       if (e instanceof AccessLost) {
         setHistory([]);
-        openImport(false);
+        setDraftOpen(false);
         report(e.message);
       }
       throw e;
@@ -373,10 +391,17 @@ function DriverBoard({
     choose(c);
     confirming(c !== "rejected");
   }
+  const reviewed = slots.filter(
+    (f) => current.checked.includes(f.version) || fixFor(f, fixes),
+  ).length;
   const canRequest = completeReview && fixes.length > 0;
-  const blocked = editing !== null || importing;
+  const blocked = editing !== null;
   return (
-    <section className="boardBody" aria-label={"Documents for " + driver.name}>
+    <section
+      ref={board}
+      className="boardBody"
+      aria-label={"Documents for " + driver.name}
+    >
       {error && (
         <Feedback retry={!current ? load : undefined}>{error}</Feedback>
       )}
@@ -385,28 +410,45 @@ function DriverBoard({
         <>
           <div className="boardLine boardBar">
             <div className="boardLine">
-              <h3>Submitted documents</h3>
+              <h3>
+                {focused
+                  ? driver.name + " · Submission " + current.attempt
+                  : "Document review"}
+              </h3>
+              <progress
+                aria-label="Review progress"
+                max={slots.length || 1}
+                value={reviewed}
+              />
+              <small aria-live="polite">
+                {reviewed} of {slots.length} checked
+              </small>
               <span className={"boardBadge " + current.outcome}>
                 {labels[current.outcome]}
               </span>
-              <small aria-live="polite">
-                {
-                  slots.filter(
-                    (f) =>
-                      current.checked.includes(f.version) || fixFor(f, fixes),
-                  ).length
-                }{" "}
-                of {slots.length} checked
-              </small>
               {busy && <Busy>{busy}</Busy>}
             </div>
             <div className="boardLine">
               <div ref={setCopyTarget} />
+              {document.fullscreenEnabled && (
+                <button
+                  className="historyButton"
+                  onClick={() => void toggleFocus()}
+                  title={focused ? "Exit focus" : "Expand review"}
+                  aria-label={focused ? "Exit focus" : "Expand review"}
+                >
+                  <Icon
+                    name={focused ? "close" : "zoom"}
+                    size={17}
+                    color="currentColor"
+                  />
+                </button>
+              )}
               {history.length > 1 && (
                 <button
                   className="historyButton"
                   aria-expanded={expanded}
-                  disabled={!!busy || blocked}
+                  disabled={!!busy || editing !== null || draftOpen || !!choice}
                   onClick={() => toggleHistory(!expanded)}
                 >
                   <Icon name="time" size={16} color="currentColor" />
@@ -426,7 +468,7 @@ function DriverBoard({
                 <button
                   key={h.id}
                   aria-pressed={i === index}
-                  disabled={!!busy || blocked}
+                  disabled={!!busy || editing !== null || draftOpen || !!choice}
                   onClick={() => {
                     setIndex(i);
                     toggleHistory(false);
@@ -447,7 +489,11 @@ function DriverBoard({
             </div>
           )}
           {index > 0 && !expanded && (
-            <button className="backLatest" onClick={() => setIndex(0)}>
+            <button
+              disabled={!!busy}
+              className="backLatest"
+              onClick={() => setIndex(0)}
+            >
               <Icon name="back" size={16} />
               Submission {current.attempt} · Back to latest
             </button>
@@ -458,6 +504,31 @@ function DriverBoard({
           <FileReview
             key={current.id}
             copyTarget={copyTarget}
+            deciding={!!choice}
+            onDraft={setDraftOpen}
+            saveDetails={(details, owner_checked) => {
+              void run("Saving verified details…", async () => {
+                const result = await request("import", {
+                  id: current.id,
+                  revision: current.extraction?.revision ?? 0,
+                  details,
+                  owner_checked,
+                  verified: true,
+                });
+                if (!result.extraction)
+                  throw Error("Refresh before saving again.");
+                setHistory((list) =>
+                  list.map((s) =>
+                    s.id === current.id
+                      ? { ...s, extraction: result.extraction }
+                      : s,
+                  ),
+                );
+                setDraftOpen(false);
+                confirming(false);
+                choose(undefined);
+              });
+            }}
             current={current}
             previous={history[index + 1]}
             files={files}
@@ -506,105 +577,7 @@ function DriverBoard({
             }}
           />
           <fieldset disabled={!!busy} className="boardControls">
-            {!importing && (pending || details) && (
-              <div className="boardLine detailBar">
-                {details ? (
-                  <div className="driverFacts">
-                    {[
-                      ["Name on licence", details.driver.name],
-                      ["Registration", details.vehicle.registration_number],
-                      [
-                        "Vehicle",
-                        details.vehicle.vehicle_type +
-                          " · " +
-                          details.vehicle.body_type,
-                      ],
-                      ["Engine", engine ? engine + " CC" : "—"],
-                      [
-                        "Payload",
-                        details.vehicle.payload_kg
-                          ? details.vehicle.payload_kg + " kg"
-                          : "—",
-                      ],
-                    ].map(([k, v]) => (
-                      <div key={k}>
-                        <small>{k}</small>
-                        <strong>{v}</strong>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <strong>Driver and vehicle details</strong>
-                )}
-                <div className="boardLine">
-                  <button
-                    disabled={editing !== null}
-                    onClick={() => {
-                      enterManually(true);
-                      openImport(true);
-                      choose(undefined);
-                    }}
-                  >
-                    <Icon
-                      name={pending ? "edit" : "doc"}
-                      size={16}
-                      color="currentColor"
-                    />
-                    {details
-                      ? pending
-                        ? "Review details"
-                        : "View details"
-                      : "Enter details"}
-                  </button>
-                  {!details && (
-                    <button
-                      disabled={editing !== null}
-                      onClick={() => {
-                        enterManually(false);
-                        openImport(true);
-                        choose(undefined);
-                      }}
-                    >
-                      Import JSON
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-            {importing && (
-              <ManualImport
-                current={current}
-                manual={manual}
-                cancel={() => {
-                  openImport(false);
-                  report("");
-                }}
-                save={(details, owner_checked) => {
-                  void run("Saving verified details…", async () => {
-                    const result = await request("import", {
-                      id: current.id,
-                      revision: current.extraction?.revision ?? 0,
-                      details,
-                      owner_checked,
-                      verified: true,
-                    });
-                    if (!result.extraction)
-                      throw Error("Refresh before saving again.");
-                    setHistory((list) =>
-                      list.map((s) =>
-                        s.id === current.id
-                          ? { ...s, extraction: result.extraction }
-                          : s,
-                      ),
-                    );
-                    openImport(false);
-                    confirming(false);
-                    choose(undefined);
-                  });
-                }}
-              />
-            )}
-            {pending && !importing && (
+            {pending && (
               <>
                 {!choice && (
                   <div className="boardLine decisionBar">
@@ -621,14 +594,16 @@ function DriverBoard({
                               ? "Request " +
                                 missing.name +
                                 " for this engine capacity."
-                              : canApprove
-                                ? "Files and details verified."
-                                : "Verify the driver and vehicle details before approval."}
+                              : draftOpen
+                                ? "Save the compared details before approving."
+                                : canApprove
+                                  ? "Files and details verified."
+                                  : "Verify the driver and vehicle details before approval."}
                     </small>
                     <div className="boardLine">
                       <button
                         className="rejectLink"
-                        disabled={blocked}
+                        disabled={editing !== null}
                         onClick={() => beginDecision("rejected")}
                       >
                         Reject application
@@ -644,7 +619,7 @@ function DriverBoard({
                       ) : (
                         <button
                           className="primary"
-                          disabled={blocked || !canApprove}
+                          disabled={blocked || draftOpen || !canApprove}
                           onClick={() => beginDecision("approved")}
                         >
                           Approve driver
@@ -744,6 +719,8 @@ function DriverBoard({
                           <p>Driver and vehicle details will be verified.</p>
                         )}
                         <small>
+                          {draftOpen &&
+                            "Unsaved field edits will be discarded. "}
                           This decision will be recorded and sent to the
                           driver's inbox.
                         </small>

@@ -4,7 +4,7 @@ export function GalleryMotion({
   kind,
   children,
 }: {
-  kind: "photo" | "tab" | "progress" | "saved" | "error";
+  kind: "photo" | "progress" | "saved" | "error";
   children?: React.ReactNode;
 }) {
   const reduced = useReducedMotion();
@@ -17,9 +17,7 @@ export function GalleryMotion({
     v.setValue(0);
     const animation = Animated.timing(v, {
       toValue: 1,
-      duration: { tab: 500, progress: 860, photo: 360, saved: 360, error: 320 }[
-        kind
-      ],
+      duration: { progress: 860, photo: 360, saved: 360, error: 320 }[kind],
       easing:
         kind === "progress"
           ? Easing.out(Easing.ease)
@@ -80,22 +78,13 @@ export function GalleryMotion({
     v.interpolate({ inputRange: [0, 0.55, 1], outputRange });
   return (
     <Animated.View
-      style={
-        kind === "tab"
-          ? {
-              transform: [
-                { translateY: step([5, -3, 0]) },
-                { scale: step([0.72, 1.16, 1]) },
-              ],
-            }
-          : {
-              opacity: v.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0.18, 1],
-              }),
-              transform: [{ translateY: step([12, 5, 0]) }],
-            }
-      }
+      style={{
+        opacity: v.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0.18, 1],
+        }),
+        transform: [{ translateY: step([12, 5, 0]) }],
+      }}
     >
       {children}
     </Animated.View>

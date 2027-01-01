@@ -90,7 +90,6 @@ async function call(operation: string, payload: object = {}) {
 }
 
 export function DriverSetup({
-  approved,
   email,
   phone,
   photo,
@@ -100,7 +99,6 @@ export function DriverSetup({
   work,
   verified,
 }: {
-  approved: boolean;
   phone?: string;
   email?: string;
   photo?: string | null;
@@ -215,8 +213,8 @@ export function DriverSetup({
     );
   }
   useEffect(() => {
-    if (verified && !open && !approved) refresh();
-  }, [verified, open, rejected, approved]);
+    if (verified && !open) refresh();
+  }, [verified, open, rejected]);
   useEffect(() => {
     if (!viewingPdf || !preview) return;
     let live = true;
@@ -337,22 +335,17 @@ export function DriverSetup({
         />
       </SafeAreaView>
     );
-  if (approved || details) {
-    const page = details ?? "D02";
+  if (details) {
     return (
       <DriverDetails
-        page={page}
-        approved={approved}
+        page={details}
+        approved={false}
         phone={phone}
         email={email}
         photo={photo}
-        back={() => {
-          if (approved && page === "D02") account();
-          else showDetails(page === "D03" ? "D02" : undefined);
-        }}
+        back={() => showDetails(details === "D03" ? "D02" : undefined)}
         next={() => {
-          if (page === "D02") showDetails("D03");
-          else if (approved) account();
+          if (details === "D02") showDetails("D03");
           else {
             showDetails(undefined);
             show(true);

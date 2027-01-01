@@ -37,6 +37,86 @@ test("Sozo entry screens", { timeout: 120000 }, async () => {
       }),
     );
     const [c, d, a] = pages;
+    for (const [page, labels] of [
+      [c, ["Home", "Orders", "Account"]],
+      [d, ["Work", "Listings", "Jobs", "Earnings", "Account"]],
+    ]) {
+      const bar = page.getByRole("tablist");
+      const tabs = bar.getByRole("tab");
+      await bar.waitFor();
+      assert.deepEqual(await tabs.allTextContents(), labels);
+      for (const width of [320, 390, 1440]) {
+        await page.setViewportSize({ width, height: 844 });
+        const box = await bar.boundingBox();
+        assert.ok(box.height <= 58 && box.width <= 392);
+        assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 2);
+        for (const tab of await tabs.all()) {
+          const bounds = await tab.boundingBox();
+          assert.ok(bounds.width >= 48 && bounds.height >= 48);
+          assert.ok(
+            await tab.evaluate((el) =>
+              Array.from(el.querySelectorAll("div")).every(
+                (child) => child.scrollWidth <= child.clientWidth + 1,
+              ),
+            ),
+          );
+        }
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      const highlight = bar.getByTestId("tab-highlight");
+      const aligned = () =>
+        page.waitForFunction(() => {
+          const rect = (selector) =>
+            document.querySelector(selector)?.getBoundingClientRect();
+          const pill = rect('[data-testid="tab-highlight"]');
+          const tab = rect('[role="tab"][aria-selected="true"]');
+          return (
+            pill &&
+            tab &&
+            Math.abs(pill.x - tab.x) < 1 &&
+            Math.abs(pill.width - tab.width) < 1
+          );
+        });
+      await aligned();
+      // Sample the rendered highlight across frames, including the first tap.
+      await highlight.evaluate((pill) => {
+        const start = performance.now();
+        globalThis.tabMotion = [];
+        function sample() {
+          globalThis.tabMotion.push(pill.getBoundingClientRect().x);
+          if (performance.now() - start < 1500) globalThis.requestAnimationFrame(sample);
+        }
+        sample();
+      });
+      for (const index of [1, 0]) {
+        await tabs.nth(index).click();
+        await bar
+          .getByRole("tab", { selected: true, name: labels[index] })
+          .waitFor();
+        await aligned();
+        if (index === 1) {
+          const samples = await page.evaluate(() => globalThis.tabMotion);
+          const end = (await highlight.boundingBox()).x;
+          assert.ok(
+            samples.some((x) => x > samples[0] + 1 && x < end - 1),
+            "Highlight should glide between tabs",
+          );
+        }
+      }
+      await tabs.nth(labels.length - 2).click();
+      await tabs.first().click();
+      await aligned();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await tabs.nth(1).click();
+      const selected = await tabs.nth(1).boundingBox();
+      assert.ok(Math.abs((await highlight.boundingBox()).x - selected.x) < 1);
+      await page.setViewportSize({ width: 320, height: 844 });
+      await aligned();
+      await tabs.first().click();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await aligned();
+    }
     const click = (p, label) =>
       p.getByText(label, { exact: true }).first().click();
     await click(c, "Find a carrier");
@@ -48,8 +128,21 @@ test("Sozo entry screens", { timeout: 120000 }, async () => {
     await c.getByLabel("Close", { exact: true }).click();
     await click(c, "Post a load");
     await c.getByText("Preview only.", { exact: false }).waitFor();
-    await click(d, "Go online");
-    await click(d, "Go offline");
+    const availability = d.getByRole("switch");
+    async function swipe(from, to) {
+      const box = await availability.boundingBox();
+      const y = box.y + box.height / 2;
+      await d.mouse.move(box.x + box.width * from, y);
+      await d.mouse.down();
+      await d.mouse.move(box.x + box.width * to, y, { steps: 20 });
+      await d.mouse.up();
+    }
+    await swipe(0.08, 0.38);
+    await d.getByText("You’re offline", { exact: true }).waitFor();
+    await swipe(0.08, 0.92);
+    await d.getByText("You’re online", { exact: true }).waitFor();
+    await swipe(0.92, 0.08);
+    await d.getByText("You’re offline", { exact: true }).waitFor();
     assert.equal(await a.locator(".desk").count(), 0);
     await a.getByLabel("Email", { exact: true }).waitFor();
     await click(a, "Show");

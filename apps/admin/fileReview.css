@@ -62,8 +62,7 @@
 .historyButton,
 .fileActions,
 .viewerTools,
-.fixEditor > div,
-.driverFacts {
+.fixEditor > div {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -211,12 +210,6 @@
   border-radius: 10px;
   overflow-wrap: anywhere;
 }
-.fileBoard {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: start;
-}
 .fileCard {
   --tone: #d9e1eb;
   --ink: #506276;
@@ -293,9 +286,7 @@
   object-fit: contain;
   display: block;
 }
-.filePicture iframe {
-  pointer-events: none;
-}
+
 .filePicture .busyLabel,
 .noUpload {
   font-size: 12px;
@@ -306,29 +297,6 @@
   display: grid;
   gap: 9px;
   justify-items: center;
-}
-.desk .filePicture .expandPicture {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  display: flex;
-  align-items: end;
-  justify-content: end;
-  cursor: zoom-in;
-  padding: 6px;
-}
-.desk .filePicture .expandPicture:hover {
-  background: #1735530a;
-}
-.expandPicture span {
-  background: #fff;
-  padding: 7px;
-  border-radius: 8px;
-  box-shadow: 0 1px 6px #162a4440;
-  display: grid;
-}
-.filePicture button:focus-visible {
-  outline-offset: -3px;
 }
 .fileActions {
   gap: 6px;
@@ -455,10 +423,6 @@
 .boardControls .rejectDecision:hover {
   background: #982f22;
 }
-.boardControls .decisionBar {
-  border-top: 1px solid #e6ebf1;
-  padding-top: 12px;
-}
 .boardForm,
 .finalDecision,
 .extractFields,
@@ -521,12 +485,6 @@
   width: 18px;
   accent-color: #173553;
 }
-.extractRows {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(min(214px, 100%), 1fr));
-  margin-top: 8px;
-}
 .extractRows label {
   min-width: 0;
 }
@@ -534,9 +492,7 @@
 .boardControls .tooLong {
   color: #9f3122;
 }
-.boardForm .primary {
-  justify-self: start;
-}
+
 .boardControls .finalDecision p {
   margin: 6px 0;
   padding: 0;
@@ -611,38 +567,388 @@
 .fullCard .fixEditor > div {
   justify-content: center;
 }
-@container driverpage (max-width:1120px) {
-  .fileBoard {
-    gap: 8px;
+@media (prefers-reduced-motion: no-preference) {
+  .fixEditor,
+  .boardForm,
+  .finalDecision,
+  .attemptList,
+  .filePicture img {
+    animation: reviewIn 0.18s ease-out;
   }
+}
+@media (prefers-reduced-motion: reduce) {
   .fileCard {
-    padding: 8px;
-    gap: 8px;
+    transition: none;
   }
-  .fileActions button {
-    font-size: 12px;
-  }
-  .fileActions button svg {
-    display: none;
-  }
-  .cardTitle strong {
-    font-size: 14px;
-  }
+}
+/* The file rail and the comparison stay together when the workspace narrows. */
+.boardBar progress {
+  appearance: none;
+  width: 86px;
+  height: 6px;
+  border: none;
+  background: #e7edf3;
+  accent-color: #108261;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.boardBar progress::-webkit-progress-bar {
+  background: #e7edf3;
+}
+.boardBar progress::-webkit-progress-value {
+  background: #108261;
+  border-radius: 10px;
+}
+.fileBoard {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fileRail {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  position: relative;
+  padding: 2px 2px 5px;
+  margin: -2px;
+  scrollbar-width: thin;
+}
+.desk .fileRail button {
+  display: flex;
+  flex: 1 0 132px;
+  min-width: 0;
+  align-items: center;
+  text-align: left;
+  border-radius: 12px;
+  border: 1px solid #dce4ed;
+  padding: 9px 10px;
+  font-size: 13px;
+  line-height: 1.3;
+  gap: 9px;
+}
+.fileRail button:disabled {
+  opacity: 0.8;
+}
+.fileRail button[aria-pressed="true"] {
+  border-color: #214873;
+  background: #f0f6fe;
+  box-shadow: inset 0 0 0 1px #214873;
+}
+.fileRail button small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.fileRail small:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #99a7bb;
+}
+.fileRail .accepted small {
+  color: #086347;
+}
+.fileRail .accepted small:before {
+  background: #139566;
+}
+.fileRail .flagged small {
+  color: #914404;
+}
+.fileRail .flagged small:before {
+  background: #ef8d2a;
+}
+.fileRail img,
+.railIcon {
+  flex: none;
+  width: 34px;
+  height: 38px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #e9eef5;
+  display: grid;
+  place-items: center;
+  color: #375171;
+  font-size: 10px;
+}
+.reviewCompare {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(354px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.reviewCompare .fileCard {
+  position: sticky;
+  top: 12px;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--tone);
+}
+.reviewCompare .cardTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  flex-wrap: wrap;
+}
+.reviewCompare .cardTitle > div {
+  margin: 0;
+}
+.reviewCompare .filePicture {
+  height: clamp(248px, 40dvh, 482px);
+  border-radius: 0;
+  background: #e8edf4;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.filePicture:has(.imageStage) {
+  place-items: start;
+}
+.imageStage {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  overflow: hidden;
+}
+.imageStage img {
+  max-height: 100cqh;
+  max-width: 100cqw;
+}
+.imageStage.quarterTurn img {
+  width: 100cqh;
+  height: 100cqw;
+  max-width: none;
+  max-height: none;
+}
+.previewTools {
+  display: flex;
+  align-items: center;
+  padding: 5px 8px;
+  gap: 3px;
+  background: #f5f7fb;
+  border-bottom: 1px solid #e2e8f0;
+}
+.previewTools > span {
+  flex: 1;
+}
+.desk .previewTools button {
+  min-width: 30px;
+  height: 30px;
+  justify-content: center;
+  font-size: 19px;
+  padding: 4px;
+  border-radius: 7px;
+}
+.desk .previewTools .fitImage {
+  font-size: 12px;
+  min-width: 42px;
+}
+.desk .fileCard .fileActions {
+  padding: 12px;
+  gap: 9px;
+}
+.desk .reviewCompare .fileActions button {
+  font-size: 14px;
+  padding: 11px 6px;
+  gap: 6px;
+}
+.desk .reviewCompare .acceptMark[aria-pressed="false"] {
+  background: #09684f;
+  color: white;
+}
+.desk .reviewCompare .acceptMark[aria-pressed="false"]:hover:not(:disabled) {
+  background: #07563e;
+}
+.reviewCompare .fixEditor {
+  padding: 12px;
+}
+.reviewCompare :is(.pastReason, .fileReason) {
+  margin: 0 12px 10px;
+}
+.comparisonFields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  position: sticky;
+  top: 12px;
+}
+.reviewCompare .boardForm {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #dae2ed;
+  gap: 13px;
+  padding: 16px;
+}
+.boardForm .editLink {
+  padding: 3px 0;
+  font-size: 13px;
+  color: #436080;
+}
+.boardForm .editLink:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+.boardForm h4 {
+  font-size: 14px;
+}
+.boardForm .detailTabs {
+  display: flex;
+  background: #edf1f6;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.desk .detailTabs button {
+  flex: auto;
+  font-size: 13px;
+  padding: 8px 4px;
+  gap: 5px;
+  justify-content: center;
+  border-radius: 8px;
+  color: #4d6078;
+}
+.desk .detailTabs button[aria-pressed="true"] {
+  background: white;
+  color: #173553;
+  box-shadow: 0 1px 4px #0d223322;
+}
+.detailTabs i {
+  width: 6px;
+  height: 6px;
+  background: #c35b08;
+  border-radius: 50%;
+}
+.fieldGroup > small,
+.boardForm.intake h3 + small {
+  display: block;
+  margin-top: 5px;
+}
+.fieldGroup .referenceNote {
+  color: #974000;
+}
+.reviewCompare .extractRows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-top: 12px;
+}
+.reviewCompare .extractRows label {
+  display: flex;
+  flex-direction: column;
+  color: #344962;
+  font-size: 13px;
+}
+.reviewCompare .extractRows input {
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 14px;
+  margin-top: 5px;
+  flex: none;
+}
+.reviewCompare .extractRows input:read-only {
+  background: #f6f8fa;
+  border-color: transparent;
+}
+.extractRows input[aria-invalid="true"] {
+  border-color: #c46043;
+  background: #fffaf7;
+}
+.extractRows small[role="alert"] {
+  line-height: 1.3;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.boardForm .compareSave {
+  display: grid;
+  gap: 9px;
+  border-top: 1px solid #e4eaf1;
+  padding-top: 12px;
+}
+.boardForm .compareSave .grant {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.boardForm .compareSave input {
+  flex-shrink: 0;
+  margin: 0;
+}
+.boardForm .validationPassed {
+  color: #096448;
+  font-weight: 600;
+}
+.desk .boardForm .issueJump {
+  color: #904506;
+  background: #fff3df;
+  justify-content: center;
+  font-size: 13px;
+}
+.desk .boardForm .primary,
+.desk .manualStart {
+  justify-self: stretch;
+  justify-content: center;
+}
+.desk .manualStart {
+  border: 1px solid #d6dfeb;
+}
+.boardForm.intake textarea {
+  background: #f8fafd;
+  resize: vertical;
+  font-size: 13px;
+  line-height: 1.6;
+  border: 1px dashed #a5b6cc;
+}
+.boardForm.intake textarea:focus {
+  border-style: solid;
+  outline: 2px solid #28567a;
+  outline-offset: 1px;
+}
+.boardControls .decisionBar {
+  padding: 0;
+  border: 0;
+}
+.boardControls .decisionBar > small {
+  flex: 1 1 230px;
+}
+@container driverpage (max-width:1000px) {
   .boardBody {
     padding: 14px;
   }
-}
-@container driverpage (max-width:879px) {
-  .fileBoard {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .fileRail button {
+    flex-basis: 136px;
+  }
+  .reviewCompare {
+    gap: 10px;
+  }
+  .reviewCompare .boardForm {
+    padding: 12px;
   }
   .boardCount {
     display: none;
   }
+  .reviewCompare .extractRows {
+    gap: 9px;
+  }
 }
-@container driverpage (max-width:579px) {
-  .fileBoard {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@container driverpage (max-width:720px) {
+  .reviewCompare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reviewCompare .fileCard,
+  .comparisonFields {
+    position: static;
+  }
+  .reviewCompare .filePicture {
+    height: clamp(190px, 32dvh, 332px);
   }
   .desk .driverHead {
     gap: 8px;
@@ -657,27 +963,13 @@
   }
   .boardBody {
     padding: 10px;
+    gap: 12px;
   }
-  .cardTitle > div {
-    min-height: 24px;
+  .boardBar > .boardLine {
+    gap: 8px;
   }
-  .fileActions button {
-    flex-basis: 100%;
-  }
-  .fileActions {
-    gap: 5px;
-  }
-  .fileActions button svg {
-    display: block;
-  }
-  .filePicture {
-    height: 130px;
-  }
-  .fileCard .cardTitle strong {
-    font-size: 13px;
-  }
-  .fileBoard .fileCard {
-    padding: 7px;
+  .boardBar progress {
+    width: 50px;
   }
   .boardViewer[open] {
     padding: 7px;
@@ -688,26 +980,72 @@
   .boardViewer .fullCard {
     padding: 9px;
   }
-  .boardViewer .fileActions button {
-    flex-basis: auto;
+  .desk .fileCard .fileActions {
+    padding: 9px;
+  }
+  .desk .previewTools button {
+    min-width: 26px;
+  }
+  .desk .detailTabs button {
+    font-size: 12px;
+  }
+  .reviewCompare .extractRows {
+    grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
   }
 }
-@container driverpage (max-width:309px) {
-  .fileBoard {
-    grid-template-columns: 1fr;
-  }
+.boardBody:fullscreen {
+  display: block;
+  overflow: auto;
+  background: white;
+  padding: 18px clamp(14px, 3vw, 80px);
+  container: driverpage / inline-size;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .fixEditor,
-  .boardForm,
-  .finalDecision,
-  .attemptList,
-  .filePicture img {
-    animation: reviewIn 0.18s ease-out;
-  }
+.boardBody:fullscreen > * + * {
+  margin-top: 14px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .fileCard {
-    transition: none;
+.boardBody:fullscreen .filePicture {
+  height: clamp(235px, calc(100dvh - 386px), 800px);
+}
+.boardBody:fullscreen .boardBar h3 {
+  max-width: min(430px, 44vw);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fileRail {
+  scroll-margin-top: 12px;
+}
+.desk .boardForm .primary,
+.desk .manualStart {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+}
+.desk .boardForm .editLink {
+  font-size: 13px;
+}
+.desk .reviewCompare .fileActions button {
+  white-space: normal;
+}
+.desk .previewTools button:focus-visible,
+.desk .fileRail button:focus-visible {
+  outline-offset: -3px;
+}
+.desk .fileBoard .fileRail button > span:last-child {
+  min-width: 0;
+}
+@container driverpage (max-width:420px) {
+  .previewTools {
+    flex-wrap: wrap;
+  }
+  .boardBar > .boardLine {
+    gap: 6px;
+  }
+  .desk .boardBody .historyButton {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .desk .reviewCompare .fileActions button {
+    font-size: 13px;
   }
 }

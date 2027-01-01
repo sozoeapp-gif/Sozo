@@ -20,7 +20,7 @@ type Props = {
   phone?: string;
   email?: string;
   back: () => void;
-  next: () => void;
+  next?: () => void;
   approved: boolean;
 };
 export function DriverDetails({
@@ -75,18 +75,16 @@ export function DriverDetails({
         ["Licence expiry", info?.driver.licence_expiry],
       ]
     : [
-        ["Registration", v?.registration_number],
+        ["RC registration number", v?.registration_number],
         ["Vehicle type", v?.vehicle_type],
-        ["Body", v?.body_type],
-        ["Payload capacity", v ? v.payload_kg + " kg" : undefined],
-        ["Manufacturer", v?.manufacturer],
-        ["Model", v?.model],
+        ["Body type", v?.body_type],
         ["Engine capacity", v ? v.engine_cc + " CC" : undefined],
-        ["Insurance expiry", info?.insurance_expiry],
+        ["Payload capacity", v ? v.payload_kg + " kg" : undefined],
       ];
-  // Show the gallery's core rows until the rest of the approved record exists.
-  if (!info) rows.length = personal ? 3 : 4;
-  if (!personal && info?.permit_expiry)
+  if (!info && personal) rows.length = 3;
+  if (!personal && next && info)
+    rows.push(["Insurance expiry", info.insurance_expiry]);
+  if (!personal && next && info?.permit_expiry)
     rows.push(["Permit expiry", info.permit_expiry]);
   return (
     <SafeAreaView style={s.page}>
@@ -157,12 +155,14 @@ export function DriverDetails({
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.name}>
-                    {v ? v.manufacturer + " " + v.model : "Vehicle documents"}
+                    {v?.vehicle_type ?? "Vehicle details"}
                   </Text>
                   <Text style={s.note}>
                     {v
                       ? "Verified registration"
-                      : "Registration certificate and insurance"}
+                      : approved
+                        ? "Details unavailable"
+                        : "Pending verification"}
                   </Text>
                 </View>
               </View>
@@ -202,8 +202,8 @@ export function DriverDetails({
       <View style={{ padding: 20 }}>
         <Button
           disabled={!error && info === undefined}
-          onPress={error ? () => reload((n) => n + 1) : next}
-          label={error ? "Retry" : !personal && approved ? "Done" : "Continue"}
+          onPress={error ? () => reload((n) => n + 1) : (next ?? back)}
+          label={error ? "Retry" : next ? "Continue" : "Done"}
         />
       </View>
     </SafeAreaView>
