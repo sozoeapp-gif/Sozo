@@ -7,7 +7,7 @@ import { pickProfilePhoto } from "./profilePhoto";
 import { notificationPreferences } from "@sozo/api/preferences";
 import { MobileAccount, AccountSettings } from "@sozo/ui/MobileAccount";
 import React, { useEffect, useState, useRef } from "react";
-import { BackHandler } from "react-native";
+import { BackHandler, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { SignInScreen } from "@sozo/ui/welcome";
@@ -132,6 +132,7 @@ function AccountFlow({
     else router.replace("/");
   };
   useEffect(() => {
+    if (Platform.OS === "web") return;
     if (ready && access.screen) {
       const sub = BackHandler.addEventListener("hardwareBackPress", () => {
         if (!access.busy) BackHandler.exitApp();
