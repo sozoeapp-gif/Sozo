@@ -30,7 +30,7 @@ export default function Entry() {
       onStart={() => {
         if (opening.current) return;
         opening.current = true;
-        router.replace("/sign-in");
+        router.push("/sign-in");
       }}
     />
   );
