@@ -7,13 +7,14 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  Easing,
   Animated,
+  Easing,
+  I18nManager,
   Platform,
 } from "react-native";
-import { GalleryMotion, useReducedMotion } from "./motion";
+import { useReducedMotion } from "./motion";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { paths } from "./icons";
 
 export const colors = {
@@ -95,25 +96,48 @@ export const s = StyleSheet.create({
   },
   tab: {
     flex: 1,
+    minWidth: 0,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 56,
-    gap: 3,
-    borderRadius: 30,
+    minHeight: 48,
+    gap: 2,
+    borderRadius: 24,
+    paddingVertical: 4,
+  },
+  tabLabel: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#566373",
+    textAlign: "center",
+    includeFontPadding: false,
+    maxWidth: "100%",
   },
   tabs: {
-    marginHorizontal: 12,
-    marginBottom: 10,
-    marginTop: 2,
-    gap: 1,
-    paddingVertical: 5,
-    paddingHorizontal: 6,
-    borderRadius: 36,
+    alignSelf: "center",
+    width: "92%",
+    maxWidth: 392,
+    marginBottom: 8,
+    marginTop: 4,
+    padding: 3,
+    borderRadius: 30,
     borderWidth: 1,
-    backgroundColor: c.surface,
-    borderColor: "#16293F17",
+    backgroundColor: "rgba(255,255,255,0.94)",
+    borderColor: "#E5EAF0",
     flexDirection: "row",
-    boxShadow: "0 7px 24px #10243824, 0 2px 5px #1421310d",
+    boxShadow: "0 4px 16px #17355312, 0 1px 3px #17355308",
+  },
+  tabTrack: { flex: 1, flexDirection: "row" },
+  tabGlass: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    start: 0,
+    borderRadius: 24,
+    backgroundColor: "rgba(210,225,241,0.68)",
+    borderWidth: 1,
+    borderColor: "#D5E2EF",
+    boxShadow: "0 1px 3px #1735530D",
+    overflow: "hidden",
   },
   overlay: {
     flex: 1,
@@ -411,7 +435,6 @@ export function Sheet({
 }
 export const art = {
   day: require("./day.png"),
-  map: require("./map.png"),
   van: require("./van.png"),
 };
 
@@ -424,21 +447,70 @@ export function Tabs({
   selected: number;
   onChange: (index: number, label: string) => void;
 }) {
+  const items = driver ? driverTabs : customerTabs;
+  const [width, measure] = useState(0);
+  const reduced = useReducedMotion();
+  const position = React.useRef(new Animated.Value(selected)).current;
+  const translateX = React.useMemo(
+    () => Animated.multiply(position, I18nManager.isRTL ? -width : width),
+    [position, width],
+  );
+  React.useLayoutEffect(() => {
+    if (reduced) {
+      position.setValue(selected);
+      return;
+    }
+    // Keep one moving highlight, even when another tap interrupts the slide.
+    const slide = Animated.timing(position, {
+      toValue: selected,
+      duration: 240,
+      easing: Easing.bezier(0.22, 0.7, 0.25, 1),
+      useNativeDriver: Platform.OS !== "web",
+      isInteraction: false,
+    });
+    slide.start();
+    return () => slide.stop();
+  }, [selected, position, reduced]);
   return (
     <View
       accessibilityRole="tablist"
-      style={[s.tabs, !driver && { marginHorizontal: "5%" }]}
+      style={[s.tabs, !driver && { width: "84%", maxWidth: 316 }]}
     >
-      {(driver ? driverTabs : customerTabs).map(([label, icon], i) => (
-        <DockItem
-          key={label}
-          label={label}
-          icon={icon}
-          driver={driver}
-          active={i === selected}
-          open={() => onChange(i, label)}
-        />
-      ))}
+      <View
+        style={s.tabTrack}
+        onLayout={({ nativeEvent }) =>
+          measure(nativeEvent.layout.width / items.length)
+        }
+      >
+        {width > 0 && (
+          <Animated.View
+            testID="tab-highlight"
+            pointerEvents="none"
+            accessible={false}
+            style={[s.tabGlass, { width, transform: [{ translateX }] }]}
+          >
+            <Svg width="100%" height="100%">
+              <Defs>
+                <LinearGradient id="tabSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <Stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.9} />
+                  <Stop offset="46%" stopColor="#FFFFFF" stopOpacity={0.32} />
+                  <Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0.06} />
+                </LinearGradient>
+              </Defs>
+              <Rect width="100%" height="100%" fill="url(#tabSheen)" />
+            </Svg>
+          </Animated.View>
+        )}
+        {items.map(([label, icon], i) => (
+          <DockItem
+            key={label}
+            label={label}
+            icon={icon}
+            active={i === selected}
+            open={() => onChange(i, label)}
+          />
+        ))}
+      </View>
     </View>
   );
 }
@@ -446,87 +518,38 @@ export function Tabs({
 function DockItem({
   label,
   icon,
-  driver,
   active,
   open,
 }: {
   label: string;
   icon: SymbolName;
-  driver: boolean;
   active: boolean;
   open: () => void;
 }) {
-  const reduced = useReducedMotion();
-  const progress = React.useRef(new Animated.Value(1)).current;
-  React.useEffect(() => {
-    if (!active || reduced) {
-      progress.setValue(1);
-      return;
-    }
-    progress.setValue(0);
-    const animation = Animated.timing(progress, {
-      toValue: 1,
-      duration: 380,
-      easing: Easing.bezier(0.2, 0.75, 0.22, 1),
-      useNativeDriver: Platform.OS !== "web",
-      isInteraction: false,
-    });
-    animation.start();
-    return () => animation.stop();
-  }, [active, reduced, progress]);
-  const wide = active && !driver;
   return (
     <Pressable
       accessibilityRole="tab"
+      accessibilityLabel={label}
       accessibilityState={{ selected: active }}
       aria-selected={active}
-      style={{ flex: wide ? 1.22 : 1, minWidth: 0 }}
+      style={({ pressed }) => [s.tab, pressed && { opacity: 0.7 }]}
       onPress={() => {
         if (!active) open();
       }}
     >
-      <Animated.View
-        style={[
-          s.tab,
-          { paddingVertical: 5 },
-          wide && { flexDirection: "row", gap: 6 },
-          active && {
-            backgroundColor: c.ink,
-            opacity: progress.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0.48, 1],
-            }),
-            transform: [
-              {
-                scale: progress.interpolate({
-                  inputRange: [0, 0.65, 1],
-                  outputRange: [0.9, 1.035, 1],
-                }),
-              },
-            ],
-          },
-        ]}
+      <Icon
+        name={icon}
+        size={20}
+        stroke={active ? 2.2 : 1.8}
+        color={active ? c.accent : s.tabLabel.color}
+      />
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[s.tabLabel, active && { fontWeight: "700", color: c.accent }]}
       >
-        {active ? (
-          <GalleryMotion kind="tab">
-            <Icon name={icon} size={23} stroke={2.2} color={c.gold} />
-          </GalleryMotion>
-        ) : (
-          <Icon name={icon} size={23} color={c.muted} />
-        )}
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          style={{
-            flexShrink: 1,
-            fontSize: driver ? 12 : wide ? 14 : 13,
-            fontWeight: active ? "700" : "500",
-            color: active ? c.surface : c.muted,
-          }}
-        >
-          {label}
-        </Text>
-      </Animated.View>
+        {label}
+      </Text>
     </Pressable>
   );
 }

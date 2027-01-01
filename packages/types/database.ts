@@ -132,16 +132,12 @@ export type ExtractionData = {
     licence_number: string;
     licence_expiry: string;
     date_of_birth: string | null;
-    categories: string | null;
   };
   vehicle: {
     registration_number: string;
     owner_name: string;
-    manufacturer: string;
-    model: string;
     vehicle_type: string;
     body_type: string;
-    fuel_type: string | null;
     engine_cc: number;
     payload_kg: number;
   };
@@ -168,7 +164,11 @@ export type VerifiedDetails = {
     ExtractionData["driver"],
     "name" | "licence_number" | "licence_expiry"
   >;
-  vehicle: Omit<ExtractionData["vehicle"], "owner_name" | "fuel_type">;
+  vehicle: Omit<ExtractionData["vehicle"], "owner_name"> & {
+    // Earlier approvals may still have these values.
+    manufacturer: string | null;
+    model: string | null;
+  };
   insurance_expiry: string;
   permit_expiry: string | null;
 };
@@ -181,6 +181,27 @@ export type Submission = Omit<ReviewRow, "name"> & {
   reason: string | null;
   decided: string | null;
   cc: number | null;
+};
+export type AccountSubmission = Pick<
+  Submission,
+  | "attempt"
+  | "submitted"
+  | "outcome"
+  | "rules"
+  | "decided"
+  | "correction"
+  | "reason"
+  | "fixes"
+>;
+export type AccountDocuments = {
+  drafts: {
+    name: string;
+    side: DriverSide;
+    version: string;
+    mime: string;
+    saved: string;
+  }[];
+  history: AccountSubmission[];
 };
 export type ReviewResponse = {
   fixes?: FileFix[];
@@ -206,6 +227,10 @@ export type Database = {
       driver_verified_details: {
         Args: Record<never, never>;
         Returns: { details: VerifiedDetails | null };
+      };
+      driver_account_documents: {
+        Args: { file_version?: string };
+        Returns: AccountDocuments | { mime: string; content: string };
       };
       driver_documents: {
         Args: { operation: string; payload: object };

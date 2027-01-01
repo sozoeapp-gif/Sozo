@@ -52,6 +52,7 @@ function MenuItem({
 }
 export function MobileAccount({
   vehicle,
+  documents,
   pickPhoto,
   details,
   normalize,
@@ -71,6 +72,7 @@ export function MobileAccount({
   settings: () => void;
   signOut: () => void;
   vehicle: () => void;
+  documents: () => void;
   help: () => void;
 } & EditProps) {
   const inbox = React.useContext(InboxContext);
@@ -135,11 +137,10 @@ export function MobileAccount({
               }}
             />
             {driver && (
-              <MenuItem
-                icon="truck"
-                name="Vehicle and documents"
-                open={vehicle}
-              />
+              <>
+                <MenuItem icon="truck" name="Vehicle" open={vehicle} />
+                <MenuItem icon="doc" name="Documents" open={documents} />
+              </>
             )}
             <MenuItem
               icon="bell"

@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type {
   Submission,
+  ExtractionData,
   DriverSide,
   ReviewResponse,
   FileFix,
 } from "@sozo/types/database";
+import { documentGroup, type Group } from "./extraction";
+import { ManualImport } from "./ManualImport";
 import { Icon } from "./Icon";
 import { sideNames, sidesOf } from "./VerificationRow";
 import { Busy } from "./Feedback";
@@ -46,6 +49,9 @@ const shortcuts = [
 ];
 type Source = { url: string; pdf: boolean; blob: Blob };
 type Props = {
+  onDraft: (value: boolean) => void;
+  saveDetails: (details: ExtractionData, owner: boolean) => void;
+  deciding: boolean;
   copyTarget: HTMLDivElement | null;
   current: Submission;
   previous?: Submission;
@@ -63,6 +69,9 @@ type Props = {
 };
 export function FileReview({
   copyTarget,
+  onDraft,
+  saveDetails,
+  deciding,
   current,
   previous,
   files,
@@ -82,8 +91,45 @@ export function FileReview({
   const viewer = useRef<HTMLDialogElement>(null);
   const pending = current.outcome === "pending";
   const submitted = files.flatMap((file, i) => (file.version ? [i] : []));
+  const [active, setActive] = useState(() => {
+    const first = submitted.find(
+      (i) =>
+        !current.checked.includes(files[i].version!) &&
+        !fixFor(files[i], current.fixes),
+    );
+    return first ?? submitted[0] ?? 0;
+  });
+  const [override, changeGroup] = useState<Group>();
+  const [rotation, rotate] = useState(0);
+  const strip = useRef<HTMLDivElement>(null);
+  const editor = useRef<HTMLFieldSetElement>(null);
+  const groupFor = (i: number) => documentGroup(files[i]?.title ?? "");
+  const section = override ?? groupFor(active) ?? "driver";
+  const locked = busy || deciding || editing !== null;
+  function display(i: number) {
+    setActive(i);
+    changeGroup(undefined);
+    rotate(0);
+    scale(1);
+  }
+  useEffect(() => {
+    const rail = strip.current;
+    const tab = rail?.children[active] as HTMLElement | undefined;
+    if (rail && tab)
+      rail.scrollLeft =
+        tab.offsetLeft - (rail.clientWidth - tab.clientWidth) / 2;
+  }, [active]);
+  function compare(group: Group) {
+    if (groupFor(active) === group) return changeGroup(undefined);
+    const match =
+      submitted.find((i) => groupFor(i) === group) ??
+      files.findIndex((_, i) => groupFor(i) === group);
+    if (match >= 0) display(match);
+    else changeGroup(group);
+  }
   const position = view === null ? -1 : submitted.indexOf(view);
   const open = (i: number) => {
+    if (i !== active) display(i);
     scale(1);
     select(i);
     if (!viewer.current?.open) viewer.current?.showModal();
@@ -96,7 +142,12 @@ export function FileReview({
   useEffect(() => {
     if (view === null) return;
     function move(e: KeyboardEvent) {
-      if (e.target instanceof HTMLInputElement || busy || editing !== null)
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        busy ||
+        editing !== null
+      )
         return;
       if (e.key === "ArrowLeft" && position > 0) open(submitted[position - 1]);
       if (e.key === "ArrowRight" && position + 1 < submitted.length)
@@ -167,17 +218,21 @@ export function FileReview({
       delete next[i];
       return next;
     });
-    if (view !== null && action !== "clear") {
-      const next = [
-        ...submitted.slice(position + 1),
-        ...submitted.slice(0, position),
-      ].find(
+    if (action !== "clear") {
+      const position = submitted.indexOf(i);
+      const next = (
+        position < 0
+          ? submitted
+          : [...submitted.slice(position + 1), ...submitted.slice(0, position)]
+      ).find(
         (n) =>
           !current.checked.includes(files[n].version!) &&
           !fixFor(files[n], current.fixes),
       );
-      if (next === undefined) close();
-      else open(next);
+      if (next !== undefined) {
+        if (view !== null) open(next);
+        else display(next);
+      } else if (view !== null) close();
     }
   }
   function card(i: number, full = false) {
@@ -207,13 +262,20 @@ export function FileReview({
               : pending
                 ? "To check"
                 : "Submitted";
-    const blocked = busy || (editing !== null && !writing);
+    const blocked = busy || deciding || (editing !== null && !writing);
     const fail = () => {
       if (version) setSources((old) => ({ ...old, [version]: null }));
     };
     const onLoad = () => {
       if (version) ready((old) => ({ ...old, [version]: true }));
     };
+    const step = submitted.indexOf(i);
+    const another = submitted.some(
+      (n) =>
+        n !== i &&
+        !current.checked.includes(files[n].version!) &&
+        !fixFor(files[n], current.fixes),
+    );
     const id = (full ? "viewer-note-" : "card-note-") + i;
     return (
       <article
@@ -237,7 +299,7 @@ export function FileReview({
             </span>
           </div>
         </div>
-        <div className="filePicture">
+        <div className="filePicture" key={version ?? file.id}>
           {!version ? (
             <div className="noUpload">
               <Icon name="doc" color="currentColor" />
@@ -252,47 +314,92 @@ export function FileReview({
               {src.pdf ? (
                 <iframe
                   title={title + " PDF"}
-                  tabIndex={full ? 0 : -1}
-                  src={
-                    src.url +
-                    (full
-                      ? "#view=FitH"
-                      : "#toolbar=0&navpanes=0&scrollbar=0&view=Fit")
-                  }
+                  src={src.url + "#view=FitH&navpanes=0"}
                   onLoad={onLoad}
                   onError={fail}
                 />
               ) : (
-                <img
-                  src={src.url}
-                  alt={title}
-                  onLoad={onLoad}
-                  onError={fail}
-                  style={
-                    full && zoom > 1
-                      ? {
-                          width: zoom * 100 + "%",
-                          height: "auto",
-                          maxWidth: "none",
-                        }
-                      : undefined
+                <div
+                  className={
+                    rotation % 180 ? "imageStage quarterTurn" : "imageStage"
                   }
-                />
-              )}
-              {!full && (
-                <button
-                  className="expandPicture"
-                  aria-label={"Full screen " + title}
-                  onClick={() => open(i)}
+                  style={{ width: zoom * 100 + "%", height: zoom * 100 + "%" }}
                 >
-                  <span>
-                    <Icon name="zoom" size={16} color="currentColor" />
-                  </span>
-                </button>
+                  <img
+                    src={src.url}
+                    alt={title}
+                    onLoad={onLoad}
+                    onError={fail}
+                    style={{ transform: "rotate(" + rotation + "deg)" }}
+                  />
+                </div>
               )}
             </>
           )}
         </div>
+        {!full && (
+          <div className="previewTools">
+            <button
+              aria-label="Previous document"
+              disabled={locked || i === 0}
+              onClick={() => display(i - 1)}
+            >
+              <Icon name="left" size={16} />
+            </button>
+            <small>
+              {step < 0 ? "Missing" : step + 1 + " / " + submitted.length}
+            </small>
+            <button
+              aria-label="Next document"
+              disabled={locked || i === files.length - 1}
+              onClick={() => display(i + 1)}
+            >
+              <Icon name="right" size={16} />
+            </button>
+            <span />
+            {src && !src.pdf && (
+              <>
+                <button
+                  aria-label="Rotate image"
+                  title="Rotate image"
+                  onClick={() => rotate((r) => (r + 90) % 360)}
+                >
+                  ↻
+                </button>
+                <button
+                  aria-label="Zoom out"
+                  disabled={zoom <= 1}
+                  onClick={() => scale(zoom - 0.5)}
+                >
+                  <Icon name="minus" size={16} />
+                </button>
+                <button
+                  className="fitImage"
+                  aria-label="Reset zoom"
+                  onClick={() => scale(1)}
+                >
+                  {zoom * 100}%
+                </button>
+                <button
+                  aria-label="Zoom in"
+                  disabled={zoom >= 3}
+                  onClick={() => scale(zoom + 0.5)}
+                >
+                  <Icon name="plus" size={16} />
+                </button>
+              </>
+            )}
+            {src && (
+              <button
+                title="Full screen"
+                aria-label={"Full screen " + title}
+                onClick={() => open(i)}
+              >
+                <Icon name="zoom" size={17} />
+              </button>
+            )}
+          </div>
+        )}
         {pending && !writing && (
           <div className="fileActions">
             {version && (
@@ -303,7 +410,11 @@ export function FileReview({
                 onClick={() => void mark(i, accepted ? "clear" : "check")}
               >
                 <Icon name="ok" size={15} color="currentColor" />
-                {accepted ? "Undo" : "Accept"}
+                {accepted
+                  ? "Undo acceptance"
+                  : another
+                    ? "Accept & next"
+                    : "Accept"}
               </button>
             )}
             <button
@@ -386,14 +497,115 @@ export function FileReview({
         <CopyForAI
           key={retry}
           target={copyTarget}
-          busy={busy}
+          copied={() => editor.current?.querySelector("textarea")?.focus()}
+          busy={busy || deciding}
           files={submitted.map((i) => ({
             title: files[i].title,
             source: sources[files[i].version!],
           }))}
         />
       )}
-      <div className="fileBoard">{files.map((_, i) => card(i))}</div>
+      <div className="fileBoard">
+        <div
+          onKeyDown={(e) => {
+            if (locked || e.altKey || e.ctrlKey || e.metaKey) return;
+            const direction =
+              e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+            if (!direction) return;
+            e.preventDefault();
+            const from = Array.from(e.currentTarget.children).indexOf(
+              e.target as Element,
+            );
+            const index = from + direction;
+            const button = e.currentTarget.children[index] as
+              HTMLButtonElement | undefined;
+            if (button) {
+              display(index);
+              button.focus({ preventScroll: true });
+            }
+          }}
+          className="fileRail"
+          ref={strip}
+          role="group"
+          aria-label="Document previews"
+        >
+          {files.map((file, i) => {
+            const src = file.version && sources[file.version];
+            const accepted =
+              file.version && current.checked.includes(file.version);
+            const fix = fixFor(file, current.fixes);
+            const group = groupFor(i);
+            const label =
+              group === "vehicle"
+                ? "Registration"
+                : group === "driver"
+                  ? "Licence"
+                  : group === "insurance"
+                    ? "Insurance"
+                    : current.rules.find((r) => r.id === file.id)?.name;
+            return (
+              <button
+                key={file.id + file.side}
+                aria-pressed={active === i}
+                title={file.title}
+                aria-label={file.title}
+                disabled={locked}
+                onClick={() => display(i)}
+                className={fix ? "flagged" : accepted ? "accepted" : ""}
+              >
+                {src && !src.pdf ? (
+                  <img src={src.url} alt="" />
+                ) : (
+                  <span className="railIcon">
+                    {src && src.pdf ? (
+                      "PDF"
+                    ) : (
+                      <Icon name="doc" size={17} color="currentColor" />
+                    )}
+                  </span>
+                )}
+                <span>
+                  {label}
+                  {file.side !== "single" && " · " + sideNames[file.side]}
+                  <small>
+                    {fix
+                      ? "Needs fix"
+                      : accepted
+                        ? "Accepted"
+                        : !file.version
+                          ? "Not supplied"
+                          : pending
+                            ? "To check"
+                            : "Submitted"}
+                  </small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="reviewCompare">
+          {files[active] && card(active)}
+          <fieldset
+            className="comparisonFields"
+            ref={editor}
+            disabled={busy || deciding || editing !== null}
+          >
+            <ManualImport
+              key={current.extraction?.revision ?? 0}
+              current={current}
+              dirty={onDraft}
+              section={section}
+              matched={groupFor(active) === section && !!files[active]?.version}
+              onImport={() => {
+                if (submitted.length) display(submitted[0]);
+                strip.current?.scrollIntoView({ block: "start" });
+              }}
+              selectSection={compare}
+              save={saveDetails}
+            />
+          </fieldset>
+        </div>
+      </div>
       <dialog
         className="boardViewer"
         aria-label="Full screen review"

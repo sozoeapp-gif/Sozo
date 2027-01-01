@@ -1,68 +1,56 @@
-import { useState } from "react";
 import {
   View,
   Text,
   ScrollView,
   Image,
   Pressable,
+  StyleSheet,
   useWindowDimensions,
 } from "react-native";
-import { Phone, Button, Icon, art, s, colors as c } from "@sozo/ui";
+import { Phone, Icon, art, s, colors as c } from "@sozo/ui";
+import { HomeArtwork } from "@sozo/ui/HomeArtwork";
+import { Availability } from "./Availability";
 import { vehicle } from "@sozo/api";
+import driverArt from "../../packages/ui/driver.webp";
+
+const shortcuts = [
+  { label: "My routes", icon: "route", detail: "View your saved routes" },
+  { label: "Find jobs", icon: "search", detail: "Browse available loads" },
+] as const;
+
 export default function Work({
   onAccount,
   setup,
   goOnline,
-  checkingAccess,
+  active,
 }: {
   onAccount?: () => void;
   setup?: () => void;
-  goOnline?: () => void;
-  checkingAccess?: boolean;
+  goOnline?: () => Promise<boolean>;
+  active?: boolean;
 }) {
-  const [online, set] = useState(false);
-  const { width } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  const compact = height < 700;
+  const imageHeight = Math.min(width * 0.76, height * (compact ? 0.27 : 0.35));
   return (
     <Phone onAccount={onAccount} driver>
       {(open) => (
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-          <View style={{ minHeight: 210, flex: 1 }}>
-            <Image
-              source={art.map}
-              style={{ width: "100%", height: "100%", position: "absolute" }}
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <HomeArtwork
+            active={active}
+            source={driverArt}
+            height={imageHeight}
+          />
+          <View style={[s.sheet, styles.work, compact && styles.compact]}>
+            <Availability
+              authorize={goOnline}
+              disabled={!!setup || (!!onAccount && !goOnline)}
             />
-          </View>
-          <View
-            style={[
-              s.sheet,
-              {
-                marginTop: -18,
-                gap: 18,
-                paddingHorizontal: 16,
-                paddingBottom: 14,
-              },
-            ]}
-          >
-            <View style={[s.between, { flexWrap: "wrap" }]}>
-              <Text
-                style={[s.title, { fontSize: Math.min(30, width * 0.067) }]}
-              >
-                {online ? "You’re online" : "You’re offline"}
-              </Text>
-              <Button
-                compact
-                tone={online ? "soft" : "ink"}
-                label={online ? "Go offline" : "Go online"}
-                icon={online ? "pause" : "play"}
-                disabled={!!onAccount && (!goOnline || checkingAccess)}
-                onPress={onAccount ? () => goOnline?.() : () => set(!online)}
-              />
-            </View>
             {setup && (
               <Pressable
                 accessibilityRole="button"
                 onPress={setup}
-                style={s.row}
+                style={[s.row, styles.setup]}
               >
                 <Icon name="shield" />
                 <Text style={[s.note, { flex: 1 }]}>
@@ -74,7 +62,7 @@ export default function Work({
             {!onAccount && (
               <View style={s.row}>
                 <Image source={art.van} style={{ width: 88, height: 44 }} />
-                <View>
+                <View style={styles.copy}>
                   <Text style={s.name}>{vehicle.name}</Text>
                   <Text style={s.note}>
                     {vehicle.registration} · {vehicle.payloadKg} kg
@@ -82,25 +70,30 @@ export default function Work({
                 </View>
               </View>
             )}
-            <View style={s.row}>
-              {["My routes", "Find jobs"].map((label, i) => (
+            <View>
+              {shortcuts.map(({ label, icon, detail }, index) => (
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel={label}
+                  accessibilityHint={detail}
                   key={label}
-                  style={[
+                  style={({ pressed }) => [
                     s.row,
-                    {
-                      flex: 1,
-                      backgroundColor: c.soft,
-                      justifyContent: "center",
-                      borderRadius: 14,
-                      minHeight: 57,
-                    },
+                    styles.shortcut,
+                    compact && styles.shortcutCompact,
+                    index > 0 && styles.divider,
+                    pressed && styles.pressed,
                   ]}
                   onPress={() => open(label)}
                 >
-                  <Icon name={i ? "search" : "route"} />
-                  <Text style={[s.name, { fontSize: 15 }]}>{label}</Text>
+                  <View style={[s.circle, styles.icon]}>
+                    <Icon name={icon} />
+                  </View>
+                  <View style={styles.copy}>
+                    <Text style={s.name}>{label}</Text>
+                    <Text style={s.note}>{detail}</Text>
+                  </View>
+                  <Icon name="right" size={20} />
                 </Pressable>
               ))}
             </View>
@@ -110,3 +103,15 @@ export default function Work({
     </Phone>
   );
 }
+
+const styles = StyleSheet.create({
+  work: { marginTop: -24, gap: 18, paddingTop: 24, paddingBottom: 12 },
+  compact: { gap: 10, paddingTop: 16, paddingBottom: 4, marginTop: -16 },
+  setup: { minHeight: 48 },
+  shortcut: { gap: 14, minHeight: 82, paddingVertical: 12 },
+  shortcutCompact: { minHeight: 66, paddingVertical: 8 },
+  divider: { borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth },
+  pressed: { opacity: 0.65 },
+  icon: { backgroundColor: c.honey },
+  copy: { flex: 1, gap: 3 },
+});

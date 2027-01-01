@@ -2,9 +2,11 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   readImport,
+  savedDraft,
   validateImport,
   ownerMismatch,
   extractionPrompt,
+  documentGroup,
 } = require("../apps/admin/extraction.ts");
 const data = {
   driver: {
@@ -12,16 +14,12 @@ const data = {
     licence_number: "DEMO-DL-001",
     licence_expiry: "2099-12-31",
     date_of_birth: null,
-    categories: null,
   },
   vehicle: {
     registration_number: "TEST 001",
     owner_name: "Test Driver",
-    manufacturer: "Example",
-    model: "Cargo",
     vehicle_type: "Mini truck",
     body_type: "Covered",
-    fuel_type: null,
     engine_cc: 2999,
     payload_kg: 750,
   },
@@ -34,6 +32,18 @@ const data = {
   permit: null,
 };
 const draft = () => readImport(JSON.stringify(data));
+test("Review links document sides to fields without guessing from order", () => {
+  for (const [file, expected] of [
+    ["Driving Licence · Front", "driver"],
+    ["Driver's License · Back", "driver"],
+    ["Registration Certificate (RC) · Back", "vehicle"],
+    ["RC · Front", "vehicle"],
+    ["Vehicle insurance", "insurance"],
+    ["Permit", "permit"],
+    ["Vehicle photo", undefined],
+  ])
+    assert.equal(documentGroup(file), expected, file);
+});
 const check = (d, rules = []) => validateImport(d, rules, "2027-01-01");
 test("The prompt supplies the exact import shape without sample personal data", () => {
   const schema = JSON.parse(
@@ -43,6 +53,33 @@ test("The prompt supplies the exact import shape without sample personal data", 
     Object.keys(check(readImport(JSON.stringify(schema))).issues).length,
   );
   assert.equal(extractionPrompt.includes("Test Driver"), false);
+  for (const section of Object.keys(data)) {
+    assert.deepEqual(
+      Object.keys(schema[section]).sort(),
+      Object.keys(
+        data[section] ?? {
+          permit_number: null,
+          permit_type: null,
+          expiry_date: null,
+        },
+      ).sort(),
+    );
+  }
+});
+test("Older stored details open without retired fields, while fresh imports stay strict", () => {
+  const legacy = {
+    ...data,
+    driver: { ...data.driver, categories: "LMV" },
+    vehicle: {
+      ...data.vehicle,
+      manufacturer: "Example",
+      model: "Cargo",
+      fuel_type: "Diesel",
+    },
+  };
+  assert.deepEqual(check(savedDraft(legacy)), { issues: {}, details: data });
+  assert.equal(legacy.vehicle.model, "Cargo");
+  assert.throws(() => readImport(JSON.stringify(legacy)));
 });
 test("Accept fenced JSON and normalize numbers and absent permit", () => {
   const x = readImport("```json\n" + JSON.stringify(data) + "\n```");
@@ -71,6 +108,8 @@ test("Validate dates, required identifiers, engine, payload and registration", (
     ["insurance", "expiry_date", "2028-02-30"],
     ["vehicle", "engine_cc", "0"],
     ["vehicle", "payload_kg", "1.3"],
+    ["vehicle", "body_type", ""],
+    ["vehicle", "vehicle_type", ""],
     ["insurance", "registration_number", "MISMATCH"],
     ["driver", "licence_number", "---"],
     ["driver", "name", "unknown"],

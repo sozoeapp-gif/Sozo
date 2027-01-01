@@ -359,7 +359,18 @@ export function useGoogleSignIn(
   }
   const incomplete = account && active?.screen === "S05" && idle;
   const checking = (!initialized || (!!account && !active)) && idle && !manage;
+  // Preserve only the last home view during a foreground check. Actions,
+  // details and device permissions still require the current response.
+  const previousHome =
+    checking &&
+    account &&
+    route?.user === account.user &&
+    route.devices?.some((device) => device.current) &&
+    (route.screen === "C01" || route.screen === "D11")
+      ? route.screen
+      : undefined;
   return {
+    previousHome,
     uid: account?.user.uid,
     details: active?.details,
     editProfile,

@@ -8,10 +8,12 @@ type Mode = "both" | "image" | "prompt";
 
 export function CopyForAI({
   target,
+  copied,
   busy,
   files,
 }: {
   target: HTMLDivElement;
+  copied: () => void;
   busy: boolean;
   files: { title: string; source?: { blob: Blob } | null }[];
 }) {
@@ -23,7 +25,7 @@ export function CopyForAI({
   const pending = files.some((f) => !f.source);
 
   async function copy(mode: Mode) {
-    if (job.current || pending || busy) return;
+    if (job.current || (mode !== "prompt" && pending) || busy) return;
     const controller = new AbortController();
     job.current = controller;
     setWorking(true);
@@ -69,11 +71,13 @@ export function CopyForAI({
         throw problem ?? error;
       }
       const { count } = await sheet;
+      if (!controller.signal.aborted && mode === "both") copied();
       const label = count === 1 ? "1 page" : count + " pages";
       setNotice({
         message:
           mode === "both"
-            ? label + " and JSON prompt copied. Paste with Ctrl+V."
+            ? label +
+              " and JSON prompt copied. Paste into your approved AI tool, then paste its reply here."
             : "Combined image copied with the prompt printed above the files.",
       });
     } catch (error) {
@@ -142,10 +146,7 @@ export function CopyForAI({
             >
               Copy image only
             </button>
-            <button
-              disabled={busy || pending}
-              onClick={() => void copy("prompt")}
-            >
+            <button disabled={busy} onClick={() => void copy("prompt")}>
               Copy prompt only
             </button>
             <button

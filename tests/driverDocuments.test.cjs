@@ -9,6 +9,8 @@ const {
   complete,
   progress,
   identify,
+  submittedRows,
+  outcomes,
 } = require("../apps/driver/documentRules.ts");
 const base = {
   sides: "both",
@@ -17,6 +19,76 @@ const base = {
   files: {},
 };
 const valid = { valid: true };
+test("Account shows submission status without inferring rejected files", () => {
+  const rules = [
+    {
+      ...base,
+      id: "L",
+      name: "Licence",
+      files: {
+        front: { version: "a", mime: "image/png" },
+        back: { version: "b", mime: "application/pdf" },
+      },
+    },
+    { ...base, id: "P", name: "Permit", requirement: "optional" },
+  ];
+  const rows = submittedRows({ rules, outcome: "pending" });
+  assert.deepEqual(
+    rows.map((r) => [r.name, r.status, r.version, r.mime]),
+    [
+      ["Licence · Front", "Under review", "a", "image/png"],
+      ["Licence · Back", "Under review", "b", "application/pdf"],
+    ],
+  );
+  assert.equal(
+    submittedRows({ rules, outcome: "approved" })[0].status,
+    "Approved",
+  );
+  assert.equal(outcomes.rejected, "Rejected");
+  const rejected = submittedRows({
+    rules,
+    outcome: "rejected",
+    reason: "Duplicate application",
+  });
+  assert.ok(rejected.every((r) => r.status === "Submitted" && !r.reason));
+});
+
+test("Account keeps correction reasons on the affected sides, including missing files", () => {
+  const rules = [
+    {
+      ...base,
+      id: "L",
+      name: "Licence",
+      files: { front: { version: "a" }, back: { version: "b" } },
+    },
+    { ...base, id: "P", name: "Permit", sides: "single" },
+  ];
+  const rows = submittedRows({
+    rules,
+    outcome: "correction",
+    fixes: [
+      { id: "L", side: "back", reason: "Too dark" },
+      { id: "P", side: "single", reason: "Please add a permit" },
+    ],
+  });
+  assert.deepEqual(
+    rows.map((r) => [r.name, r.status, r.reason, r.version]),
+    [
+      ["Licence · Front", "No changes requested", null, "a"],
+      ["Licence · Back", "Needs a fix", "Too dark", "b"],
+      ["Permit", "Needs a fix", "Please add a permit", undefined],
+    ],
+  );
+  const legacy = submittedRows({
+    rules,
+    outcome: "correction",
+    correction: "L",
+    reason: "Expired",
+  });
+  assert.equal(legacy.length, 2);
+  assert.ok(legacy.every((r) => r.status === "Document flagged" && !r.reason));
+});
+
 test("D07 blocks missing, partial or incompatible uploads and allows complete submissions", () => {
   const licence = {
     ...base,

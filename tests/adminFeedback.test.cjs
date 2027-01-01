@@ -565,68 +565,96 @@ test(
         });
 
       await btn("Full screen Driving Licence");
-      await btn("Zoom in");
-      await btn("Zoom out");
+      const viewer = p.getByRole("dialog", { name: "Full screen review" });
+      await viewer.getByLabel("Zoom in").click();
+      await viewer.getByLabel("Zoom out").click();
       await btn("Next file");
       await btn("Previous file");
       await btn("Close preview");
-      const cards = dialog.locator(".fileBoard article");
-      await cards
-        .nth(0)
-        .getByRole("button", { name: "Accept", exact: true })
-        .click();
-      await see("1 of 2 checked");
-      await cards
-        .nth(1)
-        .getByRole("button", { name: "Accept", exact: true })
-        .click();
-      await see("2 of 2 checked");
+      const cards = dialog.locator(".fileRail button");
+      const active = dialog.locator(".fileBoard article");
+      const group = async (name) =>
+        dialog
+          .getByRole("button", { name: name + " fields", exact: true })
+          .click();
+      await btn("Rotate image");
+      await btn("Zoom in");
+      await btn("Reset zoom");
       assert.ok(await dialog.getByText("Approve driver").isDisabled());
       await btn("Enter details");
-      await dialog
-        .getByLabel("Name as per licence", { exact: false })
-        .first()
-        .waitFor();
-      await btn("Cancel");
-      await btn("Import JSON");
-      await btn("View prompt");
-      assert.match(
-        await dialog.getByLabel("Extraction prompt").inputValue(),
-        /licence_number/,
+      const labels = [];
+      for (const name of [
+        "Driving licence",
+        "Registration certificate",
+        "Vehicle insurance",
+        "Permit",
+      ]) {
+        await group(name);
+        labels.push(
+          ...(await dialog.locator(".extractRows label").allTextContents()),
+        );
+      }
+      assert.equal(labels.length, 17);
+      assert.doesNotMatch(
+        labels.join(" "),
+        /Licence categories|Manufacturer|Model|Fuel type/,
       );
+      for (const label of [
+        "Licence number",
+        "Licence expiry",
+        "Date of birth",
+        "Vehicle type",
+        "Body type",
+        "Permit number",
+        "Permit type",
+        "Permit expiry",
+      ])
+        assert.ok(
+          labels.some((s) => s.includes(label)),
+          label,
+        );
+      await group("Driving licence");
+      await btn("Discard draft");
       await dialog.getByLabel("Extracted JSON").fill("bad");
       await btn("Validate JSON");
       await see("Invalid JSON.");
-      await dialog.getByLabel("Extracted JSON").fill(
-        JSON.stringify({
-          driver: {
-            name: "Test Driver",
-            licence_number: "DEMO-DL-001",
-            licence_expiry: "2099-12-31",
-            date_of_birth: null,
-            categories: null,
-          },
-          vehicle: {
-            registration_number: "TEST 001",
-            owner_name: "Test Driver",
-            manufacturer: "Example",
-            model: "Cargo",
-            vehicle_type: "Mini truck",
-            body_type: "Covered",
-            fuel_type: null,
-            engine_cc: 2999,
-            payload_kg: 750,
-          },
-          insurance: {
-            registration_number: "test-001",
-            policy_number: "TEST-INS-001",
-            provider: "Sample Insurance",
-            expiry_date: "2099-10-04",
-          },
-          permit: null,
-        }),
-      );
-      await btn("Validate JSON");
+      const jsonReply = JSON.stringify({
+        driver: {
+          name: "Test Driver",
+          licence_number: "DEMO-DL-001",
+          licence_expiry: "2099-12-31",
+          date_of_birth: null,
+        },
+        vehicle: {
+          registration_number: "TEST 001",
+          owner_name: "Test Driver",
+          vehicle_type: "Mini truck",
+          body_type: "Covered",
+          engine_cc: 2999,
+          payload_kg: 750,
+        },
+        insurance: {
+          registration_number: "test-001",
+          policy_number: "TEST-INS-001",
+          provider: "Sample Insurance",
+          expiry_date: "2099-10-04",
+        },
+        permit: null,
+      });
+      const paste = async (text) =>
+        dialog.getByLabel("Extracted JSON").evaluate((area, reply) => {
+          const transfer = new globalThis.DataTransfer();
+          transfer.setData("text/plain", reply);
+          area.select();
+          area.dispatchEvent(
+            new globalThis.ClipboardEvent("paste", {
+              clipboardData: transfer,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+        }, text);
+      await paste("```json\n" + jsonReply + "\n```");
       await see("Validation passed");
       if (process.env.SOZO_PREVIEW_DIR) {
         await dialog.locator(".fileBoard img").first().waitFor();
@@ -639,10 +667,24 @@ test(
         });
       }
 
+      assert.equal(
+        await dialog.getByLabel("Licence number").inputValue(),
+        "DEMO-DL-001",
+      );
+      await active.getByRole("button", { name: "Accept & next" }).click();
+      await see("1 of 2 checked");
       await dialog.locator("iframe").waitFor();
+      assert.equal(
+        await dialog.getByLabel("Policy number").inputValue(),
+        "TEST-INS-001",
+      );
+      await active.getByRole("button", { name: "Accept", exact: true }).click();
+      await see("2 of 2 checked");
+      assert.ok(await dialog.getByText("Approve driver").isDisabled());
+      await group("Registration certificate");
       await dialog.getByLabel("Engine capacity from RC").fill("3000");
       await see("Request Permit for this engine capacity.");
-      assert.ok(await dialog.getByText("Save verified details").isDisabled());
+      assert.equal(await dialog.getByText("Save verified details").count(), 0);
       await dialog.getByLabel("Engine capacity from RC").fill("2999");
       await dialog.getByLabel("Registered owner").fill("Other owner");
       await dialog.getByLabel(/I compared/).check();
@@ -652,14 +694,21 @@ test(
       assert.ok(await dialog.getByText("Save verified details").isDisabled());
       await dialog.getByLabel(/I compared/).check();
       await btn("Save verified details");
-      await see("TEST 001");
-      await see("2999 CC");
+      await see("Details saved.");
+      assert.equal(
+        await dialog.getByLabel("RC registration number").inputValue(),
+        "TEST 001",
+      );
+      assert.equal(
+        await dialog.getByLabel("Engine capacity from RC").inputValue(),
+        "2999",
+      );
       await btn("Approve driver");
       assert.equal(outcomes.length, 0);
       await btn("Confirm decision");
 
       await see("Sample driver · Approved");
-      await cards.nth(0).getByRole("button", { name: "Needs fix" }).click();
+      await active.getByRole("button", { name: "Needs fix" }).click();
       assert.ok(await dialog.getByText("Save fix").isDisabled());
       await btn("Blurry");
       if (process.env.SOZO_PREVIEW_DIR)
@@ -673,7 +722,7 @@ test(
       await btn("Save fix");
       await see("1 of 2 checked");
       await dialog.locator("iframe").waitFor();
-      await cards.nth(1).getByRole("button", { name: "Needs fix" }).click();
+      await active.getByRole("button", { name: "Needs fix" }).click();
       await dialog.getByLabel("Reason for driver").fill("New policy needed");
       await btn("Save fix");
       await see("New policy needed");
@@ -785,8 +834,52 @@ test(
         .locator(".fileBoard img")
         .evaluateAll((list) => Promise.all(list.map((el) => el.decode())));
       assert.equal(await cards.count(), 5);
-      assert.equal(await dialog.locator(".fileCard.green").count(), 2);
-      assert.equal(await dialog.locator(".fileCard.orange").count(), 1);
+      assert.equal(await dialog.locator(".fileRail .accepted").count(), 2);
+      assert.equal(await dialog.locator(".fileRail .flagged").count(), 1);
+      await btn("Expand review");
+      await dialog.getByRole("button", { name: "Exit focus" }).waitFor();
+      await paste(jsonReply);
+      await see("Validation passed");
+      assert.equal(await cards.first().getAttribute("aria-pressed"), "true");
+      await dialog.getByLabel("Name as per licence").fill("Corrected value");
+      await cards.first().focus();
+      await p.keyboard.press("ArrowRight");
+      assert.equal(await cards.nth(1).getAttribute("aria-pressed"), "true");
+      assert.equal(
+        await dialog.getByLabel("Name as per licence").inputValue(),
+        "Corrected value",
+      );
+      await group("Registration certificate");
+      assert.equal(await cards.nth(2).getAttribute("aria-pressed"), "true");
+      await cards.nth(3).click();
+      assert.equal(
+        await dialog.getByLabel("Body type").inputValue(),
+        "Covered",
+      );
+      await dialog.getByLabel("Payload capacity").fill("0");
+      await group("Vehicle insurance");
+      await dialog.locator(".issueJump").click();
+      await dialog.getByLabel("Payload capacity").waitFor();
+      assert.equal(
+        await dialog.getByLabel("Payload capacity").inputValue(),
+        "0",
+      );
+      await dialog.getByLabel("Payload capacity").fill("750");
+      if (process.env.SOZO_PREVIEW_DIR)
+        await p.screenshot({
+          path: require("node:path").join(
+            process.env.SOZO_PREVIEW_DIR,
+            "A08-compare.png",
+          ),
+          animations: "disabled",
+        });
+      await btn("Exit focus");
+      await group("Driving licence");
+      assert.equal(
+        await dialog.getByLabel("Name as per licence").inputValue(),
+        "Corrected value",
+      );
+      await btn("Discard draft");
       await p.evaluate(() => globalThis.scrollTo(0, 0));
       await p.mouse.move(0, 0);
       if (process.env.SOZO_PREVIEW_DIR)
