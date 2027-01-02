@@ -3,13 +3,14 @@ import {
   ActivityIndicator,
   Alert,
   BackHandler,
+  Platform,
   Image,
   Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "@sozo/ui/ThemeArt";
 import { SvgXml } from "react-native-svg";
 import { File } from "expo-file-system";
 import { requireOptionalNativeModule } from "expo";
@@ -261,6 +262,7 @@ export function DriverSetup({
   }
   useEffect(() => {
     if (!open) return;
+    if (Platform.OS !== "android") return;
     const handler = BackHandler.addEventListener("hardwareBackPress", () => {
       back();
       return true;
@@ -328,12 +330,12 @@ export function DriverSetup({
   }
   if (!verified)
     return (
-      <SafeAreaView style={[s.page, { justifyContent: "center" }]}>
+      <ThemedPage style={[s.page, { justifyContent: "center" }]}>
         <ActivityIndicator
           accessibilityLabel="Checking access"
           color={colors.accent}
         />
-      </SafeAreaView>
+      </ThemedPage>
     );
   if (details) {
     return (
@@ -413,8 +415,8 @@ export function DriverSetup({
       : "Check the photo"
     : (rule?.name ?? (review ? "Review application" : "Your documents"));
   return (
-    <SafeAreaView style={s.page}>
-      <View style={[s.between, { paddingHorizontal: 16, height: 64 }]}>
+    <ThemedPage style={s.page}>
+      <View style={[s.between, { paddingHorizontal: 16, minHeight: 64 }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Back"
@@ -427,14 +429,14 @@ export function DriverSetup({
         {rule ? (
           <View style={{ width: 44 }} />
         ) : (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            compact
+            tone="accent"
+            label="Refresh"
             accessibilityLabel="Refresh documents"
             disabled={pending}
             onPress={refresh}
-          >
-            <Text style={s.note}>Refresh</Text>
-          </Pressable>
+          />
         )}
       </View>
       <ScrollView
@@ -528,7 +530,7 @@ export function DriverSetup({
                   <View
                     style={{
                       height: 8,
-                      backgroundColor: colors.gold,
+                      backgroundColor: colors.primary,
                       width: total
                         ? (((100 * done) / total + "%") as `${number}%`)
                         : "0%",
@@ -549,7 +551,7 @@ export function DriverSetup({
                     notify("");
                     report("");
                   }}
-                  style={[s.row, { minHeight: 60 }]}
+                  style={[s.row, { minHeight: 60, paddingVertical: 8 }]}
                 >
                   <View style={s.circle}>
                     <Icon name={i === 0 ? "card" : i === 1 ? "doc" : "list"} />
@@ -570,7 +572,9 @@ export function DriverSetup({
                           : sideNames[r.sides]}
                     </Text>
                   </View>
-                  <Text style={s.note}>
+                  <Text
+                    style={[s.note, { maxWidth: "30%", textAlign: "right" }]}
+                  >
                     {fileIssues(r, info).some((f) => !f.resolved)
                       ? "Needs fix"
                       : complete(r)
@@ -622,7 +626,7 @@ export function DriverSetup({
                     }}
                   />
                 ) : (
-                  !error && <ActivityIndicator />
+                  !error && <ActivityIndicator color={colors.accent} />
                 )}
               </View>
             </GalleryMotion>
@@ -632,7 +636,7 @@ export function DriverSetup({
                   <Button
                     key={n}
                     compact
-                    tone="soft"
+                    tone="accent"
                     label={n === 1 ? "Next" : "Previous"}
                     disabled={
                       pending || page + n < 0 || page + n >= rendered.count
@@ -661,7 +665,7 @@ export function DriverSetup({
               ))}
             {!locked && (
               <Button
-                tone="soft"
+                tone="accent"
                 label="Replace file"
                 disabled={pending}
                 onPress={() => choose(rule, preview.side)}
@@ -706,7 +710,7 @@ export function DriverSetup({
                   accessibilityRole="button"
                   key={side}
                   disabled={pending || (!!sideLocked && !rule.files[side])}
-                  style={[s.row, { minHeight: 58 }]}
+                  style={[s.row, { minHeight: 58, paddingVertical: 8 }]}
                   onPress={() => check(rule, side)}
                 >
                   <View style={s.circle}>
@@ -722,7 +726,16 @@ export function DriverSetup({
                       <Text style={s.note}>No changes needed</Text>
                     ) : null}
                   </View>
-                  <Text style={s.note}>
+                  <Text
+                    style={[
+                      s.note,
+                      {
+                        maxWidth: "32%",
+                        textAlign: "right",
+                        color: colors.accent,
+                      },
+                    ]}
+                  >
                     {rule.files[side]
                       ? rule.files[side]?.valid
                         ? "Preview"
@@ -778,6 +791,6 @@ export function DriverSetup({
           }}
         />
       </View>
-    </SafeAreaView>
+    </ThemedPage>
   );
 }

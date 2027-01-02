@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { colors } from "./palette";
 import { AccessibilityInfo, Animated, Easing, Platform } from "react-native";
 export function GalleryMotion({
   kind,
@@ -57,7 +58,7 @@ export function GalleryMotion({
           width: "90%",
           height: 3,
           borderRadius: 4,
-          backgroundColor: "#FFBF24",
+          backgroundColor: colors.primary,
           transformOrigin: "left center",
           opacity: v.interpolate({
             inputRange: [0, 0.8, 1],

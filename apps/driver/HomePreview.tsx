@@ -1,15 +1,16 @@
 import {
   View,
   Text,
-  ScrollView,
   Image,
   Pressable,
   StyleSheet,
   useWindowDimensions,
 } from "react-native";
-import { Phone, Icon, art, s, colors as c } from "@sozo/ui";
+import { Phone, DockScrollView, Icon, art, s, colors as c } from "@sozo/ui";
 import { HomeArtwork } from "@sozo/ui/HomeArtwork";
+import { ThemeArt } from "@sozo/ui/ThemeArt";
 import { Availability } from "./Availability";
+import type { DriverAvailability } from "../useDriverAvailability";
 import { vehicle } from "@sozo/api";
 import driverArt from "../../packages/ui/driver.webp";
 
@@ -22,29 +23,35 @@ export default function Work({
   onAccount,
   setup,
   goOnline,
+  availability,
   active,
 }: {
   onAccount?: () => void;
   setup?: () => void;
   goOnline?: () => Promise<boolean>;
+  availability?: DriverAvailability;
   active?: boolean;
 }) {
   const { height, width } = useWindowDimensions();
   const compact = height < 700;
   const imageHeight = Math.min(width * 0.76, height * (compact ? 0.27 : 0.35));
   return (
-    <Phone onAccount={onAccount} driver>
+    <Phone onAccount={onAccount} driver decoratedSheet>
       {(open) => (
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <DockScrollView showsVerticalScrollIndicator={false}>
           <HomeArtwork
             active={active}
             source={driverArt}
             height={imageHeight}
           />
           <View style={[s.sheet, styles.work, compact && styles.compact]}>
+            <ThemeArt placement="sheet" />
             <Availability
               authorize={goOnline}
-              disabled={!!setup || (!!onAccount && !goOnline)}
+              live={availability}
+              disabled={
+                !!setup || (!!onAccount && (!goOnline || !availability))
+              }
             />
             {setup && (
               <Pressable
@@ -86,7 +93,7 @@ export default function Work({
                   ]}
                   onPress={() => open(label)}
                 >
-                  <View style={[s.circle, styles.icon]}>
+                  <View style={s.circle}>
                     <Icon name={icon} />
                   </View>
                   <View style={styles.copy}>
@@ -98,20 +105,24 @@ export default function Work({
               ))}
             </View>
           </View>
-        </ScrollView>
+        </DockScrollView>
       )}
     </Phone>
   );
 }
 
 const styles = StyleSheet.create({
-  work: { marginTop: -24, gap: 18, paddingTop: 24, paddingBottom: 12 },
+  work: {
+    marginTop: -24,
+    gap: 18,
+    paddingTop: 24,
+    paddingBottom: 12,
+  },
   compact: { gap: 10, paddingTop: 16, paddingBottom: 4, marginTop: -16 },
   setup: { minHeight: 48 },
   shortcut: { gap: 14, minHeight: 82, paddingVertical: 12 },
   shortcutCompact: { minHeight: 66, paddingVertical: 8 },
   divider: { borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth },
   pressed: { opacity: 0.65 },
-  icon: { backgroundColor: c.honey },
   copy: { flex: 1, gap: 3 },
 });

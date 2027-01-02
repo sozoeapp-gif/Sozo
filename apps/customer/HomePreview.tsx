@@ -1,14 +1,18 @@
 import { useState } from "react";
+import { Text, View, Pressable, useWindowDimensions } from "react-native";
 import {
-  ScrollView,
-  Text,
-  View,
-  Pressable,
-  useWindowDimensions,
-} from "react-native";
-import { Phone, Button, Sheet, Icon, art, s, colors as c } from "@sozo/ui";
+  Phone,
+  DockScrollView,
+  Button,
+  Sheet,
+  Icon,
+  art,
+  s,
+  colors as c,
+} from "@sozo/ui";
 import { trips } from "@sozo/api";
 import { HomeArtwork } from "@sozo/ui/HomeArtwork";
+import { ThemeArt } from "@sozo/ui/ThemeArt";
 
 export default function Home({
   onAccount,
@@ -32,28 +36,40 @@ export default function Home({
       ? from + " → " + to
       : "Choose a pickup and drop-off location to continue.";
   return (
-    <Phone onAccount={onAccount}>
+    <Phone onAccount={onAccount} decoratedSheet>
       {() => (
-        <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
+        <DockScrollView bottomSpacing={16}>
           <HomeArtwork
             source={art.day}
             active={active && !dialog}
             height={height < 690 ? 120 : Math.min(height * 0.28, width * 0.65)}
           />
           <View
-            style={[s.sheet, { marginTop: -25, gap: height < 700 ? 10 : 15 }]}
+            style={[
+              s.sheet,
+              {
+                marginTop: -25,
+                gap: height < 700 ? 10 : 15,
+              },
+            ]}
           >
+            <ThemeArt placement="sheet" />
             <View style={s.between}>
-              <Text style={s.title}>Where to?</Text>
+              <Text style={[s.title, { flexShrink: 1 }]}>Where to?</Text>
               <Button
                 compact
-                tone="soft"
+                tone="accent"
                 label={later ? "Later" : "Now"}
                 icon="time"
                 onPress={() => show("Pickup time")}
               />
             </View>
-            <View style={[s.panel, { gap: 0, paddingVertical: 0 }]}>
+            <View
+              style={[
+                s.panel,
+                { backgroundColor: "#EEF5EF", gap: 0, paddingVertical: 0 },
+              ]}
+            >
               {[pickup, destination].map((name, i) => (
                 <Pressable
                   key={name}
@@ -70,14 +86,17 @@ export default function Home({
                       height: 12,
                       borderRadius: i ? 2 : 6,
                       borderWidth: 2,
-                      borderColor: c.ink,
-                      backgroundColor: i ? c.surface : c.gold,
+                      borderColor: c.accent,
+                      backgroundColor: i ? c.surface : c.primary,
                     }}
                   />
                   <Text style={{ flex: 1, fontSize: 16, color: c.ink }}>
                     {(i ? to : from) || name}
                   </Text>
-                  <Icon name={i ? "right" : "aim"} />
+                  <Icon
+                    name={i ? "right" : "aim"}
+                    color={i ? c.ink : c.accent}
+                  />
                 </Pressable>
               ))}
             </View>
@@ -99,7 +118,9 @@ export default function Home({
                       {
                         minHeight: 64,
                         borderRadius: 17,
-                        backgroundColor: i ? "transparent" : "white",
+                        backgroundColor: i ? "transparent" : c.surface,
+                        borderWidth: i ? 0 : 1,
+                        borderColor: c.line,
                         paddingHorizontal: i ? 0 : 10,
                       },
                     ]}
@@ -110,10 +131,11 @@ export default function Home({
                       } else show(name);
                     }}
                   >
-                    <View
-                      style={[s.circle, !i && { backgroundColor: c.honey }]}
-                    >
-                      <Icon name={i ? "time" : "add"} />
+                    <View style={s.circle}>
+                      <Icon
+                        name={i ? "time" : "add"}
+                        color={i ? c.ink : c.accent}
+                      />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={s.name}>{i ? recent.pickup : name}</Text>
@@ -170,7 +192,7 @@ export default function Home({
               </>
             )}
           </Sheet>
-        </ScrollView>
+        </DockScrollView>
       )}
     </Phone>
   );

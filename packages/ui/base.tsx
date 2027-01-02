@@ -11,32 +11,24 @@ import {
   Easing,
   I18nManager,
   Platform,
+  useWindowDimensions,
 } from "react-native";
+import { BlurTargetView, BlurView } from "expo-blur";
+import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { useReducedMotion } from "./motion";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { paths } from "./icons";
+import { colors } from "./palette";
+import { ThemeArt } from "./ThemeArt";
 
-export const colors = {
-  accent: "#173553",
-  page: "#FFFFFF",
-  soft: "#F3F4F6",
-  gold: "#FFBF24",
-  honey: "#FFF0C3",
-  primary: "#10141B",
-  ink: "#111923",
-  muted: "#505966",
-  line: "#DFE3E4",
-  surface: "#FFFFFF",
-  error: "#952F22",
-  success: "#22593E",
-};
+export { colors };
 const c = colors;
 export type SymbolName = keyof typeof paths;
 export function Icon({
   name,
   size = 22,
-  color = c.ink,
+  color = name === "right" || name === "down" ? c.ink : c.accent,
   stroke = 1.8,
 }: {
   name: SymbolName;
@@ -67,8 +59,26 @@ export const s = StyleSheet.create({
   },
   title: { fontSize: 30, fontWeight: "800", letterSpacing: -1, color: c.ink },
   name: { fontSize: 17, fontWeight: "700", color: c.ink },
-  note: { fontSize: 14, color: c.muted },
-  panel: { backgroundColor: c.soft, borderRadius: 18, padding: 16, gap: 14 },
+  note: { fontSize: 14, lineHeight: 20, color: c.muted },
+  panel: {
+    backgroundColor: c.surface,
+    borderWidth: 1,
+    borderColor: c.line,
+    borderRadius: 18,
+    padding: 16,
+    gap: 14,
+  },
+  input: {
+    backgroundColor: c.surface,
+    borderColor: c.outline,
+    borderWidth: 1,
+    borderRadius: 14,
+    minHeight: 52,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    color: c.ink,
+    fontSize: 16,
+  },
   button: {
     flexDirection: "row",
     justifyContent: "center",
@@ -107,7 +117,7 @@ export const s = StyleSheet.create({
   tabLabel: {
     fontSize: 12,
     fontWeight: "500",
-    color: "#566373",
+    color: c.tab,
     textAlign: "center",
     includeFontPadding: false,
     maxWidth: "100%",
@@ -116,27 +126,28 @@ export const s = StyleSheet.create({
     alignSelf: "center",
     width: "92%",
     maxWidth: 392,
-    marginBottom: 8,
-    marginTop: 4,
+    position: "absolute",
+    bottom: 8,
     padding: 3,
     borderRadius: 30,
     borderWidth: 1,
-    backgroundColor: "rgba(255,255,255,0.94)",
-    borderColor: "#E5EAF0",
+    borderColor: "rgba(255,255,255,0.78)",
     flexDirection: "row",
-    boxShadow: "0 4px 16px #17355312, 0 1px 3px #17355308",
+    boxShadow: "0 5px 18px #16241F1A, 0 1px 3px #16241F14",
+  },
+  glass: {
+    ...StyleSheet.absoluteFill,
+    overflow: "hidden",
+    borderRadius: 29,
   },
   tabTrack: { flex: 1, flexDirection: "row" },
-  tabGlass: {
+  tabHighlight: {
     position: "absolute",
     top: 0,
     bottom: 0,
     start: 0,
     borderRadius: 24,
-    backgroundColor: "rgba(210,225,241,0.68)",
-    borderWidth: 1,
-    borderColor: "#D5E2EF",
-    boxShadow: "0 1px 3px #1735530D",
+    backgroundColor: c.accent + "F0",
     overflow: "hidden",
   },
   overlay: {
@@ -149,6 +160,7 @@ export const s = StyleSheet.create({
 const AnimatedButton = Animated.createAnimatedComponent(Pressable);
 export function Button({
   label,
+  accessibilityLabel = label,
   icon,
   onPress,
   compact = false,
@@ -157,20 +169,15 @@ export function Button({
   loading = false,
 }: {
   label: string;
+  accessibilityLabel?: string;
   icon?: SymbolName;
   onPress: () => void;
   compact?: boolean;
-  tone?: "primary" | "soft" | "ink" | "error";
+  tone?: "primary" | "accent" | "ink" | "error";
   disabled?: boolean;
   loading?: boolean;
 }) {
-  const foreground = disabled
-    ? c.muted
-    : tone === "error"
-      ? "#902A26"
-      : tone === "soft"
-        ? c.ink
-        : c.surface;
+  const foreground = c.onPrimary;
   const reduced = useReducedMotion();
   const pulse = React.useRef(new Animated.Value(1)).current;
   function animatePress() {
@@ -194,21 +201,16 @@ export function Button({
     <AnimatedButton
       onPressIn={animatePress}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       aria-busy={loading}
       disabled={disabled || loading}
       onPress={onPress}
       style={[
         s.button,
-        { backgroundColor: disabled ? "#E3E6E6" : c[tone] },
-        !disabled &&
-          tone === "error" && {
-            backgroundColor: "transparent",
-            borderWidth: 1,
-            borderColor: "#D7ABA8",
-          },
-        compact && { minHeight: 46, paddingHorizontal: 12, borderRadius: 26 },
+        { backgroundColor: disabled && !loading ? c.disabled : c[tone] },
+        { paddingVertical: 10, maxWidth: "100%", flexShrink: 1 },
+        compact && { minHeight: 48, paddingHorizontal: 12, borderRadius: 26 },
         !reduced && { transform: [{ scale: pulse }] },
       ]}
     >
@@ -219,13 +221,7 @@ export function Button({
           <ActivityIndicator color={foreground} />
         )
       ) : (
-        icon && (
-          <Icon
-            name={icon}
-            size={19}
-            color={icon === "play" ? c.gold : foreground}
-          />
-        )
+        icon && <Icon name={icon} size={19} color={foreground} />
       )}
       <Text
         style={[
@@ -260,11 +256,13 @@ export const InboxContext = React.createContext<{
   unread: boolean;
 } | null>(null);
 export function Phone({
+  decoratedSheet = false,
   accountHome,
   onAccount,
   driver = false,
   children,
 }: {
+  decoratedSheet?: boolean;
   driver?: boolean;
   onAccount?: () => void;
   accountHome?: () => void;
@@ -275,33 +273,52 @@ export function Phone({
   const docked = React.useContext(InDock);
   const [panel, set] = useState("");
   const close = () => set("");
+  const content = previewTab ? (
+    <View style={{ flex: 1, padding: 20, gap: 16 }}>
+      <Text style={s.title}>
+        {(driver ? driverTabs : customerTabs)[previewTab][0]}
+      </Text>
+      <Text style={s.note}>This section isn’t available yet.</Text>
+    </View>
+  ) : (
+    children(set)
+  );
   return (
     <SafeAreaView
       edges={docked ? ["top", "left", "right"] : undefined}
       style={s.page}
     >
+      {(!decoratedSheet || previewTab !== 0) && <ThemeArt />}
       <View
         style={[
           s.between,
           {
-            height: 68,
+            minHeight: 68,
             paddingHorizontal: 20,
           },
         ]}
       >
         <Text style={s.logo}>Sozo</Text>
-        <View style={s.row}>
+        <View style={[s.row, { flexShrink: 1 }]}>
           {driver && !onAccount && !accountHome && (
             <Pressable
               onPress={() => set("Earnings")}
               style={{
-                backgroundColor: c.ink,
+                backgroundColor: c.primary,
+                minHeight: 44,
+                justifyContent: "center",
+                flexShrink: 1,
                 borderRadius: 24,
                 paddingHorizontal: 10,
                 paddingVertical: 9,
               }}
             >
-              <Text style={[s.name, { color: c.surface, fontSize: 14 }]}>
+              <Text
+                style={[
+                  s.name,
+                  { color: c.onPrimary, fontSize: 14, textAlign: "center" },
+                ]}
+              >
                 ₹1,450 today
               </Text>
             </Pressable>
@@ -322,26 +339,18 @@ export function Phone({
                   width: 9,
                   height: 9,
                   borderRadius: 5,
-                  backgroundColor: c.gold,
+                  backgroundColor: c.primary,
+                  borderColor: c.surface,
+                  borderWidth: 1,
                 }}
               />
             )}
           </Pressable>
         </View>
       </View>
-      {previewTab ? (
-        <View style={{ flex: 1, padding: 20, gap: 16 }}>
-          <Text style={s.title}>
-            {(driver ? driverTabs : customerTabs)[previewTab][0]}
-          </Text>
-          <Text style={s.note}>
-            This section is planned for a later development step.
-          </Text>
-        </View>
+      {docked ? (
+        content
       ) : (
-        children(set)
-      )}
-      {!docked && (
         <Tabs
           driver={driver}
           selected={
@@ -357,12 +366,12 @@ export function Phone({
             if (!i) accountHome?.();
             else onAccount?.();
           }}
-        />
+        >
+          {content}
+        </Tabs>
       )}
       <Sheet title={panel} close={close}>
-        <Text style={s.note}>
-          This section is planned for a later development step.
-        </Text>
+        <Text style={s.note}>This section isn’t available yet.</Text>
       </Sheet>
     </SafeAreaView>
   );
@@ -410,6 +419,7 @@ export function Sheet({
             centered && { borderRadius: 26 },
           ]}
         >
+          <ThemeArt placement="sheet" />
           <View style={s.between}>
             <Text style={[s.title, { fontSize: 24, flex: 1 }]}>{title}</Text>
             <Pressable
@@ -438,119 +448,257 @@ export const art = {
   van: require("./van.png"),
 };
 
-export function Tabs({
+// Reserve space at the end of a scroll, while allowing content to pass under the glass.
+const DockInset = React.createContext(68);
+export function DockScrollView({
+  bottomSpacing = 0,
+  contentContainerStyle,
+  ...props
+}: React.ComponentProps<typeof ScrollView> & { bottomSpacing?: number }) {
+  const inset = React.useContext(DockInset);
+  return (
+    <ScrollView
+      {...props}
+      contentContainerStyle={[
+        contentContainerStyle,
+        { paddingBottom: bottomSpacing + inset },
+      ]}
+    />
+  );
+}
+
+// Expo's web blur adds a fill proportional to the blur radius. Keep the
+// backdrop clear here so the moving content itself supplies the colour.
+const webGlass = {
+  ...s.glass,
+  backdropFilter: "blur(10px) saturate(135%)",
+  WebkitBackdropFilter: "blur(10px) saturate(135%)",
+};
+
+function DockGlass({
+  target,
+}: {
+  target: React.RefObject<React.ComponentRef<typeof View> | null>;
+}) {
+  const liquid = Platform.OS === "ios" && isLiquidGlassAvailable();
+  return (
+    <View style={s.glass} pointerEvents="none">
+      {Platform.OS === "web" ? (
+        <View testID="dock-blur" style={webGlass} />
+      ) : liquid ? (
+        <GlassView
+          glassEffectStyle="clear"
+          colorScheme="light"
+          style={s.glass}
+        />
+      ) : (
+        <BlurView
+          testID="dock-blur"
+          style={s.glass}
+          tint={
+            Platform.OS === "ios" ? "systemUltraThinMaterialLight" : "default"
+          }
+          intensity={24}
+          {...(Platform.OS === "android" && {
+            blurMethod: "dimezisBlurView" as const,
+            blurTarget: target,
+            blurReductionFactor: 2,
+          })}
+        />
+      )}
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="dockSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.46} />
+            <Stop offset="20%" stopColor="#FFFFFF" stopOpacity={0.06} />
+            <Stop offset="55%" stopColor="#FFFFFF" stopOpacity={0} />
+            <Stop offset="92%" stopColor="#FFFFFF" stopOpacity={0.06} />
+            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0.32} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#dockSheen)" />
+      </Svg>
+      <View
+        style={[
+          s.glass,
+          { borderWidth: 1, borderColor: "rgba(20,35,30,0.08)" },
+        ]}
+      />
+    </View>
+  );
+}
+
+function Tabs({
+  children,
   driver = false,
   selected,
   onChange,
 }: {
   driver?: boolean;
   selected: number;
+  children: React.ReactNode;
   onChange: (index: number, label: string) => void;
 }) {
   const items = driver ? driverTabs : customerTabs;
+  const target = React.useRef<React.ComponentRef<typeof View>>(null);
+  const [inset, setInset] = useState(68);
   const [width, measure] = useState(0);
   const reduced = useReducedMotion();
-  const position = React.useRef(new Animated.Value(selected)).current;
-  const translateX = React.useMemo(
-    () => Animated.multiply(position, I18nManager.isRTL ? -width : width),
-    [position, width],
-  );
+  const lead = React.useRef(new Animated.Value(selected)).current;
+  const trail = React.useRef(new Animated.Value(selected)).current;
+  const { translateX, counterX, stretch, inverse } = React.useMemo(() => {
+    // The two edges trade roles on reversal. Limit the pull on long jumps
+    // so the highlight never spans a whole row of unrelated tabs.
+    const stretch = Animated.subtract(lead, trail).interpolate({
+      inputRange: [-0.5, 0, 0.5],
+      outputRange: [1.5, 1, 1.5],
+      extrapolate: "clamp",
+    });
+    const translateX = Animated.multiply(
+      Animated.add(lead, trail),
+      (I18nManager.isRTL ? -width : width) / 2,
+    );
+    return {
+      translateX,
+      counterX: Animated.multiply(translateX, -1),
+      stretch,
+      inverse: Animated.divide(1, stretch),
+    };
+  }, [lead, trail, width]);
   React.useLayoutEffect(() => {
     if (reduced) {
-      position.setValue(selected);
+      lead.setValue(selected);
+      trail.setValue(selected);
       return;
     }
-    // Keep one moving highlight, even when another tap interrupts the slide.
-    const slide = Animated.timing(position, {
+    const timing = {
       toValue: selected,
-      duration: 240,
-      easing: Easing.bezier(0.22, 0.7, 0.25, 1),
       useNativeDriver: Platform.OS !== "web",
       isInteraction: false,
-    });
-    slide.start();
-    return () => slide.stop();
-  }, [selected, position, reduced]);
+    };
+    // Retarget from the current shape, even midway through a pull.
+    const pull = Animated.parallel([
+      Animated.timing(lead, {
+        ...timing,
+        duration: 270,
+        easing: Easing.bezier(0.2, 0.78, 0.28, 1),
+      }),
+      Animated.timing(trail, {
+        ...timing,
+        duration: 390,
+        easing: Easing.bezier(0.44, 0.04, 0.19, 1),
+      }),
+    ]);
+    pull.start();
+    return () => pull.stop();
+  }, [selected, lead, trail, reduced]);
   return (
-    <View
-      accessibilityRole="tablist"
-      style={[s.tabs, !driver && { width: "84%", maxWidth: 316 }]}
-    >
+    <View style={{ flex: 1 }}>
+      <BlurTargetView ref={target} style={{ flex: 1 }}>
+        <DockInset.Provider value={inset}>{children}</DockInset.Provider>
+      </BlurTargetView>
       <View
-        style={s.tabTrack}
-        onLayout={({ nativeEvent }) =>
-          measure(nativeEvent.layout.width / items.length)
-        }
+        onLayout={({ nativeEvent }) => setInset(nativeEvent.layout.height + 12)}
+        accessibilityRole="tablist"
+        style={[s.tabs, !driver && { width: "84%", maxWidth: 316 }]}
       >
-        {width > 0 && (
-          <Animated.View
-            testID="tab-highlight"
-            pointerEvents="none"
-            accessible={false}
-            style={[s.tabGlass, { width, transform: [{ translateX }] }]}
-          >
-            <Svg width="100%" height="100%">
-              <Defs>
-                <LinearGradient id="tabSheen" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <Stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.9} />
-                  <Stop offset="46%" stopColor="#FFFFFF" stopOpacity={0.32} />
-                  <Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0.06} />
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height="100%" fill="url(#tabSheen)" />
-            </Svg>
-          </Animated.View>
-        )}
-        {items.map(([label, icon], i) => (
-          <DockItem
-            key={label}
-            label={label}
-            icon={icon}
-            active={i === selected}
-            open={() => onChange(i, label)}
-          />
-        ))}
+        <DockGlass target={target} />
+        <View
+          style={s.tabTrack}
+          onLayout={({ nativeEvent }) =>
+            measure(nativeEvent.layout.width / items.length)
+          }
+        >
+          {items.map(([label, icon], i) => (
+            <Pressable
+              key={label}
+              accessibilityRole="tab"
+              accessibilityLabel={label}
+              accessibilityState={{ selected: selected === i }}
+              aria-selected={selected === i}
+              style={({ pressed }) => [s.tab, pressed && { opacity: 0.7 }]}
+              onPress={() => {
+                if (selected !== i) onChange(i, label);
+              }}
+            >
+              <TabContent label={label} icon={icon} />
+            </Pressable>
+          ))}
+          {/* Undo the stretch around the pill's centre before offsetting the
+            icon row. Only the glass highlight changes shape. */}
+          {width > 0 && (
+            <Animated.View
+              testID="tab-highlight"
+              pointerEvents="none"
+              aria-hidden
+              importantForAccessibility="no-hide-descendants"
+              style={[
+                s.tabHighlight,
+                { width, transform: [{ translateX }, { scaleX: stretch }] },
+              ]}
+            >
+              <Animated.View
+                style={[
+                  StyleSheet.absoluteFill,
+                  { transform: [{ scaleX: inverse }] },
+                ]}
+              >
+                <Animated.View
+                  style={{
+                    position: "absolute",
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    flexDirection: "row",
+                    width: width * items.length,
+                    transform: [{ translateX: counterX }],
+                  }}
+                >
+                  {items.map(([label, icon]) => (
+                    <View key={label} style={s.tab}>
+                      <TabContent label={label} icon={icon} active />
+                    </View>
+                  ))}
+                </Animated.View>
+              </Animated.View>
+            </Animated.View>
+          )}
+        </View>
       </View>
     </View>
   );
 }
 
-function DockItem({
+function TabContent({
   label,
   icon,
-  active,
-  open,
+  active = false,
 }: {
   label: string;
   icon: SymbolName;
-  active: boolean;
-  open: () => void;
+  active?: boolean;
 }) {
+  const compact = useWindowDimensions().width < 360;
   return (
-    <Pressable
-      accessibilityRole="tab"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
-      aria-selected={active}
-      style={({ pressed }) => [s.tab, pressed && { opacity: 0.7 }]}
-      onPress={() => {
-        if (!active) open();
-      }}
-    >
+    <>
       <Icon
         name={icon}
         size={20}
         stroke={active ? 2.2 : 1.8}
-        color={active ? c.accent : s.tabLabel.color}
+        color={active ? c.onPrimary : s.tabLabel.color}
       />
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
-        style={[s.tabLabel, active && { fontWeight: "700", color: c.accent }]}
+        style={[
+          s.tabLabel,
+          compact && { fontSize: 11 },
+          active && { fontWeight: "700", color: c.surface },
+        ]}
       >
         {label}
       </Text>
-    </Pressable>
+    </>
   );
 }
 
@@ -574,44 +722,45 @@ export function TabShell({
   const title = items[index][0];
   return (
     <SafeAreaView edges={["bottom"]} style={s.page}>
-      <InDock.Provider value={true}>
-        <View style={{ flex: 1, display: index === 0 ? "flex" : "none" }}>
-          {home}
-        </View>
-        <View
-          style={{
-            flex: 1,
-            display: index === items.length - 1 ? "flex" : "none",
-          }}
-        >
-          {profile}
-        </View>
-        {!!middle && (
-          <Phone
-            driver={driver}
-            onAccount={() => select(items.length - 1, true)}
-          >
-            {() => (
-              <View style={{ flex: 1, padding: 20, gap: 16 }}>
-                <Text accessibilityRole="header" style={s.title}>
-                  {title}
-                </Text>
-                <View style={s.panel}>
-                  <Icon name={items[index][1]} />
-                  <Text style={s.note}>
-                    {title} will be available in a later build.
-                  </Text>
-                </View>
-              </View>
-            )}
-          </Phone>
-        )}
-      </InDock.Provider>
       <Tabs
         driver={driver}
         selected={index}
         onChange={(i) => select(i, i === items.length - 1)}
-      />
+      >
+        <InDock.Provider value={true}>
+          <View style={{ flex: 1, display: index === 0 ? "flex" : "none" }}>
+            {home}
+          </View>
+          <View
+            style={{
+              flex: 1,
+              display: index === items.length - 1 ? "flex" : "none",
+            }}
+          >
+            {profile}
+          </View>
+          {!!middle && (
+            <Phone
+              driver={driver}
+              onAccount={() => select(items.length - 1, true)}
+            >
+              {() => (
+                <View style={{ flex: 1, padding: 20, gap: 16 }}>
+                  <Text accessibilityRole="header" style={s.title}>
+                    {title}
+                  </Text>
+                  <View style={s.panel}>
+                    <Icon name={items[index][1]} />
+                    <Text style={s.note}>
+                      This section isn’t available yet.
+                    </Text>
+                  </View>
+                </View>
+              )}
+            </Phone>
+          )}
+        </InDock.Provider>
+      </Tabs>
     </SafeAreaView>
   );
 }

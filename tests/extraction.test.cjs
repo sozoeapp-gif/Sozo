@@ -88,6 +88,21 @@ test("Accept fenced JSON and normalize numbers and absent permit", () => {
   x.vehicle.owner_name = "Other";
   assert.equal(ownerMismatch(x), true);
 });
+test("ChatGPT Copy preserves JSON values through Markdown line breaks and indentation", () => {
+  const sample = {
+    ...data,
+    driver: { ...data.driver, name: 'A "Demo" &#x20; B\\C' },
+  };
+  const json = JSON.stringify(sample, null, 2);
+  for (const newline of ["\n", "\r\n"]) {
+    const copied = json
+      .replace(/^ /gm, "&#x20;")
+      .replaceAll("\n", "\\" + newline);
+    assert.deepEqual(readImport(copied), readImport(json));
+    assert.throws(() => readImport("Response follows" + newline + copied));
+    assert.throws(() => readImport(copied.replace("2999", "2,999")));
+  }
+});
 test("Malformed, extra, oversized and nested data cannot be pasted", () => {
   for (const raw of [
     "{",

@@ -16,12 +16,14 @@ import {
   View,
 } from "react-native";
 import { useReducedMotion } from "@sozo/ui/motion";
+import { colors } from "@sozo/ui/palette";
 import Svg, { Path } from "react-native-svg";
 import { WebView } from "react-native-webview";
 import { animation } from "./launchAnimation";
 import parcel from "./launchParcel.json";
 
-const source = { html: animation };
+const source = { html: animation(colors.primary) };
+const enterDuration = 840;
 const LaunchPending = createContext<((pending: boolean) => void) | null>(null);
 
 // Only the active startup screen can delay the reveal. Subsequent account
@@ -39,50 +41,72 @@ export function useLaunchPending(pending: boolean) {
 export function LaunchSplash({ children }: { children: ReactNode }) {
   const [finished, setFinished] = useState(Platform.OS === "web");
   const [painted, setPainted] = useState(false);
-  const [played, setPlayed] = useState(false);
+  const [stage, setStage] = useState<
+    "playing" | "ready" | "still" | "fallback"
+  >("playing");
   const [waiting, setWaiting] = useState(false);
   const reduced = useReducedMotion();
+  const player = useRef<WebView<unknown>>(null);
   const reveal = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    if (finished || played) return;
+    if (finished || stage !== "playing") return;
     // Only time out the WebView. A slow session lookup still needs to finish.
-    const timeout = setTimeout(() => setPlayed(true), 8500);
+    const timeout = setTimeout(() => setStage("fallback"), 8500);
     return () => clearTimeout(timeout);
-  }, [finished, played]);
+  }, [finished, stage, painted]);
 
   useEffect(() => {
-    if (finished || !played || waiting) return;
-    if (reduced) {
-      setFinished(true);
-      return;
+    if (finished || waiting || stage === "playing") return;
+    if (
+      reduced ||
+      stage === "still" ||
+      stage === "fallback" ||
+      !player.current
+    ) {
+      const fade = Animated.timing(opacity, {
+        toValue: 0,
+        duration: reduced || stage === "still" ? 180 : 360,
+        useNativeDriver: true,
+      });
+      fade.start(({ finished }) => {
+        if (finished) setFinished(true);
+      });
+      return () => fade.stop();
     }
+    // Only open the wordmark over a mounted, ready destination. The WebView
+    // removes the centre of its own canvas, exposing the live app below.
+    player.current.injectJavaScript(`window.enterSozo(${enterDuration});true;`);
     const transition = Animated.timing(reveal, {
       toValue: 1,
-      duration: 480,
-      easing: Easing.inOut(Easing.cubic),
+      duration: enterDuration,
+      easing: Easing.bezier(0.36, 0, 0.2, 1),
       useNativeDriver: true,
     });
-    transition.start(({ finished }) => {
-      if (finished) setFinished(true);
-    });
-    return () => transition.stop();
-  }, [finished, played, waiting, reduced, reveal]);
+    transition.start();
+    const timeout = setTimeout(() => setStage("fallback"), enterDuration + 900);
+    return () => {
+      clearTimeout(timeout);
+      transition.stop();
+    };
+  }, [finished, stage, waiting, reduced, reveal, opacity]);
 
   if (Platform.OS === "web") return children;
-  const finish = () => setPlayed(true);
+  const fallback = () => setStage("fallback");
   return (
     <View style={styles.root}>
       {/* Restore the session and mount the destination underneath the splash. */}
       <Animated.View
         style={[
           styles.root,
-          !finished &&
+          stage === "ready" &&
+            !finished &&
             !reduced && {
               transform: [
                 {
                   scale: reveal.interpolate({
                     inputRange: [0, 1],
-                    outputRange: [1.025, 1],
+                    outputRange: [0.94, 1],
                   }),
                 },
               ],
@@ -100,29 +124,17 @@ export function LaunchSplash({ children }: { children: ReactNode }) {
         <Animated.View
           style={[
             styles.splash,
-            {
-              opacity: reveal.interpolate({
-                inputRange: [0, 1],
-                outputRange: [1, 0],
-              }),
-              transform: [
-                {
-                  scale: reveal.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [1, 1.08],
-                  }),
-                },
-              ],
-            },
+            { opacity },
+            !painted && { backgroundColor: colors.primary },
           ]}
-          needsOffscreenAlphaCompositing
         >
           {!painted && (
             <Svg width={96} height={96} viewBox="-48 -48 96 96">
               <Path d={parcel.path} fill="white" fillRule="evenodd" />
             </Svg>
           )}
-          <WebView
+          <WebView<unknown>
+            ref={player}
             source={source}
             style={styles.canvas}
             containerStyle={[
@@ -134,13 +146,21 @@ export function LaunchSplash({ children }: { children: ReactNode }) {
             domStorageEnabled={false}
             onMessage={({ nativeEvent }) => {
               if (nativeEvent.data === "painted") setPainted(true);
-              if (nativeEvent.data === "finished") finish();
+              if (
+                nativeEvent.data === "finished" ||
+                nativeEvent.data === "still"
+              ) {
+                const next = nativeEvent.data === "still" ? "still" : "ready";
+                setStage((current) => (current === "playing" ? next : current));
+              }
+              if (nativeEvent.data === "revealed") setFinished(true);
+              if (nativeEvent.data === "failed") fallback();
             }}
-            onError={finish}
-            onRenderProcessGone={finish}
-            onContentProcessDidTerminate={finish}
+            onError={fallback}
+            onRenderProcessGone={fallback}
+            onContentProcessDidTerminate={fallback}
           />
-          {played && waiting && (
+          {stage !== "playing" && waiting && (
             <ActivityIndicator
               style={styles.progress}
               color="white"
@@ -158,9 +178,8 @@ const styles = StyleSheet.create({
   progress: { position: "absolute", top: "60%" },
   splash: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "black",
     alignItems: "center",
     justifyContent: "center",
   },
-  canvas: { flex: 1, backgroundColor: "black" },
+  canvas: { flex: 1, backgroundColor: "transparent" },
 });

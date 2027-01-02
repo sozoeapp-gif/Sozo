@@ -1,5 +1,19 @@
 # Sozo-Dev · Identity and access
 
+## 00580 · Driver availability
+
+[00580](migrations/20261226000580_driver_availability.sql) is applied on Sozo-Dev through the SQL editor. Reconcile the CLI migration history before pushing. Only approved drivers with an active Driver login can call `driver_availability`. The server identifies the caller and accepts `status`, `online`, `offline` or `heartbeat`. Only the login that went online can renew availability. An offline or expired session needs a new swipe.
+
+The Android Driver service renews every 20 seconds, including while minimized or with the screen off. Clients without the service renew only in the foreground. A driver goes offline 75 seconds after the last successful renewal. The authorized Admin directory reads the computed `online` flag for driver rows. Account restrictions, lost approval and login revocation take effect on the next read. No coordinates are stored.
+
+## 00570 · Verification fields
+
+[00570](migrations/20261226000570_verification_fields.sql) is applied on Sozo-Dev. New Admin reviews use 17 fields. The approval validator accepts existing revisions with licence categories, manufacturer, model and fuel type as well as new revisions without them. The vehicle table allows manufacturer and model to be empty. Existing records are unchanged.
+
+## 00560 · Driver account documents
+
+[00560](migrations/20261226000560_driver_account_documents.sql) is applied on Sozo-Dev. Account → Documents calls `driver_account_documents()` for the current driver's saved drafts and submission history, including released feedback. Passing `file_version` loads one of that driver's files for preview. Both calls reuse the Driver session checks. The upload checklist and review decisions remain unchanged.
+
 ## 00550 · Per-file corrections
 
 [00550](migrations/20261226000550_review_files.sql) is applied on Sozo-Dev. The public review endpoint keeps its permission and extraction checks. The private table stores reasons by submission, reviewer, rule and side. Opening a submitted version precedes check or flag. Clear removes a mark. The final correction compares the complete saved list, validates all submitted decisions, and creates one inbox notice. Driver list returns fixes and frozen rule IDs. Unchanged rules lock all unrequested sides. New versions are required on each requested side. Older single corrections retain their existing behaviour.

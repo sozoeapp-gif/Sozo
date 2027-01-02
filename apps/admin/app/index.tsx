@@ -305,7 +305,9 @@ function Directory({
   const [input, type] = useState(initialQuery);
   const [query, search] = useState(initialQuery);
   const [accessFilter, filterAccess] = useState<AccessFilter>("all");
-  const control = useTableWindow(target?.period);
+  const control = useTableWindow(
+    target?.period ?? (id === "drivers" ? "All dates" : "This month"),
+  );
   const { page, move, start_at, end_before } = control;
   const [result, show] = useState<DirectoryResult | null>(null);
   const [message, report] = useState("");
@@ -319,13 +321,18 @@ function Directory({
   }, [input]);
   useEffect(() => {
     let current = true;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    let inFlight: AbortController | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     setLoading(true);
     show(null);
     report("");
     updated("");
     async function load() {
+      if (!current || inFlight) return;
+      clearTimeout(timer);
+      const controller = new AbortController();
+      inFlight = controller;
+      const timeout = setTimeout(() => controller.abort(), 15000);
       try {
         if (!supabase) throw Error();
         const { data, error } = await loadAccounts(
@@ -360,6 +367,7 @@ function Directory({
           setMainEmail(access.data?.main_email ?? null);
         } else setOwner(false);
         if (controller.signal.aborted) throw Error();
+        report("");
         show(data);
         if (lastRefresh.current !== refresh) notify("Page refreshed.");
         allow(data.allowed);
@@ -375,13 +383,29 @@ function Directory({
           setLoading(false);
         }
         clearTimeout(timeout);
+        inFlight = undefined;
+        if (current && id === "drivers")
+          timer = setTimeout(refreshDrivers, 5000);
       }
     }
+    // Refresh in place without resetting filters, scroll or an open access dialog.
+    function refreshDrivers() {
+      if (document.hidden) return;
+      if (document.querySelector("dialog[open]")) {
+        clearTimeout(timer);
+        timer = setTimeout(refreshDrivers, 5000);
+        return;
+      }
+      void load();
+    }
+    if (id === "drivers")
+      document.addEventListener("visibilitychange", refreshDrivers);
     void load();
     return () => {
       current = false;
-      clearTimeout(timeout);
-      controller.abort();
+      document.removeEventListener("visibilitychange", refreshDrivers);
+      clearTimeout(timer);
+      inFlight?.abort();
     };
   }, [
     id,
@@ -518,7 +542,12 @@ function Directory({
                   <tr>
                     <th>{id === "admins" ? "Email" : "Name"}</th>
                     <th>{id === "admins" ? "Roles" : "Phone ending"}</th>
-                    {id === "drivers" && <th>Application</th>}
+                    {id === "drivers" && (
+                      <>
+                        <th title="Refreshes every 5 seconds">Availability</th>
+                        <th>Application</th>
+                      </>
+                    )}
                     <th>Account</th>
                     <th>
                       {id === "admins" ? "Access granted" : "Profile created"}
@@ -531,7 +560,7 @@ function Directory({
                 </thead>
                 <tbody>
                   {result.rows?.map((r, i) => (
-                    <tr key={i}>
+                    <tr key={r.access_ref ?? i}>
                       <th scope="row">
                         {r.name || "—"}
                         {id === "admins" &&
@@ -550,7 +579,22 @@ function Directory({
                             : "—"}
                       </td>
                       {id === "drivers" && (
-                        <td className="application">{r.application}</td>
+                        <>
+                          <td>
+                            <span
+                              className={
+                                "driverPresence" + (r.online ? " isOnline" : "")
+                              }
+                            >
+                              {r.online === undefined
+                                ? "Unavailable"
+                                : r.online
+                                  ? "Online"
+                                  : "Offline"}
+                            </span>
+                          </td>
+                          <td className="application">{r.application}</td>
+                        </>
                       )}
                       <td>
                         <span

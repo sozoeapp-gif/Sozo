@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
+  Platform,
   Image,
   Pressable,
   ScrollView,
@@ -9,7 +10,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "@sozo/ui/ThemeArt";
 import { requireOptionalNativeModule } from "expo";
 import { Button, Icon, colors, s } from "@sozo/ui/base";
 import { Skeleton } from "@sozo/ui/controls";
@@ -54,7 +55,7 @@ function FileRow({
       onPress={() => version && open({ name, version })}
       style={({ pressed }) => [s.row, styles.file, pressed && { opacity: 0.6 }]}
     >
-      <View style={[s.circle, { backgroundColor: colors.honey }]}>
+      <View style={s.circle}>
         <Icon name="doc" />
       </View>
       <View style={{ flex: 1, gap: 4 }}>
@@ -205,6 +206,7 @@ function FilePreview({ file }: { file: Selection }) {
     <View style={{ flex: 1, padding: 16, gap: 14 }}>
       {!uri ? (
         <ActivityIndicator
+          color={colors.accent}
           style={{ flex: 1 }}
           accessibilityLabel="Loading file"
         />
@@ -221,7 +223,7 @@ function FilePreview({ file }: { file: Selection }) {
         <View style={s.between}>
           <Button
             compact
-            tone="soft"
+            tone="accent"
             label="Previous"
             disabled={!page}
             onPress={() => {
@@ -234,7 +236,7 @@ function FilePreview({ file }: { file: Selection }) {
           </Text>
           <Button
             compact
-            tone="soft"
+            tone="accent"
             label="Next"
             disabled={page + 1 >= rendered.count}
             onPress={() => {
@@ -255,6 +257,7 @@ export function DriverDocuments({ back }: { back: () => void }) {
   const [file, open] = useState<Selection>();
   const close = () => (file ? open(undefined) : back());
   useEffect(() => {
+    if (Platform.OS !== "android") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       close();
       return true;
@@ -280,7 +283,7 @@ export function DriverDocuments({ back }: { back: () => void }) {
     };
   }, [tick]);
   return (
-    <SafeAreaView style={s.page}>
+    <ThemedPage style={s.page}>
       <View style={[s.row, styles.bar]}>
         <Pressable
           accessibilityRole="button"
@@ -297,15 +300,12 @@ export function DriverDocuments({ back }: { back: () => void }) {
           {file?.name ?? "Documents"}
         </Text>
         {!file && !!data && (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            compact
+            tone="accent"
+            label="Refresh"
             onPress={() => refresh((n) => n + 1)}
-            style={{ paddingVertical: 12 }}
-          >
-            <Text style={[s.name, { fontSize: 15, color: colors.accent }]}>
-              Refresh
-            </Text>
-          </Pressable>
+          />
         )}
       </View>
       {file && <FilePreview file={file} />}
@@ -357,7 +357,7 @@ export function DriverDocuments({ back }: { back: () => void }) {
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </ThemedPage>
   );
 }
 

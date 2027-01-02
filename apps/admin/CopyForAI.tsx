@@ -4,7 +4,7 @@ import { extractionPrompt } from "./extraction";
 import { Busy } from "./Feedback";
 import { CopyProblem, makeSheet } from "./reviewClipboard";
 
-type Mode = "both" | "image" | "prompt";
+type Mode = "image" | "prompt";
 
 export function CopyForAI({
   target,
@@ -56,29 +56,21 @@ export function CopyForAI({
       );
       void png.catch(() => {});
       try {
-        const item = new ClipboardItem({
-          "image/png": png,
-          ...(mode === "both"
-            ? {
-                "text/plain": new Blob([extractionPrompt], {
-                  type: "text/plain",
-                }),
-              }
-            : {}),
-        });
+        // ChatGPT prefers text/plain and drops the image if both are present.
+        // The sheet already includes the full prompt and JSON template.
+        const item = new ClipboardItem({ "image/png": png });
         await navigator.clipboard.write([item]);
       } catch (error) {
         throw problem ?? error;
       }
       const { count } = await sheet;
-      if (!controller.signal.aborted && mode === "both") copied();
+      if (controller.signal.aborted) return;
+      copied();
       const label = count === 1 ? "1 page" : count + " pages";
       setNotice({
         message:
-          mode === "both"
-            ? label +
-              " and JSON prompt copied. Paste into your approved AI tool, then paste its reply here."
-            : "Combined image copied with the prompt printed above the files.",
+          label +
+          " and the JSON prompt copied as one image. Paste it into your AI tool, then paste the reply here.",
       });
     } catch (error) {
       if (!controller.signal.aborted)
@@ -106,9 +98,9 @@ export function CopyForAI({
               ? "Retry missing previews first."
               : pending
                 ? "Loading submitted files…"
-                : "Copy this submission and the JSON prompt to your clipboard. Nothing is sent."
+                : "Copy the documents and JSON prompt as one image. Nothing is sent."
           }
-          onClick={() => void copy("both")}
+          onClick={() => void copy("image")}
         >
           {working ? (
             <Busy>Preparing…</Busy>
@@ -140,12 +132,6 @@ export function CopyForAI({
         >
           <span role={notice.error ? "alert" : "status"}>{notice.message}</span>
           <div className="boardLine">
-            <button
-              disabled={busy || pending}
-              onClick={() => void copy("image")}
-            >
-              Copy image only
-            </button>
             <button disabled={busy} onClick={() => void copy("prompt")}>
               Copy prompt only
             </button>

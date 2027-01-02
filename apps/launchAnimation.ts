@@ -1,21 +1,17 @@
 // Local Sozo canvas animation. Play once on launch, without the HTML replay control.
-export const animation = `<!doctype html>
+export const animation = (color: string) => `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="${color}">
 <title>Sozo</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <style>
   * {box-sizing:border-box}
-  body {margin:0;background:black;color:white}
-  button {position:fixed;inset:0;width:100%;height:100%;display:grid;place-items:center;
-    appearance:none;background:black;border:0;cursor:pointer;padding:0;touch-action:manipulation;
-    -webkit-tap-highlight-color:transparent}
-  button:focus-visible {outline:1px solid #555;outline-offset:-3px}
+  body {margin:0;background:${color};position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
   canvas {display:block;width:192px;height:auto}
 </style>
-<button aria-label="Sozo" disabled><canvas width="576" height="432" aria-hidden="true"></canvas></button>
+<canvas width="576" height="432" aria-hidden="true"></canvas>
 <script>
 'use strict';
 // Version 4: unpacked box closes, tosses into a speeding swerving truck,
@@ -588,8 +584,58 @@ function render(t){
   composite(blur,thresh)
 }
 
+// The final frame stays still until the native session check has settled.
+// Use the measured centre of the last "o" so the opening tracks the actual
+// font, including devices where the letter spacing API isn't available.
+let entering=false
+window.enterSozo=function(duration){
+  if(entering)return
+  entering=true
+  cancelAnimationFrame(request)
+  const last=glyphInfo.glyphs[3]
+  const w=innerWidth,h=innerHeight,density=Math.min(2,devicePixelRatio)
+  const cover=Math.hypot(w,h)/2+2
+  output.width=Math.ceil(w*density)
+  output.height=Math.ceil(h*density)
+  output.style.width='100%'
+  output.style.height='100%'
+  document.body.style.background='transparent'
+  const g=screenCtx
+  g.setTransform(output.width/w,0,0,output.height/h,0,0)
+  let start
+  function frame(now){
+    start??=now
+    const u=clamp((now-start)/duration)
+    const push=ease(u,.12,.83)
+    const zoom=1-.065*ease(u,0,.14)+1.85*push
+    const x=w/2+last.cx*(1-push)
+    const y=h/2+last.cy*(1-push)
+    const radius=cover*ease(u,.16,1)**1.65
+    g.fillStyle='${color}'
+    g.fillRect(0,0,w,h)
+    g.save()
+    g.globalAlpha=1-ease(u,.21,.52)
+    g.drawImage(layer,x-(W/2+last.cx)*zoom,y-(H/2+last.cy)*zoom,W*zoom,H*zoom)
+    g.restore()
+    if(radius>0){
+      g.save()
+      // Carry the white edge of the letter outwards, then soften it away.
+      const rim=ease(u,.23,.33)*(1-ease(u,.38,.86))
+      if(rim>0){
+        g.fillStyle='rgba(255,255,255,'+rim+')'
+        g.beginPath();g.arc(x,y,radius+6*rim,0,TAU);g.fill()
+      }
+      g.globalCompositeOperation='destination-out'
+      g.beginPath();g.arc(x,y,radius,0,TAU);g.fillStyle='#fff';g.fill()
+      g.restore()
+    }
+    if(u<1)request=requestAnimationFrame(frame)
+    else window.ReactNativeWebView.postMessage("revealed")
+  }
+  frame(performance.now())
+}
 function finish(){window.ReactNativeWebView.postMessage("finished")}
-window.onerror=finish
+window.onerror=()=>window.ReactNativeWebView.postMessage("failed")
 function replay(){
   cancelAnimationFrame(request)
   let start
@@ -608,7 +654,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 render(reduced?total:0)
 requestAnimationFrame(()=>requestAnimationFrame(()=>{
   window.ReactNativeWebView.postMessage("painted")
-  if(reduced)setTimeout(finish,400)
+  if(reduced)setTimeout(()=>window.ReactNativeWebView.postMessage("still"),400)
   else replay()
 }))
 </script></html>

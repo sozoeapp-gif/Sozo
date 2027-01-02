@@ -2,7 +2,7 @@
   "expo": {
     "name": "Sozo Driver",
     "version": "0.1.1",
-    "splash": { "backgroundColor": "#000000" },
+    "splash": { "backgroundColor": "#FF7C25" },
     "slug": "sozo-driver",
     "scheme": "sozo-driver",
     "platforms": [

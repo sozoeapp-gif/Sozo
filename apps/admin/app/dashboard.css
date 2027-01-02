@@ -194,6 +194,26 @@ h2 {
 .application {
   text-transform: capitalize;
 }
+.driverPresence {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #526176;
+  font-size: 14px;
+  font-weight: 600;
+}
+.driverPresence::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #93a1b2;
+}
+.driverPresence.isOnline { color: #116040; }
+.driverPresence.isOnline::before {
+  background: #15965d;
+  box-shadow: 0 0 0 3px #e4f6ed;
+}
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));

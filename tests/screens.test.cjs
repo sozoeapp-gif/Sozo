@@ -1,6 +1,34 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
+const customerAccent = "rgb(64, 187, 75)";
+const driverAccent = "rgb(255, 124, 37)";
+const customerDeep = "rgb(32, 120, 59)";
+const driverDeep = "rgb(175, 69, 10)";
+const background = (control) =>
+  control.evaluate((el) => globalThis.getComputedStyle(el).backgroundColor);
+async function checkWhiteLabel(page, label) {
+  const text = page.getByText(label, { exact: true });
+  assert.equal(
+    await text.evaluate((el) => globalThis.getComputedStyle(el).color),
+    "rgb(255, 255, 255)",
+    label,
+  );
+}
+async function checkPageArt(page, customer) {
+  const art = page
+    .getByTestId(customer ? "customer-garden" : "driver-confetti")
+    .filter({ visible: true })
+    .first();
+  await art.waitFor();
+  assert.equal(await art.getAttribute("aria-hidden"), "true");
+  assert.equal(
+    await art.evaluate((el) => globalThis.getComputedStyle(el).pointerEvents),
+    "none",
+  );
+  assert.ok((await art.locator("svg path").count()) > 0);
+  assert.ok((await art.locator("svg circle").count()) > 0);
+}
 test("Sozo entry screens", { timeout: 120000 }, async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
@@ -37,6 +65,16 @@ test("Sozo entry screens", { timeout: 120000 }, async () => {
       }),
     );
     const [c, d, a] = pages;
+    await checkPageArt(c, true);
+    await checkPageArt(d, false);
+    assert.equal(
+      await background(c.getByRole("button", { name: "Find a carrier" })),
+      customerAccent,
+    );
+    assert.equal(await background(d.getByRole("switch")), driverAccent);
+    await checkWhiteLabel(c, "Find a carrier");
+    await checkWhiteLabel(d, "Swipe to go online");
+    await checkWhiteLabel(d, "₹1,450 today");
     for (const [page, labels] of [
       [c, ["Home", "Orders", "Account"]],
       [d, ["Work", "Listings", "Jobs", "Earnings", "Account"]],
@@ -64,6 +102,24 @@ test("Sozo entry screens", { timeout: 120000 }, async () => {
       }
       await page.setViewportSize({ width: 390, height: 844 });
       const highlight = bar.getByTestId("tab-highlight");
+      const glass = bar.getByTestId("dock-blur");
+      assert.match(
+        await glass.evaluate(
+          (el) => globalThis.getComputedStyle(el).backdropFilter,
+        ),
+        /blur\(/,
+      );
+      assert.equal(await background(bar), "rgba(0, 0, 0, 0)");
+      assert.equal(await background(glass), "rgba(0, 0, 0, 0)");
+      assert.equal(
+        await background(highlight),
+        page === c ? "rgba(32, 120, 59, 0.94)" : "rgba(175, 69, 10, 0.94)",
+      );
+      assert.equal(
+        await highlight.locator("path").first().getAttribute("stroke"),
+        "#FFFFFF",
+      );
+      assert.equal(await highlight.getAttribute("aria-hidden"), "true");
       const aligned = () =>
         page.waitForFunction(() => {
           const rect = (selector) =>
@@ -78,13 +134,20 @@ test("Sozo entry screens", { timeout: 120000 }, async () => {
           );
         });
       await aligned();
+      const glassBox = await glass.boundingBox();
+      const barBox = await bar.boundingBox();
+      assert.ok(
+        glassBox.width >= barBox.width - 3 &&
+          glassBox.height >= barBox.height - 3,
+      );
       // Sample the rendered highlight across frames, including the first tap.
       await highlight.evaluate((pill) => {
         const start = performance.now();
         globalThis.tabMotion = [];
         function sample() {
           globalThis.tabMotion.push(pill.getBoundingClientRect().x);
-          if (performance.now() - start < 1500) globalThis.requestAnimationFrame(sample);
+          if (performance.now() - start < 1500)
+            globalThis.requestAnimationFrame(sample);
         }
         sample();
       });
@@ -116,6 +179,17 @@ test("Sozo entry screens", { timeout: 120000 }, async () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await aligned();
+      // A short screen must still let the last action clear the floating bar.
+      await page.setViewportSize({ width: 390, height: 450 });
+      const lastAction = page.getByRole("button").last();
+      await lastAction.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      const lastBox = await lastAction.boundingBox();
+      assert.ok(lastBox.y + lastBox.height < (await bar.boundingBox()).y);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page
+        .getByText(page === c ? "Where to?" : "You’re offline", { exact: true })
+        .first()
+        .evaluate((el) => el.scrollIntoView({ block: "end" }));
     }
     const click = (p, label) =>
       p.getByText(label, { exact: true }).first().click();
@@ -141,6 +215,7 @@ test("Sozo entry screens", { timeout: 120000 }, async () => {
     await d.getByText("You’re offline", { exact: true }).waitFor();
     await swipe(0.08, 0.92);
     await d.getByText("You’re online", { exact: true }).waitFor();
+    await checkWhiteLabel(d, "Swipe to go offline");
     await swipe(0.92, 0.08);
     await d.getByText("You’re offline", { exact: true }).waitFor();
     assert.equal(await a.locator(".desk").count(), 0);
@@ -196,6 +271,14 @@ test(
         await page
           .getByText(title, { exact: true })
           .waitFor({ timeout: 45000 });
+        const primary = port === 8091 ? customerAccent : driverAccent;
+        await checkPageArt(page, port === 8091);
+        assert.equal(await background(start), primary);
+        await checkWhiteLabel(page, "Get started");
+        assert.equal(
+          await start.locator("path").getAttribute("stroke"),
+          "#FFFFFF",
+        );
         for (const [width, height] of [
           [390, 844],
           [320, 568],
@@ -218,6 +301,9 @@ test(
           el.click();
         });
         await google.waitFor();
+        await checkPageArt(page, port === 8091);
+        assert.equal(await background(google), primary);
+        await checkWhiteLabel(page, "Continue with Google");
         assert.ok(await google.isEnabled());
         await page.goBack();
         await start.waitFor();
@@ -266,11 +352,33 @@ test(
         const retry = page.getByRole("button", { name: "Retry", exact: true });
         await retry.waitFor();
         assert.ok(await retry.isEnabled());
+        assert.equal(await background(retry), primary);
+        await checkWhiteLabel(page, "Retry");
         await back.click();
         await google.waitFor();
         assert.ok(await google.isEnabled());
         await back.click();
         await start.waitFor();
+        await page.setViewportSize({ width: 320, height: 568 });
+        await page.goto(url + "/account-help");
+        const button = (name) =>
+          page.getByRole("button", { name, exact: true });
+        await button("Recover account").click();
+        assert.equal(await background(button("Back to sign-in")), primary);
+        await checkPageArt(page, port === 8091);
+        await checkWhiteLabel(page, "Back to sign-in");
+        await button("Get help").click();
+        const support = button("Email support");
+        assert.equal(
+          await background(support),
+          port === 8091 ? customerDeep : driverDeep,
+        );
+        await checkWhiteLabel(page, "Email support");
+        for (const action of [support, button("Back to sign-in")]) {
+          await action.scrollIntoViewIfNeeded();
+          const box = await action.boundingBox();
+          assert.ok(box.height >= 48 && box.x >= 0 && box.x + box.width <= 320);
+        }
         assert.deepEqual(errors, []);
         await page.close();
       }

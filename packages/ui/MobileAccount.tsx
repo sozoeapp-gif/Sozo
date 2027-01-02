@@ -4,9 +4,11 @@ import { EditProfile, initials, type EditProps } from "./EditProfile";
 import { Preferences, type Store } from "./Preferences";
 import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "./ThemeArt";
 import {
+  Button,
   InboxContext,
+  DockScrollView,
   Icon,
   Phone,
   Sheet,
@@ -36,6 +38,7 @@ function MenuItem({
           minHeight: 60,
           paddingVertical: 10,
           paddingHorizontal: 14,
+          backgroundColor: pressed ? colors.soft : "transparent",
           opacity: pressed ? 0.65 : 1,
         },
       ]}
@@ -84,7 +87,10 @@ export function MobileAccount({
   return (
     <Phone driver={driver} accountHome={home}>
       {() => (
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }}>
+        <DockScrollView
+          bottomSpacing={20}
+          contentContainerStyle={{ padding: 20, gap: 18 }}
+        >
           <Text accessibilityRole="header" style={s.title}>
             Account
           </Text>
@@ -127,7 +133,7 @@ export function MobileAccount({
               </Text>
             </GalleryMotion>
           )}
-          <View style={[s.panel, { padding: 0, gap: 0 }]}>
+          <View style={[s.panel, { padding: 0, gap: 0, overflow: "hidden" }]}>
             <MenuItem
               icon="user"
               name="Edit profile"
@@ -149,9 +155,14 @@ export function MobileAccount({
             />
             <MenuItem icon="gear" name="Settings" open={settings} />
             <MenuItem icon="help" name="Help and support" open={help} />
-            <MenuItem icon="back" name="Sign out" open={signOut} />
+            <Button
+              label="Sign out"
+              icon="back"
+              tone="accent"
+              onPress={signOut}
+            />
           </View>
-        </ScrollView>
+        </DockScrollView>
       )}
     </Phone>
   );
@@ -173,7 +184,7 @@ export function AccountSettings({
   const [page, select] = useState<"notifications" | "location" | null>(null);
   const [saved, setSaved] = useState(false);
   return (
-    <SafeAreaView style={s.page}>
+    <ThemedPage style={s.page}>
       <View
         style={{ height: 62, paddingHorizontal: 11, justifyContent: "center" }}
       >
@@ -190,7 +201,7 @@ export function AccountSettings({
         <Text accessibilityRole="header" style={s.title}>
           Settings
         </Text>
-        <View style={[s.panel, { padding: 0, gap: 0 }]}>
+        <View style={[s.panel, { padding: 0, gap: 0, overflow: "hidden" }]}>
           <MenuItem
             icon="bell"
             name="Notifications"
@@ -228,18 +239,13 @@ export function AccountSettings({
         )}
         <View style={{ borderTopWidth: 1, borderColor: colors.line }} />
         {["Terms of service", "Privacy policy"].map((label) => (
-          <Pressable
+          <Button
             key={label}
-            accessibilityRole="button"
+            compact
+            tone="accent"
+            label={label}
             onPress={() => open(label)}
-            style={{
-              minHeight: 44,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text style={[s.name, { color: colors.accent }]}>{label}</Text>
-          </Pressable>
+          />
         ))}
       </ScrollView>
       {page && (
@@ -259,6 +265,6 @@ export function AccountSettings({
           {accountInfo[title as keyof typeof accountInfo]}
         </Text>
       </Sheet>
-    </SafeAreaView>
+    </ThemedPage>
   );
 }

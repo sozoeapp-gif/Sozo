@@ -13,7 +13,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "./ThemeArt";
 import { Button, colors, Icon, s } from "./base";
 import { GalleryMotion, useReducedMotion } from "./motion";
 
@@ -198,7 +198,7 @@ export function Preferences({
       animationType={reduced ? "none" : "slide"}
       onRequestClose={back}
     >
-      <SafeAreaView style={s.page}>
+      <ThemedPage style={s.page}>
         <View
           style={{
             height: 62,
@@ -218,7 +218,7 @@ export function Preferences({
         </View>
         <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
           <Text accessibilityRole="header" style={s.title}>
-            {notifications ? "Notifications" : "Location access"}
+            {notifications ? "Notifications" : "Location and privacy"}
           </Text>
           {notifications ? (
             <>
@@ -245,13 +245,16 @@ export function Preferences({
                       value={updates[key]}
                       trackColor={{ true: colors.accent, false: colors.line }}
                       thumbColor={colors.surface}
+                      {...(Platform.OS === "web" && {
+                        activeThumbColor: colors.surface,
+                      })}
                       onValueChange={(value) => change(key, value)}
                     />
                   </View>
                 ))
               ) : error ? (
                 <Button
-                  tone="soft"
+                  tone="accent"
                   label="Try again"
                   onPress={() => {
                     setError("");
@@ -334,7 +337,7 @@ export function Preferences({
             ))}
           {Platform.OS !== "web" && (
             <Button
-              tone="soft"
+              tone="accent"
               icon="gear"
               disabled={requesting}
               label={notifications ? "Manage notifications" : "Manage access"}
@@ -351,8 +354,8 @@ export function Preferences({
           )}
           {notifications ? (
             <Text style={s.note}>
-              Preferences are saved to your Sozo account for this app. Device
-              push delivery is not connected yet.
+              These preferences apply to this app. Push notifications aren’t
+              available yet.
             </Text>
           ) : (
             <>
@@ -364,7 +367,7 @@ export function Preferences({
                 </Text>
               ) : (
                 <Button
-                  tone="soft"
+                  tone="error"
                   label="Request account deletion"
                   onPress={confirmDeletion}
                   disabled={saving}
@@ -389,7 +392,7 @@ export function Preferences({
             />
           </View>
         )}
-      </SafeAreaView>
+      </ThemedPage>
     </Modal>
   );
 }

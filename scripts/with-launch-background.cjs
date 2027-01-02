@@ -1,6 +1,7 @@
 const { mkdir, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const {
+  withAndroidColors,
   withAndroidStyles,
   withDangerousMod,
   withMainActivity,
@@ -20,7 +21,7 @@ const icon = `<vector xmlns:android="http://schemas.android.com/apk/res/android"
   </group>
 </vector>`;
 const background = `<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-  <item android:drawable="@android:color/black" />
+  <item android:drawable="@color/sozo_launch_color" />
   <item android:drawable="@drawable/sozo_parcel" android:gravity="center" />
 </layer-list>`;
 
@@ -36,8 +37,19 @@ function setItems(styles, name, values) {
 }
 
 module.exports = (config) => {
+  const launchColor = config.splash.backgroundColor;
+  config = withAndroidColors(config, (mod) => {
+    const resources = mod.modResults.resources;
+    resources.color = [
+      ...(resources.color ?? []).filter(
+        (entry) => entry.$.name !== "sozo_launch_color",
+      ),
+      { $: { name: "sozo_launch_color" }, _: launchColor },
+    ];
+    return mod;
+  });
   // The system normally fades its icon out before revealing our identical
-  // window drawable. Swap them directly so there is no black frame.
+  // window drawable. Swap them directly to keep the parcel in place.
   config = withMainActivity(config, (mod) => {
     mod.modResults.contents = mergeContents({
       src: mod.modResults.contents,
@@ -70,7 +82,7 @@ module.exports = (config) => {
     setItems(styles, "AppTheme", window);
     setItems(styles, "Theme.App.SplashScreen", {
       ...window,
-      "android:windowSplashScreenBackground": "@android:color/black",
+      "android:windowSplashScreenBackground": "@color/sozo_launch_color",
       "android:windowSplashScreenAnimatedIcon": "@drawable/sozo_parcel",
     });
     return mod;
