@@ -12,6 +12,7 @@ import { Icon } from "./Icon";
 import { sideNames, sidesOf } from "./VerificationRow";
 import { Busy } from "./Feedback";
 import { CopyForAI } from "./CopyForAI";
+import { DownloadDocuments } from "./DownloadDocuments";
 import "./fileReview.css";
 
 export type ReviewFile = {
@@ -491,19 +492,29 @@ export function FileReview({
       </article>
     );
   }
+  const attachments = submitted.map((i) => ({
+    title: files[i].title,
+    source: sources[files[i].version!],
+  }));
   return (
     <>
-      {copyTarget && submitted.length > 0 && (
-        <CopyForAI
-          key={retry}
-          target={copyTarget}
-          copied={() => editor.current?.querySelector("textarea")?.focus()}
-          busy={busy || deciding}
-          files={submitted.map((i) => ({
-            title: files[i].title,
-            source: sources[files[i].version!],
-          }))}
-        />
+      {copyTarget && attachments.length > 0 && (
+        <>
+          <CopyForAI
+            key={retry}
+            target={copyTarget}
+            copied={() => editor.current?.querySelector("textarea")?.focus()}
+            busy={busy || deciding}
+            files={attachments}
+          />
+          <DownloadDocuments
+            key={current.id + "-" + retry}
+            target={copyTarget}
+            applicationId={current.id}
+            busy={busy || deciding}
+            files={attachments}
+          />
+        </>
       )}
       <div className="fileBoard">
         <div

@@ -102,6 +102,13 @@ export function ManualImport({
 }: Props) {
   const existing = current.extraction;
   const pending = current.outcome === "pending";
+  const approved = current.outcome === "approved" && !!existing;
+  const canChange = pending || approved;
+  function cancel() {
+    start(existing ? savedDraft(existing.details) : undefined);
+    setEditing(!existing);
+    dirty(false);
+  }
   const [raw, type] = useState("");
   const [draft, edit] = useState<Draft | undefined>(() =>
     existing ? savedDraft(existing.details) : undefined,
@@ -132,7 +139,7 @@ export function ManualImport({
       onImport();
     } catch (e) {
       type(text);
-      dirty(!!text);
+      dirty(!!existing || !!text);
       report(e instanceof Error ? e.message : "Check the JSON.");
     }
   }
@@ -147,12 +154,12 @@ export function ManualImport({
         <div>
           <h3>Compare details</h3>
           <small>
-            {pending
+            {canChange
               ? "Use Copy for AI to copy all files and the prompt together. Paste the reply below."
               : "No details were saved for this submission."}
           </small>
         </div>
-        {pending && (
+        {canChange && (
           <>
             <label>
               AI response
@@ -165,7 +172,7 @@ export function ManualImport({
                 value={raw}
                 onChange={(e) => {
                   type(e.target.value);
-                  dirty(!!e.target.value);
+                  dirty(!!existing || !!e.target.value);
                   report("");
                 }}
                 onPaste={(e) => {
@@ -188,6 +195,11 @@ export function ManualImport({
             {raw && (
               <button className="primary" onClick={() => parse(raw)}>
                 Validate JSON
+              </button>
+            )}
+            {existing && (
+              <button className="editLink" onClick={cancel}>
+                Cancel edits
               </button>
             )}
             <button
@@ -218,28 +230,32 @@ export function ManualImport({
         (key === "capacity" && group === "vehicle"),
     );
   }
-  const editable = pending && editing;
+  const editable = canChange && editing;
   const attention = sections.find(needs);
   return (
     <div className="boardForm" ref={form}>
       <div className="boardLine">
         <h3>{editable ? "Compare details" : "Saved details"}</h3>
-        {pending &&
+        {canChange &&
           (editing ? (
-            <button
-              className="editLink"
-              onClick={() => {
-                start(existing ? savedDraft(existing.details) : undefined);
-                setEditing(!existing);
-                dirty(false);
-              }}
-            >
+            <button className="editLink" onClick={cancel}>
               {existing ? "Cancel edits" : "Discard draft"}
             </button>
           ) : (
-            <button className="editLink" onClick={() => start(draft)}>
-              Edit details
-            </button>
+            <>
+              <button className="editLink" onClick={() => start(draft)}>
+                Edit details
+              </button>
+              <button
+                className="editLink"
+                onClick={() => {
+                  start(undefined);
+                  dirty(true);
+                }}
+              >
+                Replace with JSON
+              </button>
+            </>
           ))}
       </div>
       <div className="detailTabs" role="group" aria-label="Field groups">
@@ -358,7 +374,17 @@ export function ManualImport({
               <button
                 className="primary"
                 disabled={!verified || (mismatch && !owner)}
-                onClick={() => save(validation.details, mismatch && owner)}
+                onClick={() => {
+                  if (
+                    !existing ||
+                    window.confirm(
+                      approved
+                        ? "Update this verified driver’s details? Approval stays in place and the previous details remain in the history."
+                        : "Replace the saved details with this revision?",
+                    )
+                  )
+                    save(validation.details, mismatch && owner);
+                }}
               >
                 Save verified details
               </button>
