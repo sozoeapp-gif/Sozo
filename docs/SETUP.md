@@ -2,14 +2,41 @@
 
 **New laptop** · Follow [First day on Sozo](NEW-DEVELOPER.md) for downloads, GitHub access, configuration paths and Android build instructions. The existing Sozo-Dev database is already configured. Database deployment notes below apply to maintainers provisioning a separate environment.
 
+## Standalone Android previews
+
+Run the full preview command after installing dependencies so Android includes the native WebView and themed launch resources. Check a cold start in both apps. The white parcel should stay on green for Customer and orange for Driver as the native splash hands off to the animation. Check that the final “o” opens onto the correct signed-in or signed-out screen. Reduced motion displays the final mark briefly and fades. Screen navigation must not replay the animation.
+
+Use [the Windows setup guide](NEW-DEVELOPER.md) first. Install the project Android tools including Build Tools 37.0.0. Each app needs its own local environment file and current Firebase Android configuration. Register the local test certificate for both package names in Sozo-Dev before building.
+
+From the repository root, run these commands one at a time. Customer and Driver share native build outputs.
+
+```powershell
+.\scripts\android-preview.ps1 customer
+.\scripts\android-preview.ps1 driver
+```
+
+The preview build embeds the app and assets, disables debugging and uses the registered development identity. The script checks the package, runtime libraries, embedded public configuration and signing certificate before copying each APK. Use `-VerifyOnly` to repeat these checks on an existing build. Keep generated packages, environment files and signing credentials out of Git.
+
+Share only `private/Android-APKs/Sozo-Customer.apk` and `private/Android-APKs/Sozo-Driver.apk` with trusted development testers. They can open the APK on Android and follow the device's installation prompts. Expo Go, a computer and a local development server are unnecessary. Google sign-in requires Google Play services. Accounts, changes and uploads use the shared Sozo-Dev project. Use test accounts and synthetic documents.
+
+Preview and emulator builds share app IDs. Installing one over the other with the same certificate replaces the installed build. Use the original debug script to return to local development. Keep the same signing identity for in-place updates. Stop if Android reports a signature conflict, as uninstalling can remove local data. Store distribution requires a separate production signing and backend setup.
+
 ## Manual extraction
+
+Use the current 17-field template for new reviews. It keeps date of birth optional, both vehicle and body type, and the three permit fields. Older saved reviews open with their current fields. If you paste an older JSON response, remove `driver.categories`, `vehicle.manufacturer`, `vehicle.model` and `vehicle.fuel_type` before validating.
+
+**Copy for AI** appears by History on a submitted application. Open the intended submission and wait for the previews to load. On HTTPS or localhost, choose **Copy for AI** and paste with Ctrl+V into an approved tool. The combined PNG includes the prompt, template, side labels and every PDF page. The same prompt is available as plain text. Draft files, empty slots, review notes and files from other submissions are excluded.
+
+Check that one image appears before sending. ChatGPT can discard attachments if the clipboard also contains text. Use **Copy prompt only** after pasting the image if you need editable instructions. Each copy replaces the previous clipboard contents. If a preview fails, retry it first. Allow clipboard access if prompted. A submission over 16 pages fails as a whole to bound browser memory. Use the separate extraction prompt with approved synthetic files in that case.
+
+PDF conversion runs in the browser. After installing dependencies, Expo generates local PDF.js assets in `apps/admin/public/pdfjs` when starting Metro or exporting the Admin site. Serve these alongside the dashboard, including both JavaScript modules with a JavaScript MIME type. No AI keys or backend configuration are required.
 
 1. Open [Admin → Verification](http://localhost:8093/?section=verification). The **Extraction prompt** button is available even when there are no applications. **Copy prompt** copies the instructions and an empty JSON template. If clipboard access fails, select the prompt and copy it manually.
 2. Work with one synthetic application at a time. Use only an approved tool with the prompt and the matching synthetic files. Sozo has no AI integration or provider credentials. Never send real identity documents to an external tool during development.
-3. Expand the driver and choose **Enter details** for direct entry or **Import JSON** to use the template. Paste the response and choose **Validate JSON**. Only the four groups in the prompt are accepted. The optional permit may be null. Dates use YYYY-MM-DD. Capacity and payload use positive whole CC and kg values. Leave unknown fields null. Never guess the payload from the gross weight.
-4. Compare the fields with the previews above them. Select a preview for a full-screen view. Correct transcription mistakes against the originals. Confirm authority to use the vehicle if names differ. Check the comparison box and choose **Save verified details**. Editing clears confirmation. Unsaved changes are discarded on closing the import view.
-5. Inspect each supplied side and select **Accept** on its card if correct. The deciding reviewer must save the latest verified revision and check every file. Approve only after checking originals. For missing evidence request a correction. A new submission requires a new extraction. Rejection and correction remain available without an import.
-6. D01 → Personal details → Vehicle → Documents shows read-only D02 and D03. Account contact details come from the signed-in profile. After approval, use Account → Vehicle and documents. Existing approved accounts with no verified record remain approved and show an unavailable message.
+3. Paste the complete JSON reply into **AI response**. A valid paste opens the first document and fills all field groups. If you correct JSON by hand, choose **Validate JSON**. To start without AI, choose **Enter details**. Use YYYY-MM-DD dates and positive whole numbers for CC and kg. Never guess payload from gross weight.
+4. **Expand review** gives the preview and fields the whole screen. Select a thumbnail or use the left and right arrows while the strip has focus. Check each side against its fields. Use **Accept & next** to advance to the next unchecked file or **Needs fix** to leave feedback. Use the field tabs to compare other groups. For custom rule names check that the correct original is selected. Edits stay in memory while switching files. Closing the review discards unsaved changes.
+5. Select the field warning to jump to a group that needs attention. Confirm permission to use the vehicle if the names differ. After comparison, check the confirmation box and choose **Save verified details**. The same reviewer must save the latest revision and accept all supplied files before approval. Review and confirm the decision separately. Rejection and correction remain available without an import.
+6. D01 → Personal details → Vehicle → Documents shows read-only D02 and D03. Account contact details come from the signed-in profile. Account → Vehicle shows only vehicle details. Existing approved accounts with no verified record remain approved and show an unavailable message. Account → Documents shows saved uploads and review history. Open a file to preview it and use Back to return to the list.
 7. Run `node --test tests/extraction.test.cjs tests/database.test.cjs`. The dashboard regression command below also exercises the import using isolated fixtures. No AI account, new keys, packages or native modules are needed. Restart the Driver server with a clean Metro cache if a shared screen change appears stale.
 
 ## Verification checklist and reasons
@@ -38,7 +65,7 @@ Use isolated records to test decisions. Choose Reject application and a reason, 
 On a new project, apply the ordered migrations once. No new secrets, public file links or storage bucket are needed. Files are private database records.
 
 1. Run `npm ci` from the repository root on a fresh checkout. Follow the Firebase Android setup below. Start the Driver server with `npm run driver` on port 8092 and start one Android emulator.
-2. Rebuild with `./scripts/android-debug.ps1 driver` after adding or changing the local PDF module. Wait for Metro to finish starting. Use the installed Sozo Driver debug app. Expo Go lacks the PDF renderer.
+2. Rebuild with `./scripts/android-debug.ps1 driver` after changing the local PDF module or Android availability service. Wait for Metro to finish starting. Use the installed Sozo Driver debug app. Expo Go lacks these native modules.
 3. Use a test Driver with a verified session and new or draft application. Open D01 → Documents. Pull current Admin rules with Refresh on D04. Disabled rules are omitted. Optional and conditional rows are labelled separately from the required count.
 4. Use synthetic JPG, PNG or PDF files up to 4 MiB per slot. Check picker cancellation, front and back, PDF paging, replacement, reopen after restart and removal confirmation. Never use real identity documents for development tests.
 5. Run `node --test tests/database.test.cjs tests/driverDocuments.test.cjs`. The SQL fixtures run in isolated transactions. A changed rule or file version requires a fresh checklist before saving.

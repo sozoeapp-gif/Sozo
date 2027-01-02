@@ -1,14 +1,26 @@
 # Sozo development checklist
 
+- [x] A07–A11 · Copy for AI creates a single labelled image with the JSON instructions. Editable prompt text is available separately.
+- [x] Checked a five-page paste in temporary ChatGPT and imported the returned values in local Admin.
+
+- [x] Customer and Driver 0.1.1 · Shared startup animation before S01 and restored sign-in, with a reduced-motion wordmark and automatic handoff.
+
+- [x] Customer and Driver 0.1.0 · Built signed standalone Android test APKs and verified both S01 screens on a clean Android 15 emulator.
+- [ ] Check Google sign-in on the shared APKs using a physical Android device and a test account.
+
 - [x] A07–A11 and D04–D09 · Per-file checks, side-specific corrections and replacement locks deployed via 00550.
-- [ ] Verify a live two-file correction with a separate pending driver. Reconcile migration history before CLI deployment.
+- [x] Local two-file correction and approval with a fresh test driver. The licence front and RC back changed, the other three file versions stayed intact, and one replacement alone did not allow resubmission.
+- [ ] A separate hosted driver test remains outside the local run. Reconcile migration history before CLI deployment.
 
 
 - [x] A07–A11 · Inline verification board with five desktop previews, full-screen controls, file decisions and history. Manual entry and JSON import share one set of fields. Checked the existing approved record read-only in Chrome. Test pending decisions with isolated records.
 - [x] D04–D07 and A07 · Android licence draft survived restart. Chrome showed both saved sides and the three missing files. Submission stayed blocked.
 - [x] S06/S21 · Signed-in account help returns to Help. Header and Android Back passed on Driver.
 - [x] S16 · Verified required approximate Android location and optional notifications in the privacy notice.
-- [ ] D11 and later · Work blocks unapproved drivers. Connect live availability, map, My routes, Find jobs, Listings, Jobs and Earnings.
+- [x] D11 · Live availability on Sozo-Dev via 00580. Verified both swipes on the Android emulator and automatic status updates in Admin → Drivers. The test driver finished offline.
+- [x] D11 · Android foreground service. The approved driver stayed online through more than 75 seconds on Home and another 75 seconds with the display asleep. Swiping offline stopped the service and released its wake lock.
+- [ ] Check extended standby, battery use, notification visibility and PIN lock on physical Android devices. The test emulator had notifications off and no secure lock. Review the special-use service declaration before Play distribution.
+- [ ] D11 and later · Connect My routes, Find jobs, Listings, Jobs and Earnings.
 
 - [x] A07–A11 · Expandable document progress, draft privacy, file-specific rejection reasons and confirmation. Live checklist and isolated decisions checked.
 
@@ -25,7 +37,7 @@
 
 - [x] Android S05 → permissions · One Grant permissions button requests missing location, then Android 13+ notifications at signup. S17 remains available for manual changes.
 - [x] Android C01, D01–D11, S18 · Show the location permission screen without a skip button on verified entry or reopening when location is off. Drivers remain offline without access.
-- [ ] Verify iOS and physical phones. Connect push delivery and live driver availability before dispatch testing.
+- [ ] Verify iOS and physical phones. Connect push delivery before dispatch testing.
 
 [Roadmap](ROADMAP.md) · [Interaction rules](prototype/APP-LOGIC.md) · [Original inventory](prototype/SCREEN-OVERVIEW.md)
 

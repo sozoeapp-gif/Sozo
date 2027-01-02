@@ -1,6 +1,10 @@
 # Sozo development roadmap
 
+**Android testing** · Use [standalone previews](SETUP.md#standalone-android-previews) for private Customer and Driver feedback. Keep production signing, production services and store submission separate from Sozo-Dev.
+
 ## Driver registration · Manual extraction milestone
+
+A07–A11 support [one-click preparation of the extraction prompt and submission](SETUP.md#manual-extraction). The reviewer controls external sharing, checks the returned JSON against the originals and decides the application separately.
 
 D04–D10 and Admin A07–A11 use Sozo-Dev through 00550. Reviewers can request several file replacements together. D09 shows remaining corrections before resubmission. A07–A11 now show submission history, file checks, verified details and the decision directly on a responsive five-column board. Reviewers can enter details by hand or import JSON, then confirm the final decision inline. Admin can inspect file progress by side and choose a rejection reason or write a custom one. A07 lists verified and unverified drivers, including those awaiting submission, subject to directory access. Submission is document-only. Admin checks submitted files, requests corrections, rejects or approves, and can view history. Conditional rules require RC capacity at approval. Permit stays disabled until the policy is verified.
 

@@ -11,6 +11,8 @@ export function useStaffAccess() {
     let version = 0;
     let active = false;
     let checking = false;
+    let userId: string | undefined;
+    let accessToken: string | undefined;
     async function verify(id: number) {
       if (!db || id !== version) return;
       const controller = new AbortController();
@@ -49,14 +51,27 @@ export function useStaffAccess() {
     const {
       data: { subscription },
     } = db.auth.onAuthStateChange((event, session) => {
+      // Supabase repeats SIGNED_IN when a tab becomes visible. The focus
+      // and visibility handlers already check permission for that session.
+      const sameUser = session && session.user.id === userId;
+      if (
+        event === "SIGNED_IN" &&
+        sameUser &&
+        session.access_token === accessToken &&
+        (active || checking)
+      )
+        return;
+      const refreshing = event === "TOKEN_REFRESHED" && sameUser && active;
+      userId = session?.user.id;
+      accessToken = session?.access_token;
       const id = ++version;
       active = false;
-      checking = false;
+      checking = !!session;
       if (!session) {
         set("out");
         return;
       }
-      if (event !== "TOKEN_REFRESHED") set("checking");
+      if (!refreshing) set("checking");
       // Schedule outside the auth callback so the SDK can release its session lock.
       setTimeout(() => void verify(id), 0);
     });

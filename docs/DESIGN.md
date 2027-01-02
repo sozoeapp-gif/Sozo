@@ -2,11 +2,11 @@
 
 D02 and D03 retain the gallery headers, rounded fields and Continue button. Personal details use the current account photo, email and contact number. Licence and vehicle values remain pending until approval. There are no editable driver fields, confirmation checkbox or vehicle dimensions. After approval the additional verified rows are visible.
 
-Admin Verification (A07–A11) keeps one driver open on the page. Show the name, submission number, time, file count and application status above the documents. Keep related sides together in a stable grid of five cards per desktop row, reducing to three, two and one on narrow layouts. Use labelled green borders for accepted files and orange for corrections. Show the reason under the affected preview. Earlier issues expand in place. Clicking an image or PDF opens a full-screen viewer with navigation. Keep history, transcription and decisions on the board. Use one shared form for manual entry or validated JSON. Saving details never approves an application.
+Admin Verification (A07–A11) keeps one driver open. Show the name, submission number, time, file count and application status above a strip of document previews. Keep related sides together with a status on each. Place the selected original beside its field group, stacking them on narrow screens. Accepting a file advances to the next unchecked side. Show corrections and earlier issues beside the affected preview. Keep history, transcription and decisions on the board. Use one shared form for manual entry or pasted JSON. Saving details never approves an application.
 
 Driver D04 and D05 reuse the gallery’s folder illustration in `apps/driver/documentArt.ts`, plus the shared header, rounded icon rows, progress, buttons, loading skeleton and feedback motion. A two-sided requirement counts once after both files are valid. D06 displays the actual preview and page controls for multipage PDFs. The D04 footer opens D07. The back arrow returns to setup. D07 keeps the gallery artwork, progress and rounded rows. It links to the actual uploaded files and explains the first missing item above the disabled submission button. Drivers enter no extracted fields.
 
-D08 shows pending review. D09 shows the requested document and reviewer feedback. D10 shows rejection feedback. Approval opens D11. Admin → Verification adapts gallery A07–A11 to the dashboard table and dialog, with a preview, per-file checks, explicit decision confirmation and historical versions. Documents remains the configuration page.
+D08 shows pending review. D09 shows the requested document and reviewer feedback. D10 shows rejection feedback. Approval opens D11. On the Admin verification board, **Copy for AI** sits beside **History** for submitted files. Show preparation in the button, then report how many pages were copied into the single image and offer a separate text prompt. Documents remains the configuration page.
 
 In the Documents table, use the shared pencil icon beside the status switch. Keep the document name in the edit tooltip and accessible label.
 
@@ -16,26 +16,29 @@ Use the original Sozo header, role artwork, pin and bell icons, motion and butto
 
 Use Mubashir’s [original screen gallery](../gallery/index.html) as the source of truth for Customer, Driver, Admin and all new shared components. Inspect the rendered screen, including the final CSS overrides. Preserve its hierarchy, artwork, rounded sheets, tabs, motion and scrolling. Keep the responsive desktop layout for A01. Historical colour reviews are separate experiments.
 
-The [shared S01 screen](../packages/ui/welcome.tsx) uses the [original night artwork](../packages/ui/night.webp) copied from the gallery’s `--night` asset. Keep the image centred and scaled to cover, with the dark fade beginning at 55%. Preserve the white wordmark, role-specific heading and white Get started button. The close control belongs to the gallery viewer. Allow for system bars, scrolling on short screens and reduced motion.
+The [shared S01 screen](../packages/ui/welcome.tsx) uses the [original night artwork](../packages/ui/night.webp) copied from the gallery’s `--night` asset. Keep the image centred and scaled to cover, with the dark fade beginning at 55%. Preserve the white wordmark, role-specific heading and original layout. Get started uses the app’s primary colour with a white label and arrow. The close control belongs to the gallery viewer. Allow for system bars, scrolling on short screens and reduced motion.
 
-[S02](../gallery/index.html#role=customer&id=S02&focus=1) keeps the same night art, white back arrow, wordmark, rounded white sheet and outlined Google action. The legal copy matches the gallery. Terms and Privacy are plain labels until Sozo supplies approved URLs. Keep the app on S02 after cancellation. The provider owns the actual Google picker. Use the gallery’s 58 px round avatar beside the signed-in name and email. While the photo loads, or if it is missing or unavailable, show initials on the honey background. Keep Sign out below the account. Use the S03 right chevron on the signed-in account row. The whole row opens the native chooser. Keep the back arrow beside Sozo and leave the Google button without a chevron.
+[S02](../gallery/index.html#role=customer&id=S02&focus=1) keeps the same night art, white back arrow, wordmark, rounded sheet and original Google mark. Customer uses a pale green background with a green Continue with Google button. Driver uses a cream background with an orange button. C01 and D11 reuse these colors on their home screens. The legal copy matches the gallery. Terms and Privacy are plain labels until Sozo supplies approved URLs. Keep the app on S02 after cancellation. The provider owns the actual Google picker. Use the gallery’s 58 px round avatar beside the signed-in name and email. While the photo loads, or if it is missing or unavailable, show initials on the app’s soft background. Keep Sign out below the account. Use the S03 right chevron on the signed-in account row. The whole row opens the native chooser. Keep the back arrow beside Sozo and leave the Google button without a chevron.
 
-[S03](../gallery/index.html#role=customer&id=S03&focus=1) uses Google’s native account list. Keep the gallery’s plain Switch account action below Sign out on the signed-in sheet. Show the busy indicator on the chosen action, disable both actions during selection and preserve the profile on cancellation. The gallery’s sample users stay in the prototype.
+[S03](../gallery/index.html#role=customer&id=S03&focus=1) uses Google’s native account list. Keep the gallery’s secondary Switch account button below Sign out on the signed-in sheet. Show the busy indicator on the chosen action, disable both actions during selection and preserve the profile on cancellation. The gallery’s sample users stay in the prototype.
 
-[S04](../gallery/index.html#role=customer&id=S04&focus=1) keeps the S02 night artwork, header and rounded sheet. After selection show Signing in… with a 34 px ring, 3 px stroke and one-second turn. Reduced motion keeps the ring still. The gallery’s 850 ms minimum runs alongside the actual request. Errors use the gallery’s Sign-in failed heading, safe message, dark Retry button and plain Get help action. Get help opens S06. Back returns to the sign-in flow.
+[S04](../gallery/index.html#role=customer&id=S04&focus=1) keeps the S02 night artwork, header and rounded sheet. After selection show Signing in… with a 34 px ring, 3 px stroke and one-second turn. Reduced motion keeps the ring still. The gallery’s 850 ms minimum runs alongside the actual request. Errors use the gallery’s Sign-in failed heading, safe message, app-coloured Retry button and secondary Get help button. Get help opens S06. Back returns to the sign-in flow.
 
-[Shared colours](../packages/ui/index.tsx) follow the rendered gallery at 390 × 844.
+[Mobile colours](../packages/ui/palette.ts) apply from Welcome through account, settings, support and Driver verification. Use white labels and icons on all filled buttons. Use the darker accent for secondary actions, links and focused outlines. Keep disabled buttons grey and destructive buttons red.
 
-| Use | Colour |
-| --- | --- |
-| Pages, sheets and text on dark actions | White `#FFFFFF` |
-| Text, selected tabs and D11 Go online | Ink `#111923` |
-| C01 Find a carrier | `#10141B` |
-| Input groups, time selector and shortcuts | Mist `#F3F4F6` |
-| Secondary text and borders | `#505966` and `#DFE3E4` |
-| Pickup, notification dot and play icon | Saffron `#FFBF24` |
-| Post a load icon background | `#FFF0C3` |
-| Route accents | Deep blue `#173553` |
+[Background artwork](../packages/ui/ThemeArt.tsx) frames Customer screens with leaves and flowers and Driver screens with rings, coloured dots and curved strokes. Keep the accents behind the controls and outside the accessibility tree. Use the strongest colours at entry and quieter versions on forms and sheets. Preserve the original Sozo scenes.
+
+| Use | Customer | Driver |
+| --- | --- | --- |
+| Page and sheet | `#F7FCF7` | `#FFF6EF` |
+| Primary action | `#40BB4B` | `#FF7C25` |
+| Pressed primary action | `#36A842` | `#EE701C` |
+| Soft action and icon background | `#E4F5E6` | `#FFE6D1` |
+| Accent | `#20783B` | `#AF450A` |
+| Panel borders and dividers | `#D8E7DC` | `#EEDDD1` |
+| Field outline | `#7C9082` | `#9F8575` |
+
+Both apps use white cards, ink text `#111923` and secondary text `#505966`. Keep errors `#952F22` and success messages `#22593E` distinct from brand accents. Preserve the original illustrations, motion and glass navigation bar with its green Customer or orange Driver selection and white icon.
 
 Android development reserves room for Expo tools. The current entry screens are partial implementations.
 
@@ -47,7 +50,7 @@ Use the shared skeleton for dynamic lists. Add placeholders that match each othe
 
 The UI package copies design/art/day.png and renders the original gallery van and map locally. Icon paths come from gallery-src/gallery.template.html and screens.js. No runtime dependency on the prototype.
 
-[S05](../gallery/index.html#role=customer&id=S05&focus=1) uses the white Sozo header, Customer day artwork or Driver artwork extracted from the gallery, a rounded Full name field, read-only email and fixed Continue button. The banner hides while the keyboard is open to keep validation and Continue visible. The name must contain a letter and fit within 60 characters.
+[S05](../gallery/index.html#role=customer&id=S05&focus=1) uses the themed Sozo header, Customer day artwork or Driver artwork extracted from the gallery, a rounded Full name field, read-only email and fixed Continue button. The banner hides while the keyboard is open to keep validation and Continue visible. The name must contain a letter and fit within 60 characters.
 
 ## Signed-in destinations
 
@@ -59,7 +62,7 @@ Follow [the original screen](../gallery/index.html#role=customer&id=S06&focus=1)
 
 ## S07 Google Account Recovery
 
-Use the shared [gallery design](../gallery/index.html#role=customer&id=S07&focus=1) for both apps. The night artwork has a shaded white back arrow and Sozo wordmark. The rounded white sheet overlaps the artwork by 32 px. Keep the gray Continue with Google panel, dark Back to sign-in action and plain Get help. The panel is an accessible external link. Keep a selectable fallback address visible only if launching fails. Use smaller gaps at heights up to 670 px and allow the whole screen to scroll.
+Use the shared [gallery design](../gallery/index.html#role=customer&id=S07&focus=1) for both apps. The night artwork has a shaded white back arrow and Sozo wordmark. The rounded themed sheet overlaps the artwork by 32 px. Keep the Continue with Google panel, primary Back to sign-in button and secondary Get help button. The panel is an accessible external link. Keep a selectable fallback address visible only if launching fails. Use smaller gaps at heights up to 670 px and allow the whole screen to scroll.
 
 ## S10, S11, S19 and S20
 
@@ -73,7 +76,7 @@ S08 uses the gallery dispatch artwork, Sozo wordmark, email and password fields,
 
 ## S14 and S16 mobile menus
 
-Show the current Firebase identity above the account menu. Only Driver shows Vehicle and documents. Account remains selected in the role-specific tab bar. Settings lists notifications, location and privacy, and Security. Unfinished destinations explain their availability without displaying fictional account records.
+Show the current Firebase identity above the account menu. Only Driver shows the separate Vehicle and Documents entries. Vehicle displays read-only vehicle details. Documents shows saved uploads, submission history, review status and file previews. Account remains selected in the role-specific tab bar. Settings lists notifications, location and privacy, and Security. Unfinished destinations explain their availability without displaying fictional account records.
 
 ## S17 and S18 · Customer and Driver
 
@@ -87,11 +90,13 @@ If a newer saved revision arrives during editing, keep the draft visible, disabl
 
 ## Mobile motion reference
 
-Use gallery-src/motion.css, presentation.css and the gallery Assets tiles. GalleryMotion in packages/ui/motion.tsx covers photo reveal (360 ms), gold upload feedback (860 ms), selected tab (500 ms), saved message (360 ms) and inline error (320 ms). Shared Button uses a 300 ms press pulse. Respect reduced motion. The upload strip is visual feedback only. Wait for the server before announcing success. The notification bell aligns with the 20 point header inset in Android development and release layouts. Future booking, route, search and notification list effects remain tracked with their screens.
+Use gallery-src/motion.css, presentation.css and the gallery Assets tiles. GalleryMotion in packages/ui/motion.tsx covers photo reveal (360 ms), app-coloured upload feedback (860 ms), saved message (360 ms) and inline error (320 ms). Shared Button uses a 300 ms press pulse. Respect reduced motion. The upload strip is visual feedback only. Wait for the server before announcing success. The notification bell aligns with the 20 point header inset in Android development and release layouts. Future booking, route, search and notification list effects remain tracked with their screens.
+
+The Customer and Driver tab bars float above scrolling content. Use clear Liquid Glass on supported iPhones and backdrop blur elsewhere. Keep the bar transparent with a fine white rim and subtle reflections. Apply the app colours to the icons, labels and selection. The leading edge of the selection reaches the new tab in 270 ms and the trailing edge catches up by 390 ms. Limit the stretch to 1.5 tab widths. Icons and labels stay still as the selection reveals them in white. With reduced motion enabled, the selection changes immediately.
 
 ## Bottom tabs · C01, C27, S14, D11, D16, D28 and D38
 
-Follow gallery-src/screens.js and screens.css. Customer has three tabs with a wider horizontal active label and Driver keeps five stacked labels. Selected pills use the ink background, white label and 23 point gold icon. Match phoneChoose at 380 ms and phoneTab at 500 ms, respecting reduced motion. Keep the shared navigation visible across top-level destinations. Opening account details or settings may cover it.
+Follow gallery-src/screens.js and screens.css. Customer has three tabs and Driver has five. Selected pills use the app’s darker accent. Use 20 point icons and stack each label below its icon. Keep the shared navigation visible across top-level destinations. Opening account details or settings may cover it.
 
 ### A01 and A33 · Admin data
 
@@ -126,3 +131,6 @@ Universal search refinement · The input has a visible focus ring and a category
 ### S12–S23
 
 Follow the gallery notification groups Recent and Earlier with separate rows and gold unread marks. Use the standard panel, arrow, spacing and gallery motion in both mobile apps. S22 keeps the visible label What happened? and the placeholder Describe what happened. A blank or whitespace-only description cannot be submitted. Confirmation is required to discard unsent text or a photo.
+## Customer and Driver launch
+
+At cold start, show the original white parcel, truck, liquid ribbon and Sozo animation once on Customer green or Driver orange. Match the native window, parcel and canvas from the first frame. Keep the source proportions and 5.05-second timeline. Hold the wordmark until the first destination is ready. The last “o” expands over 840 ms to reveal the live screen underneath. Reduced motion holds the wordmark for 400 ms and uses a short fade. Admin is unchanged.
