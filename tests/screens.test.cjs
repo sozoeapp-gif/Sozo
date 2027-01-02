@@ -140,12 +140,21 @@ test("Sozo entry screens", { timeout: 120000 }, async () => {
         glassBox.width >= barBox.width - 3 &&
           glassBox.height >= barBox.height - 3,
       );
-      // Sample the rendered highlight across frames, including the first tap.
+      // Sample the shape and the selected artwork separately. The mask
+      // stretches, but the icons inside it must stay put at their normal size.
       await highlight.evaluate((pill) => {
         const start = performance.now();
+        const icon = pill.querySelector("svg");
         globalThis.tabMotion = [];
         function sample() {
-          globalThis.tabMotion.push(pill.getBoundingClientRect().x);
+          const { x, width } = pill.getBoundingClientRect();
+          const box = icon.getBoundingClientRect();
+          globalThis.tabMotion.push({
+            x,
+            width,
+            iconX: box.x,
+            iconWidth: box.width,
+          });
           if (performance.now() - start < 1500)
             globalThis.requestAnimationFrame(sample);
         }
@@ -157,22 +166,39 @@ test("Sozo entry screens", { timeout: 120000 }, async () => {
           .getByRole("tab", { selected: true, name: labels[index] })
           .waitFor();
         await aligned();
-        if (index === 1) {
-          const samples = await page.evaluate(() => globalThis.tabMotion);
-          const end = (await highlight.boundingBox()).x;
-          assert.ok(
-            samples.some((x) => x > samples[0] + 1 && x < end - 1),
-            "Highlight should glide between tabs",
-          );
-        }
       }
+      const samples = await page.evaluate(() => globalThis.tabMotion);
+      const origin = samples[0];
+      assert.ok(
+        samples.some(
+          (frame) =>
+            frame.width > origin.width * 1.15 &&
+            frame.x > origin.x + 1 &&
+            frame.x < origin.x + origin.width - 1,
+        ),
+        "The leading edge should pull ahead of the trailing edge",
+      );
+      for (const frame of samples) {
+        assert.ok(frame.width <= origin.width * 1.5 + 1);
+        assert.ok(Math.abs(frame.iconWidth - origin.iconWidth) < 1);
+        assert.ok(Math.abs(frame.iconX - origin.iconX) < 1);
+      }
+      // The signed-out preview has no Account destination. Reverse the
+      // longest available jump (Orders or Earnings) while still stretched.
       await tabs.nth(labels.length - 2).click();
+      await page.waitForFunction((width) => {
+        const pill = document.querySelector('[data-testid="tab-highlight"]');
+        return pill.getBoundingClientRect().width > width * 1.12;
+      }, origin.width);
       await tabs.first().click();
       await aligned();
       await page.emulateMedia({ reducedMotion: "reduce" });
       await tabs.nth(1).click();
       const selected = await tabs.nth(1).boundingBox();
       assert.ok(Math.abs((await highlight.boundingBox()).x - selected.x) < 1);
+      assert.ok(
+        Math.abs((await highlight.boundingBox()).width - selected.width) < 1,
+      );
       await page.setViewportSize({ width: 320, height: 844 });
       await aligned();
       await tabs.first().click();

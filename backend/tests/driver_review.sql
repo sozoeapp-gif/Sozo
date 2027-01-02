@@ -10,7 +10,7 @@ declare
  admin_claims text:='{"sub":"11111111-1111-4111-8111-111111111111","session_id":"22222222-2222-4222-8222-222222222222"}';
  a jsonb; r jsonb; p jsonb; f jsonb; history jsonb; app jsonb; old jsonb; file_ref jsonb;
  i int; slot text;
- details jsonb:='{"driver":{"name":"Test Driver","licence_number":"DEMO-DL-001","licence_expiry":"2099-12-31","date_of_birth":null,"categories":null},"vehicle":{"registration_number":"TEST 001","owner_name":"Test Driver","manufacturer":"Example","model":"Cargo","vehicle_type":"Mini truck","body_type":"Covered","fuel_type":null,"engine_cc":2999,"payload_kg":750},"insurance":{"registration_number":"test-001","policy_number":"TEST-INS-001","provider":"Sample Insurance","expiry_date":"2099-10-04"},"permit":null}';
+ details jsonb:='{"driver":{"name":"Test Driver","licence_number":"DEMO-DL-001","licence_expiry":"2099-12-31","date_of_birth":null},"vehicle":{"registration_number":"TEST 001","owner_name":"Test Driver","vehicle_type":"Mini truck","body_type":"Covered","engine_cc":2999,"payload_kg":750},"insurance":{"registration_number":"test-001","policy_number":"TEST-INS-001","provider":"Sample Insurance","expiry_date":"2099-10-04"},"permit":null}';
  imported jsonb; invalid jsonb;
 begin
  if has_function_privilege('authenticated','sozo_private.admin_driver_review(text,jsonb)','execute') or
@@ -19,7 +19,9 @@ begin
  then raise exception 'Permissions';end if;
  set local role anon;
  perform set_config('request.jwt.claims',jwt::text,true);
+ begin perform public.driver_account_documents(); raise exception 'No Driver login'; exception when insufficient_privilege then null; end;
  perform public.mobile_access('driver','Review Test');
+ if public.driver_account_documents() <> '{"history":[],"drafts":[]}'::jsonb then raise exception 'Expected empty documents'; end if;
  set local role authenticated;
  perform set_config('request.jwt.claims',admin_claims,true);
  a:=public.admin_driver_review('list','{"include_drivers":true,"query":"review test","filter":"unverified"}');
@@ -55,6 +57,10 @@ begin
    p:=jsonb_build_object('id',r->>'id','revision',r->'revision','side',slot,'mime','image/jpeg','content','/9j/2Q==');
    perform public.driver_documents('save',p);
    if r->>'name'='Driving Licence' and slot='front' then
+    history:=public.driver_account_documents();
+    if history#>>'{drafts,0,side}' is distinct from 'front' or history::text like '%content%'
+     or public.driver_account_documents((history#>>'{drafts,0,version}')::uuid)->>'content' is distinct from '/9j/2Q=='
+    then raise exception 'Driver saved upload'; end if;
     set local role authenticated;
     perform set_config('request.jwt.claims',admin_claims,true);
     history:=public.admin_driver_review('list','{"include_drivers":true,"include_documents":true,"query":"review test"}');
@@ -71,6 +77,11 @@ begin
  for i in 1..2 loop
   a:=public.driver_documents();
   if public.driver_documents('submit',a)->>'outcome' is distinct from 'pending' then raise exception 'Submission';end if;
+  history:=public.driver_account_documents();
+  if history->'drafts' is distinct from '[]'::jsonb or history#>>'{history,0,outcome}' is distinct from 'pending'
+   or history#>'{history,0,rules}' is distinct from a->'rules' or history::text ~ 'reviewer|checked|content|extraction'
+   or public.driver_account_documents((history#>>'{history,0,rules,0,files,front,version}')::uuid)->>'content' is distinct from '/9j/2Q=='
+  then raise exception 'Driver submitted documents'; end if;
   begin perform public.driver_documents('submit',a);raise exception 'Double submit';exception when insufficient_privilege then null;end;
   begin perform public.driver_documents('save',p);raise exception 'Frozen';exception when insufficient_privilege then null;end;
   set local role authenticated;
@@ -85,7 +96,16 @@ begin
   if history#>'{0,extraction}' is distinct from 'null'::jsonb then raise exception 'Stale extraction reused';end if;
   begin perform public.admin_driver_review('decide',app||'{"outcome":"approved","revision":0}');raise exception 'No extraction';exception when invalid_parameter_value then null;end;
   imported:=app||'{"verified":true,"revision":0}';
+  -- Check an older shape on attempt one and approve the reduced shape on attempt two.
+  if i=1 then
+   details:=jsonb_set(jsonb_set(details,'{driver,categories}','"LMV"'),'{vehicle}',
+    (details->'vehicle')||'{"manufacturer":"Example","model":"Cargo","fuel_type":"Diesel"}');
+  else
+   details:=details #- '{driver,categories}' #- '{vehicle,manufacturer}' #- '{vehicle,model}' #- '{vehicle,fuel_type}';
+  end if;
   foreach invalid in array array[
+    details #- '{vehicle,vehicle_type}',details #- '{vehicle,body_type}',jsonb_set(details,'{vehicle,extra}','"extra"'),
+    jsonb_set(details,'{driver,date_of_birth}','"2099-01-01"'),
     details-'vehicle',details||'{"secret":true}',jsonb_set(details,'{driver,licence_expiry}','"2000-01-01"'),
     jsonb_set(details,'{vehicle,payload_kg}','0'),jsonb_set(details,'{insurance,registration_number}','"OTHER"'),
     jsonb_set(details,'{vehicle,owner_name}','"Other"'),jsonb_set(details,'{vehicle,engine_cc}','3000'),
@@ -137,11 +157,19 @@ begin
     perform set_config('request.jwt.claims',jwt::text,true);
     a:=public.driver_documents();
     if jsonb_array_length(a->'fixes') is distinct from 2 then raise exception 'Driver fixes';end if;
+    if public.driver_account_documents()#>'{history,0,fixes}' is distinct from a->'fixes' then raise exception 'Driver account corrections'; end if;
     begin perform public.driver_documents('remove',jsonb_build_object('id',f->'id','side','back','revision',f->'revision','version',f#>'{files,back,version}'));raise exception 'Back unlocked';exception when insufficient_privilege then null;end;
     perform public.driver_documents('save',p||jsonb_build_object('id',f->'id','side','front','revision',f->'revision','version',f#>'{files,front,version}'));
     if public.driver_documents('submit',public.driver_documents())->>'error' is distinct from 'replace' then raise exception 'Partial resubmission';end if;
     perform public.driver_documents('save',p||jsonb_build_object('version',r#>'{files,single,version}'));
     if public.driver_documents('submit',public.driver_documents())->>'outcome' is distinct from 'pending' then raise exception 'Resubmission';end if;
+    a:=public.driver_account_documents()->'history';
+    if a#>>'{0,outcome}' is distinct from 'pending' or a#>>'{1,outcome}' is distinct from 'correction'
+     or a#>'{0,rules,0,files,front,version}' is not distinct from a#>'{1,rules,0,files,front,version}'
+     or a#>'{0,rules,2,files,single,version}' is not distinct from a#>'{1,rules,2,files,single,version}'
+     or a#>'{0,rules,0,files,back,version}' is distinct from a#>'{1,rules,0,files,back,version}'
+     or a#>'{0,rules,1,files}' is distinct from a#>'{1,rules,1,files}'
+    then raise exception 'Only requested files should change after resubmission';end if;
     raise sqlstate 'Z0002';
    exception when sqlstate 'Z0002' then null; end;
    old:=file_ref;
@@ -174,6 +202,7 @@ begin
     set local role anon;
     perform set_config('request.jwt.claims',jwt::text,true);
     if public.driver_documents('status')->>'reason' is distinct from 'Invalid RC' then raise exception 'Reason';end if;
+    if public.driver_account_documents()#>>'{history,0,reason}' is distinct from 'Invalid RC' then raise exception 'Rejected documents'; end if;
     raise sqlstate 'Z0001';
    exception when sqlstate 'Z0001' then null;end;
    perform public.admin_driver_review('decide',app||'{"outcome":"approved","cc":2999}');
@@ -191,11 +220,23 @@ begin
  set local role anon;
  perform set_config('request.jwt.claims',jwt::text,true);
  if public.mobile_access('driver')->>'status' is distinct from 'approved' then raise exception 'Approval'; end if;
+ history:=public.driver_account_documents();
+ if history#>>'{history,0,outcome}' is distinct from 'approved' or history#>>'{history,1,outcome}' is distinct from 'correction'
+  or public.driver_account_documents((history#>>'{history,1,rules,2,files,single,version}')::uuid)->>'content' is distinct from '/9j/2Q=='
+ then raise exception 'Driver account history'; end if;
  a:=public.driver_verified_details();
+ if a#>'{details,vehicle,manufacturer}' is distinct from 'null'::jsonb
+  or a#>'{details,vehicle,model}' is distinct from 'null'::jsonb
+  or a#>>'{details,vehicle,body_type}' is distinct from 'Covered'
+  or a#>>'{details,vehicle,vehicle_type}' is distinct from 'Mini truck'
+ then raise exception 'Reduced vehicle details';end if;
  if a#>>'{details,driver,name}' is distinct from 'Test Driver' or a#>>'{details,vehicle,registration_number}' is distinct from 'TEST001'
  or a::text like '%owner_name%' then raise exception 'D02-D03';end if;
  perform set_config('request.jwt.claims',(jwt||'{"sub":"other-test"}')::text,true);
  perform public.mobile_access('driver','Other');
+ if public.driver_account_documents() <> '{"history":[],"drafts":[]}'::jsonb then raise exception 'Cross-driver metadata'; end if;
+ begin perform public.driver_account_documents((history#>>'{history,0,rules,0,files,front,version}')::uuid);
+  raise exception 'Cross-driver file'; exception when insufficient_privilege then null; end;
  if public.driver_verified_details()->'details' is distinct from 'null'::jsonb then raise exception 'Cross-driver leak';end if;
  reset role;
  begin perform sozo_private.validate_extraction(details,'[]',true);raise exception 'Duplicate'; exception when unique_violation then null;end;
