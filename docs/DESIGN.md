@@ -10,7 +10,7 @@ D08 shows pending review. D09 shows the requested document and reviewer feedback
 
 In the Documents table, use the shared pencil icon beside the status switch. Keep the document name in the edit tooltip and accessible label.
 
-Admin Documents follows the dashboard directory layout. Use the existing sidebar, document icon, date and status filters, search, table, pagination, access switches, skeleton and feedback. The editor follows the existing Admin dialog. Show the CC threshold only for conditional rules.
+Admin Documents shows rules from all dates, newest updates first. Keep the updated date on each row. Use the existing sidebar, document icon, status filter, search, table, pagination, access switches, skeleton and feedback. The editor follows the existing Admin dialog. Show the CC threshold only for conditional rules.
 
 Use the original Sozo header, role artwork, pin and bell icons, motion and buttons for the dedicated permission screen. Explain each missing permission before requesting it. Android owns the system dialogs. Use one Grant permissions button, no skip, and prevent duplicate taps. Request location first and notifications second at signup. Show Open settings when Android blocks a retry. Returning users see only missing location access.
 

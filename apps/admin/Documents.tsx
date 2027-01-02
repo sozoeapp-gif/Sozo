@@ -4,8 +4,8 @@ import { supabase } from "./client";
 import { Busy, Feedback, Loading } from "./Feedback";
 import { SwitchTrack } from "./SwitchTrack";
 import { Icon } from "./Icon";
-import { DateFilter, Pager, NoMatches, useTableWindow } from "./TableControls";
-import { PAGE_SIZE, latestDocument, matchesDate } from "./dateRange";
+import { Pager } from "./TableControls";
+import { PAGE_SIZE, latestDocument } from "./dateRange";
 import "./documents.css";
 
 const sides = {
@@ -26,7 +26,6 @@ const needs = {
 };
 type Props = {
   initialQuery?: string;
-  period?: "This month" | "All dates";
   refresh: number;
   setLoading: (v: boolean) => void;
   allow: (p: string[]) => void;
@@ -35,7 +34,6 @@ type Props = {
 
 export function Documents({
   initialQuery,
-  period,
   refresh,
   setLoading,
   allow,
@@ -50,8 +48,7 @@ export function Documents({
   const [saving, save] = useState(false);
   const [retry, reload] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
-  const control = useTableWindow(period);
-  const { move, start_at, end_before } = control;
+  const [requestedPage, move] = useState(1);
   function receive(data: DocumentResult) {
     setRows(data.rows);
     allow(data.allowed);
@@ -149,12 +146,11 @@ export function Documents({
     .filter(
       (r) =>
         r.name.toLowerCase().includes(query.trim().toLowerCase()) &&
-        (filter === "all" || r.enabled === (filter === "enabled")) &&
-        matchesDate(r.updated_at, start_at, end_before),
+        (filter === "all" || r.enabled === (filter === "enabled")),
     )
     .sort(latestDocument);
   const page = Math.min(
-    control.page,
+    requestedPage,
     Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)),
   );
   const start = (page - 1) * PAGE_SIZE;
@@ -183,7 +179,6 @@ export function Documents({
               />
             </label>
             <div className="directoryFilters">
-              <DateFilter control={control} field="Last updated" />
               <div className="accessPicker docStatus" data-value={filter}>
                 <select
                   aria-label="Document status"
@@ -296,11 +291,9 @@ export function Documents({
               </table>
             </div>
             {!filtered.length && (
-              <NoMatches control={control}>
-                No documents match these filters.
-              </NoMatches>
+              <div className="dateEmpty">No documents match these filters.</div>
             )}
-            <Pager control={{ ...control, page }} total={filtered.length} />
+            <Pager control={{ page, move }} total={filtered.length} />
           </div>
         </>
       )}
