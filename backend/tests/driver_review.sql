@@ -206,6 +206,12 @@ begin
     raise sqlstate 'Z0001';
    exception when sqlstate 'Z0001' then null;end;
    perform public.admin_driver_review('decide',app||'{"outcome":"approved","cc":2999}');
+   imported:=app||jsonb_build_object('verified',true,'details',jsonb_set(details,'{vehicle,body_type}','"Open"'));
+   begin perform public.admin_driver_review('amend',jsonb_set(imported,'{details,insurance,registration_number}','"OTHER"'));
+    raise exception 'Invalid amendment';exception when invalid_parameter_value then null;end;
+   a:=public.admin_driver_review('amend',imported);
+   if a#>>'{extraction,revision}' is distinct from '2' then raise exception 'Amendment revision';end if;
+   begin perform public.admin_driver_review('amend',imported);raise exception 'Stale amendment';exception when serialization_failure then null;end;
   end if;
  end loop;
  a:=public.admin_driver_review('list','{"include_drivers":true,"query":"review test","filter":"approved"}');
@@ -214,6 +220,7 @@ begin
  a:=public.admin_driver_review('list','{"include_drivers":true,"query":"review test","filter":"unverified"}');
  if a->>'total' is distinct from '0' then raise exception 'Old attempt visible';end if;
  reset role;
+ if not exists(select from sozo_private.document_extractions e where e.submission=(app->>'id')::uuid and e.revision=1 and e.details#>>'{vehicle,body_type}'='Covered') then raise exception 'Missing prior revision';end if;
  delete from sozo_private.admin_role_permissions where permission_key='applications.review';
  set local role authenticated;
  begin perform public.admin_driver_review('file',file_ref);raise exception 'Forbidden';exception when insufficient_privilege then null;end;
@@ -227,7 +234,7 @@ begin
  a:=public.driver_verified_details();
  if a#>'{details,vehicle,manufacturer}' is distinct from 'null'::jsonb
   or a#>'{details,vehicle,model}' is distinct from 'null'::jsonb
-  or a#>>'{details,vehicle,body_type}' is distinct from 'Covered'
+  or a#>>'{details,vehicle,body_type}' is distinct from 'Open'
   or a#>>'{details,vehicle,vehicle_type}' is distinct from 'Mini truck'
  then raise exception 'Reduced vehicle details';end if;
  if a#>>'{details,driver,name}' is distinct from 'Test Driver' or a#>>'{details,vehicle,registration_number}' is distinct from 'TEST001'

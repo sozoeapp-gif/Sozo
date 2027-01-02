@@ -429,7 +429,7 @@ function DriverBoard({
               {busy && <Busy>{busy}</Busy>}
             </div>
             <div className="boardLine">
-              <div ref={setCopyTarget} />
+              <div className="boardLine" ref={setCopyTarget} />
               {document.fullscreenEnabled && (
                 <button
                   className="historyButton"
@@ -508,19 +508,28 @@ function DriverBoard({
             onDraft={setDraftOpen}
             saveDetails={(details, owner_checked) => {
               void run("Saving verified details…", async () => {
-                const result = await request("import", {
-                  id: current.id,
-                  revision: current.extraction?.revision ?? 0,
-                  details,
-                  owner_checked,
-                  verified: true,
-                });
+                const result = await request(
+                  current.outcome === "approved" ? "amend" : "import",
+                  {
+                    id: current.id,
+                    revision: current.extraction?.revision ?? 0,
+                    details,
+                    owner_checked,
+                    verified: true,
+                  },
+                );
                 if (!result.extraction)
                   throw Error("Refresh before saving again.");
                 setHistory((list) =>
                   list.map((s) =>
                     s.id === current.id
-                      ? { ...s, extraction: result.extraction }
+                      ? {
+                          ...s,
+                          extraction: result.extraction,
+                          ...(current.outcome === "approved"
+                            ? { cc: details.vehicle.engine_cc }
+                            : {}),
+                        }
                       : s,
                   ),
                 );

@@ -65,6 +65,7 @@ test(
         "base64",
       );
       const previews = {};
+      const rcWidth = 3000;
       for (const [id, title, detail, color] of [
         ["rcFront", "Registration · Front", "TEST 001 · Mini truck", "#1f5071"],
         ["rcBack", "Registration · Back", "2999 CC · 750 kg", "#574277"],
@@ -80,9 +81,13 @@ test(
             detail +
             "</p><small>For interface testing only</small></article>",
         );
-        previews[id] = (await p.locator("article").screenshot()).toString(
-          "base64",
-        );
+        const shot = await p.locator("article").screenshot();
+        previews[id] =
+          id === "rcFront"
+            ? (
+                await require("sharp")(shot).resize(rcWidth).jpeg().toBuffer()
+              ).toString("base64")
+            : shot.toString("base64");
       }
       const applicant = {
         activity: now,
@@ -236,7 +241,10 @@ test(
               payload.version === "pdf1"
                 ? { mime: "application/pdf", content: pdfContent }
                 : {
-                    mime: "image/png",
+                    mime:
+                      payload.version === "rcFront"
+                        ? "image/jpeg"
+                        : "image/png",
                     content: previews[payload.version] ?? imageContent,
                   },
             check: { ok: true },
@@ -504,6 +512,10 @@ test(
         .waitFor();
       await p.locator(".verificationGrid").getByText("From 3000 CC").waitFor();
       assert.equal(await p.getByText("Copy for AI").count(), 0);
+      const exportButton = p.getByRole("button", {
+        name: "Download Documents as PDF",
+      });
+      assert.equal(await exportButton.count(), 0);
       await btn(/Sample driver/);
       await btn("Extraction prompt");
       const expectedPrompt = await p.getByLabel("AI prompt").inputValue();
@@ -555,6 +567,95 @@ test(
       assert.ok(copied.width >= 2000 && copied.height >= 2000);
       await btn("Copy prompt only");
       await see("JSON prompt copied.");
+      assert.deepEqual(await p.evaluate(() => globalThis.testCopy), {
+        text: expectedPrompt,
+      });
+      // Delay one original and simulate a corrupt PDF. A failed export must
+      // not download an incomplete set or disable the clipboard workflow.
+      await p.evaluate(() => {
+        const read = globalThis.Blob.prototype.arrayBuffer;
+        globalThis.Blob.prototype.arrayBuffer = function () {
+          if (this.type !== "application/pdf") return read.call(this);
+          globalThis.Blob.prototype.arrayBuffer = read;
+          return new Promise((resolve) => {
+            globalThis.failPdf = () => resolve(new ArrayBuffer(0));
+          });
+        };
+      });
+      await exportButton.click();
+      await p.waitForFunction(() => !!globalThis.failPdf, null, {
+        timeout: 30000,
+      });
+      assert.ok(
+        await p.getByRole("button", { name: "Generating PDF…" }).isDisabled(),
+      );
+      assert.ok(
+        await p.getByRole("button", { name: "Copy for AI" }).isEnabled(),
+      );
+      await p.evaluate(() => globalThis.failPdf());
+      await see("Couldn’t generate the PDF for Insurance");
+
+      async function downloadPages(name) {
+        const [download] = await Promise.all([
+          p.waitForEvent("download", { timeout: 30000 }),
+          exportButton.click(),
+        ]);
+        assert.equal(
+          download.suggestedFilename(),
+          "application-sample-application-documents.pdf",
+        );
+        if (process.env.SOZO_PREVIEW_DIR)
+          await download.saveAs(
+            require("node:path").join(process.env.SOZO_PREVIEW_DIR, name),
+          );
+        const bytes = require("node:fs").readFileSync(await download.path());
+        // Read selectable text from the actual downloaded file using the
+        // independent PDF.js reader loaded for the clipboard test.
+        return p.evaluate(async (base64) => {
+          const reader = globalThis.pdfjsLib;
+          const task = reader.getDocument({
+            data: Uint8Array.from(globalThis.atob(base64), (c) =>
+              c.charCodeAt(0),
+            ),
+          });
+          try {
+            const doc = await task.promise;
+            const pages = [];
+            for (let n = 1; n <= doc.numPages; n++) {
+              const page = await doc.getPage(n);
+              const content = await page.getTextContent();
+              const ops = await page.getOperatorList();
+              const images = ops.argsArray.filter(
+                (_, i) => ops.fnArray[i] === reader.OPS.paintImageXObject,
+              );
+              pages.push({
+                text: content.items
+                  .map((item) => item.str)
+                  .join(" ")
+                  .replace(/\s+/g, " ")
+                  .trim(),
+                pixels: images.map(([, width, height]) => [width, height]),
+              });
+            }
+            return pages;
+          } finally {
+            await task.destroy();
+          }
+        }, bytes.toString("base64"));
+      }
+      const pages = await downloadPages("mixed.pdf");
+      assert.equal(pages.length, 4);
+      assert.equal(pages[0].text, expectedPrompt.replace(/\s+/g, " "));
+      assert.equal(pages[1].text, "Driving Licence · Page 1 of 1");
+      const original = await require("sharp")(
+        Buffer.from(imageContent, "base64"),
+      ).metadata();
+      assert.deepEqual(pages[1].pixels, [[original.width, original.height]]);
+      assert.match(
+        pages[2].text,
+        /Insurance · Page 1 of 2.*Synthetic insurance/,
+      );
+      assert.match(pages[3].text, /Insurance · Page 2 of 2.*Policy details/);
       assert.deepEqual(await p.evaluate(() => globalThis.testCopy), {
         text: expectedPrompt,
       });
@@ -868,6 +969,18 @@ test(
         .locator(".fileBoard img")
         .evaluateAll((list) => Promise.all(list.map((el) => el.decode())));
       assert.equal(await cards.count(), 5);
+      const sides = await downloadPages("sides.pdf");
+      assert.equal(sides[3].pixels[0][0], rcWidth);
+      assert.deepEqual(
+        sides.slice(1).map((page) => page.text),
+        [
+          "Driving Licence · Front · Page 1 of 1",
+          "Driving Licence · Back · Page 1 of 1",
+          "Registration Certificate (RC) · Front · Page 1 of 1",
+          "Registration Certificate (RC) · Back · Page 1 of 1",
+          "Insurance · Page 1 of 1",
+        ],
+      );
       assert.equal(await dialog.locator(".fileRail .accepted").count(), 2);
       assert.equal(await dialog.locator(".fileRail .flagged").count(), 1);
       await btn("Expand review");
