@@ -232,6 +232,10 @@ export type Database = {
         Args: { file_version?: string };
         Returns: AccountDocuments | { mime: string; content: string };
       };
+      driver_availability: {
+        Args: { operation: "status" | "online" | "offline" | "heartbeat" };
+        Returns: { online: boolean; mine: boolean };
+      };
       driver_documents: {
         Args: { operation: string; payload: object };
         Returns: DriverDocumentsResponse;
@@ -353,6 +357,7 @@ export type DirectoryResult = {
     phone_end: string | null;
     status: string;
     application: string | null;
+    online?: boolean;
     created_at: string;
     last_seen: string | null;
     roles: string[] | null;

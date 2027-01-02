@@ -15,6 +15,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Button, Icon, colors, s } from "./base";
 import { createRecoveryLauncher, googleRecoveryUrl } from "./helpNavigation";
 import { Motion } from "./motion";
+import { ThemeArt } from "./ThemeArt";
 import night from "./night.webp";
 
 const launchRecovery = createRecoveryLauncher((url) => Linking.openURL(url));
@@ -31,7 +32,6 @@ export function GoogleRecovery({
   signedIn?: boolean;
 }) {
   const [unavailable, setUnavailable] = useState(false);
-  const compact = useWindowDimensions().height <= 670;
   const [opening, setOpening] = useState(false);
   async function recover() {
     if (opening) return;
@@ -94,19 +94,7 @@ export function GoogleRecovery({
         label={signedIn ? "Back to Help" : "Back to sign-in"}
         onPress={login}
       />
-      <Pressable
-        accessibilityRole="button"
-        onPress={help}
-        style={({ pressed }) => ({
-          alignItems: "center",
-          justifyContent: "center",
-          minHeight: 44,
-          marginTop: compact ? -6 : -8,
-          opacity: pressed ? 0.7 : 1,
-        })}
-      >
-        <Text style={[s.name, { color: colors.accent }]}>Get help</Text>
-      </Pressable>
+      <Button compact tone="accent" label="Get help" onPress={help} />
     </AccessLayout>
   );
 }
@@ -185,6 +173,7 @@ export function AccessLayout({
           },
         ]}
       >
+        <ThemeArt placement="sheet" />
         <Motion>
           <View style={{ gap: compact ? 12 : 17 }}>{children}</View>
         </Motion>

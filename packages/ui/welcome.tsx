@@ -9,6 +9,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -18,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { Button, colors, Icon, s, Sheet } from "./base";
 import { useReducedMotion } from "./motion";
+import { ThemeArt } from "./ThemeArt";
 
 import night from "./night.webp";
 
@@ -39,13 +41,12 @@ const styles = StyleSheet.create({
   },
   action: {
     ...s.button,
-    backgroundColor: colors.surface,
     paddingHorizontal: 44,
     paddingVertical: 10,
   },
   label: {
     fontWeight: "600",
-    color: colors.ink,
+    color: colors.onPrimary,
     fontSize: 20,
     lineHeight: 29,
     letterSpacing: -0.15,
@@ -125,6 +126,7 @@ export function Welcome({
   const entrance = useEntrance();
   return (
     <View style={styles.screen}>
+      <StatusBar barStyle="light-content" />
       <Image
         accessible={false}
         source={night}
@@ -155,7 +157,9 @@ export function Welcome({
         <Animated.Text style={[styles.brand, entrance.logo]}>
           Sozo
         </Animated.Text>
-        <View style={{ flex: 1, minHeight: 32 }} />
+        <View style={{ flex: 1, minHeight: 32, marginRight: -gutter }}>
+          <ThemeArt placement="welcome" />
+        </View>
         <Animated.Text
           accessibilityRole="header"
           style={[
@@ -170,14 +174,17 @@ export function Welcome({
           accessibilityRole="button"
           accessibilityLabel="Get started"
           onPress={onStart}
-          style={({ pressed }) => [styles.action, pressed && { opacity: 0.85 }]}
+          style={({ pressed }) => [
+            styles.action,
+            pressed && { backgroundColor: colors.pressed },
+          ]}
         >
           <Text style={styles.label}>Get started</Text>
           <View
             pointerEvents="none"
             style={{ position: "absolute", right: 16 }}
           >
-            <Icon name="arrow" size={24} />
+            <Icon name="arrow" size={24} color={colors.onPrimary} />
           </View>
         </Pressable>
       </ScrollView>
@@ -207,14 +214,16 @@ export function ProfileRow({
           width: 58,
           height: 58,
           borderRadius: 29,
-          backgroundColor: colors.honey,
+          backgroundColor: colors.soft,
           alignItems: "center",
           justifyContent: "center",
           overflow: "hidden",
         }}
       >
         {!loaded && (
-          <Text style={{ fontSize: 20, fontWeight: "700", color: "#412B00" }}>
+          <Text
+            style={{ fontSize: 20, fontWeight: "700", color: colors.accent }}
+          >
             {profile.initials}
           </Text>
         )}
@@ -268,7 +277,7 @@ export function AccountSpinner() {
         borderWidth: 3,
         borderRadius: 17,
         borderColor: colors.line,
-        borderTopColor: colors.ink,
+        borderTopColor: colors.accent,
         transform: [
           {
             rotate: reduced
@@ -320,20 +329,7 @@ function SignInReturn({
             {failure}
           </Text>
           <Button label="Retry" onPress={retry} />
-          <Pressable
-            accessibilityRole="button"
-            onPress={getHelp}
-            style={({ pressed }) => ({
-              minHeight: 44,
-              alignItems: "center",
-              justifyContent: "center",
-              opacity: pressed ? 0.65 : 1,
-            })}
-          >
-            <Text style={[s.name, { color: colors.accent, fontWeight: "500" }]}>
-              Get help
-            </Text>
-          </Pressable>
+          <Button compact tone="accent" label="Get help" onPress={getHelp} />
         </>
       ) : (
         <>
@@ -386,10 +382,12 @@ export function SignInScreen({
   const busy = pending !== null;
   const switching = !!profile && pending === "select";
   const submitting = busy && !switching;
+  const actionText = colors.onPrimary;
   const insets = useSafeAreaInsets();
   const [info, openInfo] = React.useState<keyof typeof accountInfo>();
   return (
     <View style={styles.screen}>
+      <StatusBar barStyle="light-content" />
       <Sheet title={info ?? ""} close={() => openInfo(undefined)}>
         <ScrollView>
           <Text style={s.note}>{info && accountInfo[info]}</Text>
@@ -431,6 +429,7 @@ export function SignInScreen({
             },
           ]}
         >
+          <ThemeArt placement="signIn" />
           {pending === "checking" || failure ? (
             <SignInReturn
               getHelp={getHelp}
@@ -501,9 +500,7 @@ export function SignInScreen({
                   s.button,
                   {
                     marginTop: 10,
-                    backgroundColor: pressed ? colors.soft : "white",
-                    borderWidth: 1,
-                    borderColor: "#85898C",
+                    backgroundColor: pressed ? colors.pressed : colors.primary,
                     paddingHorizontal: 12,
                     paddingVertical: 10,
                     gap: 11,
@@ -511,14 +508,30 @@ export function SignInScreen({
                 ]}
               >
                 {submitting ? (
-                  <ActivityIndicator color={colors.ink} />
+                  <ActivityIndicator color={actionText} />
                 ) : (
-                  !profile && <GoogleMark />
+                  !profile && (
+                    <View
+                      style={{
+                        backgroundColor: colors.surface,
+                        padding: 4,
+                        margin: -4,
+                        borderRadius: 13,
+                      }}
+                    >
+                      <GoogleMark />
+                    </View>
+                  )
                 )}
                 <Text
                   style={[
                     s.name,
-                    { flexShrink: 1, fontWeight: "500", textAlign: "center" },
+                    {
+                      color: actionText,
+                      flexShrink: 1,
+                      fontWeight: "600",
+                      textAlign: "center",
+                    },
                   ]}
                 >
                   {submitting
@@ -531,40 +544,20 @@ export function SignInScreen({
                 </Text>
               </Pressable>
               {profile && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: busy, busy: switching }}
+                <Button
+                  compact
+                  tone="accent"
+                  label={switching ? "Choosing account…" : "Switch account"}
+                  loading={switching}
                   disabled={busy}
                   onPress={switchAccount}
-                  style={({ pressed }) => [
-                    s.row,
-                    {
-                      minHeight: 48,
-                      justifyContent: "center",
-                      opacity: pressed ? 0.65 : 1,
-                    },
-                  ]}
-                >
-                  {switching && <ActivityIndicator color={colors.accent} />}
-                  <Text
-                    style={[
-                      s.name,
-                      {
-                        color: colors.accent,
-                        fontWeight: "500",
-                        textAlign: "center",
-                      },
-                    ]}
-                  >
-                    {switching ? "Choosing account…" : "Switch account"}
-                  </Text>
-                </Pressable>
+                />
               )}
               {error ? (
                 <Text
                   accessibilityRole="alert"
                   accessibilityLiveRegion="polite"
-                  style={[s.note, { textAlign: "center", color: "#A32727" }]}
+                  style={[s.note, { textAlign: "center", color: colors.error }]}
                 >
                   {error}
                 </Text>

@@ -10,13 +10,13 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "./ThemeArt";
 import type { CenterCall } from "../api/mobileCenter";
 import type { MobileCase, MobileNotice, MobileTicket } from "../types/database";
 import { Button, Icon, colors, s, type SymbolName } from "./base";
+import { Input } from "./controls";
 import { GalleryMotion, useReducedMotion } from "./motion";
 
 type Page =
@@ -66,7 +66,7 @@ function Row({
             width: 10,
             height: 10,
             borderRadius: 5,
-            backgroundColor: colors.gold,
+            backgroundColor: colors.primary,
           }}
         />
       )}
@@ -236,12 +236,12 @@ export function Center({
       onRequestClose={() => back()}
       animationType={reduced ? "none" : "slide"}
     >
-      <SafeAreaView style={s.page}>
+      <ThemedPage style={s.page}>
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <View style={[s.between, { paddingHorizontal: 12, height: 58 }]}>
+          <View style={[s.between, { paddingHorizontal: 12, minHeight: 58 }]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Back"
@@ -257,13 +257,7 @@ export function Center({
                 accessibilityLabel="Loading"
               />
             ) : page === start ? (
-              <Pressable
-                accessibilityRole="button"
-                style={{ padding: 12 }}
-                onPress={refresh}
-              >
-                <Text style={s.name}>Refresh</Text>
-              </Pressable>
+              <Button compact tone="accent" label="Refresh" onPress={refresh} />
             ) : null}
           </View>
           <ScrollView
@@ -299,18 +293,15 @@ export function Center({
                     </View>
                   )}
                   {!!notices.length && (
-                    <View style={s.between}>
+                    <View style={[s.between, { flexWrap: "wrap" }]}>
                       <Text style={s.name}>Recent</Text>
                       {notices.some((n) => !n.seen) ? (
-                        <Pressable
-                          accessibilityRole="button"
-                          style={{ padding: 10 }}
+                        <Button
+                          compact
+                          tone="accent"
+                          label="Mark all read"
                           onPress={() => void run(() => inbox("read_all"))}
-                        >
-                          <Text style={[s.name, { color: colors.accent }]}>
-                            Mark all read
-                          </Text>
-                        </Pressable>
+                        />
                       ) : (
                         <Text style={s.note}>All read</Text>
                       )}
@@ -405,7 +396,13 @@ export function Center({
                                 options(false);
                               }}
                             >
-                              <Text style={t === topic ? s.name : s.note}>
+                              <Text
+                                style={
+                                  t === topic
+                                    ? [s.name, { color: colors.accent }]
+                                    : s.note
+                                }
+                              >
                                 {t}
                               </Text>
                             </Pressable>
@@ -419,23 +416,23 @@ export function Center({
                       ? "New information"
                       : "What happened?"}
                   </Text>
-                  <TextInput
-                    style={[
-                      s.panel,
-                      {
-                        minHeight: 140,
-                        fontSize: 16,
-                        color: colors.ink,
-                        textAlignVertical: "top",
-                      },
-                    ]}
+                  <Input
+                    accessibilityLabel={
+                      page === "Add information"
+                        ? "New information"
+                        : "What happened?"
+                    }
+                    style={{ minHeight: 140, textAlignVertical: "top" }}
                     multiline
                     maxLength={500}
                     editable={!busy}
                     value={body}
                     onChangeText={write}
-                    placeholder="Describe what happened"
-                    placeholderTextColor={colors.muted}
+                    placeholder={
+                      page === "Add information"
+                        ? "Add details to your case"
+                        : "Describe what happened"
+                    }
                   />
                   <Text style={s.note}>
                     {body.length}/500 · Don’t include passwords or verification
@@ -449,7 +446,7 @@ export function Center({
                         source={{ uri: "data:image/jpeg;base64," + photo }}
                       />
                       <Button
-                        tone="soft"
+                        tone="accent"
                         label="Remove photo"
                         onPress={() => attach(undefined)}
                       />
@@ -504,7 +501,7 @@ export function Center({
                         ) : (
                           <Button
                             label="View photo"
-                            tone="soft"
+                            tone="accent"
                             onPress={() =>
                               void run(async () => {
                                 const { photo } = await call("photo", {
@@ -537,7 +534,7 @@ export function Center({
             )}
           </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </ThemedPage>
     </Modal>
   );
 }

@@ -84,8 +84,14 @@ export function readImport(raw: string): Draft {
     throw Error("Paste only the JSON fields, without images.");
   let value: unknown;
   try {
+    // ChatGPT's Copy action can serialize unfenced JSON as Markdown. Only
+    // unwrap hard line breaks and indentation. Never decode field contents.
     value = JSON.parse(
-      raw.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, "$1"),
+      raw
+        .trim()
+        .replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, "$1")
+        .replace(/\\\r?\n/g, "\n")
+        .replace(/^(?:&#x20;)+/gim, " "),
     );
   } catch {
     throw Error("Invalid JSON. Check the quotes and commas, then try again.");

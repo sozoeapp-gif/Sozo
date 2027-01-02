@@ -90,12 +90,13 @@ async function renderPdf(file: Attachment, pages: Page[], signal: AbortSignal) {
   }
 }
 
-// Include a readable copy of the instructions even for image-only paste targets.
+// Keep the instructions legible when a chat client scales the whole sheet down.
 function compose(pages: Page[]) {
   const columns = Math.ceil(Math.sqrt(pages.length));
   const cell = 1600;
   const width = Math.max(2200, cell * columns);
-  const font = "36px monospace";
+  const size = Math.max(36, Math.round(width / 100));
+  const font = size + "px monospace";
   const measure = surface(1, 1);
   measure.font = font;
   const lines: string[] = [];
@@ -114,7 +115,8 @@ function compose(pages: Page[]) {
     }
     lines.push(line);
   }
-  const header = lines.length * 48 + 72;
+  const lineHeight = Math.ceil(size * 1.25);
+  const header = lines.length * lineHeight + 72;
   const rows = Array.from(
     { length: Math.ceil(pages.length / columns) },
     (_, i) =>
@@ -135,7 +137,9 @@ function compose(pages: Page[]) {
   ctx.scale(scale, scale);
   ctx.font = font;
   ctx.fillStyle = "#142b43";
-  lines.forEach((line, i) => ctx.fillText(line, 48, 60 + i * 48));
+  lines.forEach((line, i) =>
+    ctx.fillText(line, 48, 24 + size + i * lineHeight),
+  );
   let y = header;
   for (const [i, page] of pages.entries()) {
     const x = (i % columns) * cell + (width - columns * cell) / 2;

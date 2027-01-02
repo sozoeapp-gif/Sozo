@@ -7,7 +7,7 @@ import {
   Pressable,
   useWindowDimensions,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "./ThemeArt";
 import { Button, Icon, s, colors } from "./base";
 import driver from "./driver.webp";
 const steps = [
@@ -24,7 +24,7 @@ const labels = {
   ],
   D09: [
     "Review your documents",
-    "Review your application before submitting again.",
+    "Check the requested corrections before submitting again.",
   ],
   D10: ["Application rejected", "Check your inbox for the review decision."],
 
@@ -56,8 +56,8 @@ export function AccountStatus({
 }) {
   const { height } = useWindowDimensions();
   return (
-    <SafeAreaView style={s.page}>
-      <View style={[s.between, { paddingHorizontal: 20, height: 64 }]}>
+    <ThemedPage style={s.page}>
+      <View style={[s.between, { paddingHorizontal: 20, minHeight: 64 }]}>
         <Text style={s.logo}>Sozo</Text>
         <Pressable
           style={s.circle}
@@ -96,11 +96,20 @@ export function AccountStatus({
                 }
                 style={[s.row, { minHeight: 58 }]}
               >
-                <View style={[s.circle, { backgroundColor: colors.soft }]}>
+                <View style={s.circle}>
                   <Icon name={icon} />
                 </View>
                 <Text style={[s.name, { flex: 1 }]}>{label}</Text>
-                <Text style={s.note}>
+                <Text
+                  style={[
+                    s.note,
+                    {
+                      maxWidth: "33%",
+                      textAlign: "right",
+                      color: colors.accent,
+                    },
+                  ]}
+                >
                   {icon === "doc" && documents ? documents.label : status}
                 </Text>
                 <Icon name="right" />
@@ -117,6 +126,6 @@ export function AccountStatus({
           <Button label={error ? "Retry" : "Check status"} onPress={retry} />
         )}
       </View>
-    </SafeAreaView>
+    </ThemedPage>
   );
 }

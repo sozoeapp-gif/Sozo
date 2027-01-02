@@ -1,35 +1,10 @@
 import React, { useState, useRef } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "./ThemeArt";
 import { Button, colors, Icon, s, Sheet } from "./base";
 import { AccessLayout } from "./GoogleRecovery";
 import type { LoginDevice } from "../types/database";
 
-function Plain({
-  label,
-  press,
-  disabled = false,
-}: {
-  label: string;
-  press: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={disabled}
-      onPress={press}
-      style={({ pressed }) => ({
-        minHeight: 44,
-        alignItems: "center",
-        justifyContent: "center",
-        opacity: pressed ? 0.6 : 1,
-      })}
-    >
-      <Text style={[s.name, { color: colors.accent }]}>{label}</Text>
-    </Pressable>
-  );
-}
 export function AccessNotice({
   restricted,
   back,
@@ -70,7 +45,9 @@ export function AccessNotice({
         label={restricted ? "Switch account" : "Sign in"}
         onPress={action}
       />
-      {restricted && <Plain label="Get help" press={help} />}
+      {restricted && (
+        <Button compact tone="accent" label="Get help" onPress={help} />
+      )}
     </AccessLayout>
   );
 }
@@ -115,7 +92,7 @@ export function SecurityPage({
     }
   }
   return (
-    <SafeAreaView style={s.page}>
+    <ThemedPage style={s.page}>
       <View
         style={{ height: 62, paddingHorizontal: 11, justifyContent: "center" }}
       >
@@ -138,7 +115,13 @@ export function SecurityPage({
             <Text style={s.note}>
               You’ll need to sign in again to manage your bookings.
             </Text>
-            <Plain label="Cancel" disabled={busy} press={back} />
+            <Button
+              compact
+              tone="accent"
+              label="Cancel"
+              disabled={busy}
+              onPress={back}
+            />
           </>
         ) : (
           <>
@@ -183,14 +166,21 @@ export function SecurityPage({
                 {message}
               </Text>
             )}
-            <Plain
+            <Button
+              compact
+              tone="accent"
               label="Refresh"
-              press={() => {
+              onPress={() => {
                 notify("");
                 refresh();
               }}
             />
-            <Plain label="Sign out of this device" press={requestLogout} />
+            <Button
+              compact
+              tone="accent"
+              label="Sign out of this device"
+              onPress={requestLogout}
+            />
           </>
         )}
         {!!error && (
@@ -215,12 +205,14 @@ export function SecurityPage({
           active.
         </Text>
         <Button label="Sign out" loading={pending} onPress={remove} />
-        <Plain
+        <Button
+          compact
+          tone="accent"
           label="Cancel"
           disabled={pending}
-          press={() => choose(undefined)}
+          onPress={() => choose(undefined)}
         />
       </Sheet>
-    </SafeAreaView>
+    </ThemedPage>
   );
 }

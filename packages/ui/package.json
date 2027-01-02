@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "main": "index.tsx",
   "peerDependencies": {
+    "expo-blur": "*",
     "expo-constants": "*",
+    "expo-glass-effect": "*",
     "react": "*",
     "react-native": "*",
     "react-native-safe-area-context": "*",

@@ -133,7 +133,10 @@ test(
       };
       let fail = "token",
         enabled = true;
-      await p.route("**/*", async (route) => {
+      let online = false;
+      // Intercept network traffic only. Catching Chrome's internal PDF viewer
+      // requests leaves a blank iframe even though its load event fires.
+      await p.route(/^https?:\/\//, async (route) => {
         const url = new URL(route.request().url());
         if (url.origin === "http://localhost:8093") return route.continue();
         if (!url.host.endsWith(".supabase.co")) return route.abort();
@@ -268,7 +271,14 @@ test(
           },
           has_admin_permission: true,
           admin_directory: state,
-          admin_directory_page: state,
+          admin_directory_page:
+            op === "admin_directory_page" &&
+            route.request().postDataJSON()?.section === "drivers"
+              ? {
+                  ...state,
+                  rows: state.rows.map((row) => ({ ...row, online })),
+                }
+              : state,
           admin_access_state: state,
           set_directory_access: enabled,
           manage_admin_access: "review",
@@ -364,6 +374,24 @@ test(
         await btn(section);
         await see("Loading " + section.toLowerCase() + "…");
         await p.getByRole("switch").waitFor();
+        if (section === "Drivers") {
+          const status = p.locator(".driverPresence");
+          assert.equal(await status.innerText(), "Offline");
+          online = true;
+          await p
+            .locator(".driverPresence.isOnline")
+            .waitFor({ timeout: 12000 });
+          assert.equal(await status.innerText(), "Online");
+          online = false;
+          await p
+            .locator(".driverPresence:not(.isOnline)")
+            .waitFor({ timeout: 12000 });
+          assert.equal(await status.innerText(), "Offline");
+          assert.equal(
+            await p.getByRole("switch").getAttribute("aria-checked"),
+            "true",
+          );
+        } else assert.equal(await p.locator(".driverPresence").count(), 0);
         await p.getByLabel("Filter by access").selectOption("enabled");
         await p.locator(".loadPanel").waitFor();
         await p.getByRole("switch").waitFor();
@@ -513,21 +541,23 @@ test(
       await btn("Copy for AI");
       const status = dialog.locator(".copyNotice");
       await status.waitFor({ timeout: 30000 });
-      assert.match(await status.innerText(), /3 pages and JSON prompt copied/);
+      assert.match(
+        await status.innerText(),
+        /3 pages and the JSON prompt copied as one image/,
+      );
       const copied = await p.evaluate(() => globalThis.testCopy);
       assert.equal(copied.type, "image/png");
-      assert.equal(copied.text, expectedPrompt);
+      assert.equal(
+        copied.text,
+        null,
+        "Plain text hides the image on paste into ChatGPT",
+      );
       assert.ok(copied.width >= 2000 && copied.height >= 2000);
       await btn("Copy prompt only");
       await see("JSON prompt copied.");
       assert.deepEqual(await p.evaluate(() => globalThis.testCopy), {
         text: expectedPrompt,
       });
-      await btn("Copy image only");
-      await status
-        .getByText(/Combined image copied/)
-        .waitFor({ timeout: 20000 });
-      assert.equal((await p.evaluate(() => globalThis.testCopy)).text, null);
       await p.evaluate(() => {
         globalThis.navigator.clipboard.write = async () => {
           throw new Error("denied");
@@ -654,7 +684,11 @@ test(
             }),
           );
         }, text);
-      await paste("```json\n" + jsonReply + "\n```");
+      // ChatGPT Copy can add hard line breaks and HTML indentation on Windows.
+      const clipboardReply = JSON.stringify(JSON.parse(jsonReply), null, 2)
+        .replace(/^ /gm, "&#x20;")
+        .replaceAll("\n", "\\\r\n");
+      await paste(clipboardReply);
       await see("Validation passed");
       if (process.env.SOZO_PREVIEW_DIR) {
         await dialog.locator(".fileBoard img").first().waitFor();

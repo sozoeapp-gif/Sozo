@@ -14,7 +14,7 @@ import {
   Image,
   useWindowDimensions,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "@sozo/ui/ThemeArt";
 import driverArt from "../packages/ui/driver.webp";
 
 type Plan = ReturnType<typeof permissionPlan>;
@@ -131,7 +131,7 @@ export function useDeviceAccess(
         setPlan({ location: true, notifications: false });
         return false;
       }
-      // This only authorizes the local availability preview.
+      // The backend separately verifies approval and the active driver login.
       return true;
     } catch {
       show("Check location access in your phone settings.");
@@ -143,14 +143,14 @@ export function useDeviceAccess(
   }
   const checking = !checked && !plan && ready && firstCheck.current;
   const screen = checking ? (
-    <SafeAreaView style={[s.page, { justifyContent: "center" }]}>
+    <ThemedPage style={[s.page, { justifyContent: "center" }]}>
       <ActivityIndicator
         accessibilityLabel="Checking permissions"
         color={colors.accent}
       />
-    </SafeAreaView>
+    </ThemedPage>
   ) : plan ? (
-    <SafeAreaView style={s.page}>
+    <ThemedPage style={s.page}>
       <View style={[s.row, { height: 64, paddingHorizontal: 20 }]}>
         <Text style={s.logo}>Sozo</Text>
       </View>
@@ -166,8 +166,10 @@ export function useDeviceAccess(
             </Text>
             <Text style={[s.note, { lineHeight: 21 }]}>
               {plan.notifications
-                ? "Sozo needs the following permissions to work smoothly. Android will ask for each one separately."
-                : "Sozo works best with approximate location while you’re using the app."}
+                ? plan.location
+                  ? "Android will ask for location and notification access separately."
+                  : "Android will ask for notification access."
+                : "Allow approximate location while using Sozo to continue."}
             </Text>
             {(["location", "notifications"] as const).map(
               (kind) =>
@@ -179,7 +181,7 @@ export function useDeviceAccess(
                       { alignItems: "flex-start", paddingVertical: 5 },
                     ]}
                   >
-                    <View style={[s.circle, { backgroundColor: colors.honey }]}>
+                    <View style={s.circle}>
                       <Icon name={kind === "location" ? "pin" : "bell"} />
                     </View>
                     <View style={{ flex: 1, gap: 5 }}>
@@ -190,10 +192,10 @@ export function useDeviceAccess(
                       </Text>
                       <Text style={[s.note, { lineHeight: 20 }]}>
                         {kind === "notifications"
-                          ? "Get alerts for booking and payment updates."
+                          ? "Allow alerts when they become available."
                           : driver
-                            ? "Helps you find nearby jobs when you go online."
-                            : "Helps you choose a nearby pickup point."}
+                            ? "Required to go online. Sozo doesn’t track your trips."
+                            : "Required to continue. Precise location isn’t needed."}
                       </Text>
                     </View>
                   </View>
@@ -215,7 +217,7 @@ export function useDeviceAccess(
           onPress={() => void grant()}
         />
       </View>
-    </SafeAreaView>
+    </ThemedPage>
   ) : null;
   const sheet = notice ? (
     <Sheet title="You’re offline" close={() => show("")}>

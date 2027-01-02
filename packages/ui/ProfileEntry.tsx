@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
   BackHandler,
+  Platform,
   Image,
   Keyboard,
   KeyboardAvoidingView,
@@ -11,12 +12,11 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ThemedPage } from "./ThemeArt";
 import { StatusBar } from "expo-status-bar";
 import { art, Button, colors, Icon, s } from "./base";
+import { Input } from "./controls";
 import { Motion } from "./motion";
 import driver from "./driver.webp";
 
@@ -54,6 +54,7 @@ export function ProfileEntry({
   }, []);
   const { height } = useWindowDimensions();
   useEffect(() => {
+    if (Platform.OS !== "android") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (!busy.current) back();
       return true;
@@ -88,7 +89,7 @@ export function ProfileEntry({
     }
   }
   return (
-    <SafeAreaView style={s.page}>
+    <ThemedPage style={s.page}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -129,8 +130,9 @@ export function ProfileEntry({
             </Text>
             <View style={{ gap: 7 }}>
               <Text style={[s.note, { fontWeight: "600" }]}>Full name</Text>
-              <TextInput
+              <Input
                 ref={input}
+                invalid={!!error && !normalize(value)}
                 accessibilityLabel="Full name"
                 value={value}
                 editable={!saving}
@@ -145,15 +147,6 @@ export function ProfileEntry({
                 submitBehavior="submit"
                 returnKeyType="done"
                 onSubmitEditing={submit}
-                underlineColorAndroid="transparent"
-                style={{
-                  backgroundColor: colors.soft,
-                  color: colors.ink,
-                  fontSize: 16,
-                  minHeight: 52,
-                  borderRadius: 14,
-                  paddingHorizontal: 14,
-                }}
               />
             </View>
             {!!error && (
@@ -172,6 +165,6 @@ export function ProfileEntry({
           <Button label="Continue" loading={saving} onPress={submit} />
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </ThemedPage>
   );
 }

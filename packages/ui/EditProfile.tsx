@@ -7,11 +7,11 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "./ThemeArt";
 import { Button, colors, Icon, s } from "./base";
+import { Input } from "./controls";
 import { GalleryMotion, useReducedMotion } from "./motion";
 
 export type EditProps = {
@@ -114,14 +114,6 @@ export function EditProfile({
     lock.current = false;
     setSaving(false);
   }
-  const field = {
-    backgroundColor: colors.soft,
-    borderRadius: 14,
-    minHeight: 52,
-    paddingHorizontal: 14,
-    color: colors.ink,
-    fontSize: 17,
-  };
   const editable = !!original && !saving && !picking;
   return (
     <Modal
@@ -129,7 +121,7 @@ export function EditProfile({
       onRequestClose={cancel}
       animationType={reduced ? "none" : "slide"}
     >
-      <SafeAreaView style={s.page}>
+      <ThemedPage style={s.page}>
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -194,22 +186,19 @@ export function EditProfile({
                 <Text style={[s.note, { color: colors.ink }]} selectable>
                   {email}
                 </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={choose}
+                <Button
+                  compact
+                  tone="accent"
                   disabled={!editable}
-                  style={{ minHeight: 42, justifyContent: "center" }}
-                >
-                  <Text
-                    style={[s.name, { fontSize: 15, color: colors.accent }]}
-                  >
-                    {picking
+                  onPress={choose}
+                  label={
+                    picking
                       ? "Choosing photo…"
                       : saving && draft
                         ? "Uploading photo…"
-                        : "Change photo"}
-                  </Text>
-                </Pressable>
+                        : "Change photo"
+                  }
+                />
               </View>
               {draft && (
                 <GalleryMotion
@@ -248,8 +237,9 @@ export function EditProfile({
             )}
             <View style={{ gap: 7 }}>
               <Text style={s.name}>Full name</Text>
-              <TextInput
+              <Input
                 accessibilityLabel="Full name"
+                invalid={!!error && !normalize(name)}
                 editable={editable}
                 value={name}
                 onChangeText={(value) => {
@@ -258,13 +248,13 @@ export function EditProfile({
                 }}
                 autoCapitalize="words"
                 maxLength={60}
-                style={field}
               />
             </View>
             <View style={{ gap: 7 }}>
               <Text style={s.name}>Contact number</Text>
-              <TextInput
+              <Input
                 accessibilityLabel="Contact number"
+                invalid={!!error && !!phone && !/^[0-9]{10}$/.test(phone)}
                 editable={editable}
                 value={phone}
                 onChangeText={(value) => {
@@ -273,8 +263,6 @@ export function EditProfile({
                 }}
                 keyboardType="phone-pad"
                 placeholder="10 digits"
-                placeholderTextColor={colors.muted}
-                style={field}
               />
               <Text style={s.note}>Optional · Unverified</Text>
             </View>
@@ -286,7 +274,7 @@ export function EditProfile({
               </GalleryMotion>
             )}
             <Button
-              tone="soft"
+              tone="accent"
               label="Cancel"
               onPress={cancel}
               disabled={saving}
@@ -308,7 +296,7 @@ export function EditProfile({
             />
           </View>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </ThemedPage>
     </Modal>
   );
 }

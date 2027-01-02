@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import {
   BackHandler,
+  Platform,
   Image,
   Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "@sozo/ui/ThemeArt";
 import { Button, Icon, s, colors } from "@sozo/ui/base";
 import { Skeleton } from "@sozo/ui/controls";
 import { GalleryMotion } from "@sozo/ui/motion";
@@ -58,6 +59,7 @@ export function DriverDetails({
     };
   }, [tick, approved]);
   useEffect(() => {
+    if (Platform.OS !== "android") return;
     const handler = BackHandler.addEventListener("hardwareBackPress", () => {
       back();
       return true;
@@ -87,8 +89,8 @@ export function DriverDetails({
   if (!personal && next && info?.permit_expiry)
     rows.push(["Permit expiry", info.permit_expiry]);
   return (
-    <SafeAreaView style={s.page}>
-      <View style={[s.between, { height: 64, paddingHorizontal: 16 }]}>
+    <ThemedPage style={s.page}>
+      <View style={[s.between, { minHeight: 64, paddingHorizontal: 16 }]}>
         <Pressable
           style={s.circle}
           accessibilityLabel="Back"
@@ -206,6 +208,6 @@ export function DriverDetails({
           label={error ? "Retry" : next ? "Continue" : "Done"}
         />
       </View>
-    </SafeAreaView>
+    </ThemedPage>
   );
 }

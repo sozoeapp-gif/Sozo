@@ -4,12 +4,13 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Linking,
   BackHandler,
+  Platform,
   Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedPage } from "./ThemeArt";
 import { Button, colors, Icon, s, type SymbolName } from "./base";
 import { Motion } from "./motion";
 import {
@@ -33,10 +34,10 @@ function HelpRow({
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => [
+        s.panel,
         s.row,
         {
           minHeight: 60,
-          backgroundColor: colors.soft,
           borderRadius: 14,
           padding: 14,
           gap: 12,
@@ -73,6 +74,7 @@ export function AccountHelp({
     [leave, page],
   );
   useEffect(() => {
+    if (Platform.OS !== "android") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       act("back");
       return true;
@@ -89,7 +91,7 @@ export function AccountHelp({
       />
     );
   return (
-    <SafeAreaView style={s.page}>
+    <ThemedPage style={s.page}>
       <View
         style={{ height: 62, paddingHorizontal: 11, justifyContent: "center" }}
       >
@@ -142,7 +144,7 @@ export function AccountHelp({
                 </Text>
                 <Button
                   label="Email support"
-                  tone="soft"
+                  tone="accent"
                   onPress={() => {
                     setMailError(false);
                     void Linking.openURL(
@@ -177,6 +179,6 @@ export function AccountHelp({
           onPress={() => act(!signedIn && page === "S06" ? "retry" : "login")}
         />
       </View>
-    </SafeAreaView>
+    </ThemedPage>
   );
 }

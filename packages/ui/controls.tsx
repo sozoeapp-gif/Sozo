@@ -18,21 +18,54 @@ const styles = StyleSheet.create({
     ...s.row,
     minHeight: 52,
     paddingHorizontal: 14,
-    backgroundColor: c.soft,
+    backgroundColor: c.surface,
     borderRadius: layout.radius,
     borderWidth: 1,
-    borderColor: "transparent",
+    borderColor: c.outline,
   },
   label: { fontSize: 15, color: c.muted, fontWeight: "600" },
   text: { fontSize: 16, color: c.ink, flexShrink: 1 },
-  option: { ...s.row, minHeight: 46, paddingVertical: 6 },
+  option: { ...s.row, minHeight: 48, paddingVertical: 6 },
   card: {
-    backgroundColor: c.soft,
+    ...s.panel,
     borderRadius: layout.radius,
     padding: 14,
     gap: 12,
   },
 });
+
+export function Input({
+  style,
+  onFocus,
+  onBlur,
+  invalid = false,
+  ...props
+}: React.ComponentPropsWithRef<typeof TextInput> & { invalid?: boolean }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <TextInput
+      placeholderTextColor={c.muted}
+      selectionColor={c.accent}
+      underlineColorAndroid="transparent"
+      aria-invalid={invalid}
+      {...props}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
+      style={[
+        s.input,
+        style,
+        focused && { borderColor: c.accent, outlineWidth: 0 },
+        invalid && { borderColor: c.error },
+      ]}
+    />
+  );
+}
 
 export function Header({
   title,
@@ -89,6 +122,8 @@ export function Field({
           accessibilityHint={error}
           aria-invalid={!!error}
           placeholderTextColor={c.muted}
+          selectionColor={c.accent}
+          underlineColorAndroid="transparent"
           onFocus={(e) => {
             set(true);
             props.onFocus?.(e);
@@ -208,7 +243,7 @@ export function Choice({
         chip && {
           borderRadius: 24,
           paddingHorizontal: 16,
-          backgroundColor: checked ? c.ink : c.soft,
+          backgroundColor: checked ? c.accent : c.soft,
           maxWidth: "100%",
         },
       ]}
@@ -220,8 +255,8 @@ export function Choice({
             height: 22,
             borderWidth: 2,
             borderRadius: kind === "radio" ? 11 : 6,
-            borderColor: checked ? c.ink : c.muted,
-            backgroundColor: checked ? c.ink : c.surface,
+            borderColor: checked ? c.accent : c.muted,
+            backgroundColor: checked ? c.accent : c.surface,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -280,7 +315,7 @@ export function Badge({ label }: { label: string }) {
     <View
       style={{
         alignSelf: "flex-start",
-        backgroundColor: "#E5EDF8",
+        backgroundColor: c.soft,
         borderRadius: 20,
         paddingHorizontal: 10,
         paddingVertical: 5,
@@ -306,7 +341,7 @@ export function Confirm({
     <Sheet centered title={title} close={onClose}>
       <Text style={s.note}>{detail}</Text>
       <Button label="Confirm" onPress={onConfirm} />
-      <Button tone="soft" label="Cancel" onPress={onClose} />
+      <Button tone="accent" label="Cancel" onPress={onClose} />
     </Sheet>
   );
 }
@@ -327,7 +362,7 @@ export function Skeleton() {
                   <View
                     key={i}
                     style={{
-                      backgroundColor: "#DFE3E8",
+                      backgroundColor: c.line,
                       borderRadius: 8,
                       height: 15,
                       width: i ? "54%" : "90%",
@@ -398,7 +433,7 @@ function ToggleTrack({ checked }: { checked: boolean }) {
         height: 24,
         padding: 3,
         borderRadius: 14,
-        backgroundColor: checked ? "#16523C" : "#727E84",
+        backgroundColor: checked ? c.accent : "#727E84",
       }}
     >
       <Animated.View

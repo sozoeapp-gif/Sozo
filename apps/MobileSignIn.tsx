@@ -18,6 +18,10 @@ import { profileName } from "@sozo/api/profile";
 import { useGoogleSignIn } from "@sozo/api/signIn";
 import type { MobileRole } from "@sozo/api/destination";
 import { useDeviceAccess } from "./useDeviceAccess";
+import {
+  useDriverAvailability,
+  type DriverAvailability,
+} from "./useDriverAvailability";
 import { useLaunchPending } from "./LaunchSplash";
 
 type Session = ReturnType<typeof useGoogleSignIn>;
@@ -44,6 +48,7 @@ type Props = {
     setup?: () => void;
     active?: boolean;
     goOnline?: () => Promise<boolean>;
+    availability?: DriverAvailability;
   }>;
 };
 export function MobileSignIn({
@@ -109,6 +114,13 @@ function AccountFlow({
     !session.failure &&
     !!currentDevice;
   const access = useDeviceAccess(role, ready, !!session.entry);
+  const availability = useDriverAvailability(
+    client,
+    role === "driver" &&
+      session.tabDestination === "D11" &&
+      !!currentDevice &&
+      !access.screen,
+  );
   const restoring = session.pending === "checking" && !session.previousHome;
   const launching = useLaunchPending(restoring || access.checking);
   useEffect(() => {
@@ -296,6 +308,7 @@ function AccountFlow({
                   goOnline={
                     dest === "D11" && ready ? access.goOnline : undefined
                   }
+                  availability={dest === "D11" ? availability : undefined}
                   onAccount={openAccount}
                   setup={dest === "D01" ? () => setExplore(false) : undefined}
                 />
