@@ -938,6 +938,11 @@ test(
       await btn("Documents");
       await see("Loading documents…");
       await see("No documents match these filters.");
+      assert.equal(await p.locator(".dateFilter").count(), 0);
+      assert.equal(
+        await p.getByRole("button", { name: "Show all dates" }).count(),
+        0,
+      );
       await btn("+ New document");
       await p.getByLabel("Document name").fill("Test certificate");
       await p
@@ -950,6 +955,14 @@ test(
       await see("Test certificate added.");
       assert.equal(rules[0].min_cc, 2500);
       assert.equal(rules[0].sides, "both");
+      // Older rules stay visible without a date picker or an implicit month filter.
+      rules[0].updated_at = "2020-01-01T00:00:00Z";
+      await btn("Refresh");
+      await see("Loading documents…");
+      await p.getByRole("button", { name: "Edit Test certificate" }).waitFor();
+      await p.getByLabel("Document status").selectOption("disabled");
+      await see("No documents match these filters.");
+      await p.getByLabel("Document status").selectOption("all");
       await btn("Edit Test certificate");
       await p
         .getByRole("combobox", { name: /^Requirement/ })
@@ -988,9 +1001,8 @@ test(
         await p.getByLabel("Search documents").inputValue(),
         "Test certificate",
       );
-      await p
-        .getByRole("button", { name: "Last updated This month" })
-        .waitFor();
+      await p.getByRole("button", { name: "Edit Test certificate" }).waitFor();
+      assert.equal(await p.locator(".dateFilter").count(), 0);
       await btn("Search dashboard");
       await panel
         .getByRole("button", { name: "Verification", exact: true })

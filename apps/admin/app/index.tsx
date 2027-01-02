@@ -241,11 +241,6 @@ function Dashboard({ logout }: { logout: () => void }) {
                 ? jump.target.value
                 : undefined
             }
-            period={
-              jump?.target.section === "documents"
-                ? jump.target.period
-                : undefined
-            }
             refresh={refresh}
             setLoading={setLoading}
             allow={allow}

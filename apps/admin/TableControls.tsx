@@ -149,7 +149,7 @@ export function Pager({
   control,
   total,
 }: {
-  control: Controls;
+  control: Pick<Controls, "page" | "move">;
   total: number;
 }) {
   const { page, move } = control;
